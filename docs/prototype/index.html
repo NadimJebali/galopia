@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0D0E18">
+<title>Galopia</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/fonts.css">
+<link rel="stylesheet" href="assets/app.css">
+<script>
+  /* apply the remembered theme and language before first paint */
+  try { const t = localStorage.getItem('galopia-theme'), l = localStorage.getItem('galopia-lang');
+    if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+    if (l === 'ar') { document.documentElement.lang = 'ar'; document.documentElement.dir = 'rtl'; } else if (l === 'fr') document.documentElement.lang = 'fr'; } catch { /* storage blocked */ }
+</script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <!-- one woven repeat of the Kairouan carpet border -->
+  <pattern id="weave" width="32" height="30" patternUnits="userSpaceOnUse">
+    <rect width="32" height="30" fill="#C8372D"/>
+    <path d="M0 3 4 0 8 3 12 0 16 3 20 0 24 3 28 0 32 3V0H0Z M0 27 4 30 8 27 12 30 16 27 20 30 24 27 28 30 32 27V30H0Z" fill="#F0E6D3"/>
+    <path d="M16 5 27 15 16 25 5 15Z" fill="#F0E6D3"/>
+    <path d="M16 9 22 15 16 21 10 15Z" fill="#2B3780"/>
+    <path d="M16 12.5 18.5 15 16 17.5 13.5 15Z" fill="#E2A72E"/>
+    <path d="M0 15 3 12 3 18Z M32 15 29 12 29 18Z" fill="#2B3780"/>
+  </pattern>
+  <!-- the unwoven part of the course: same repeat, theme-toned -->
+  <pattern id="weaveDim" width="32" height="30" patternUnits="userSpaceOnUse">
+    <rect width="32" height="30" style="fill:var(--dim-a)"/>
+    <path d="M16 5 27 15 16 25 5 15Z" style="fill:var(--dim-b)"/>
+    <path d="M16 9 22 15 16 21 10 15Z" style="fill:var(--dim-a)"/>
+    <path d="M0 3 4 0 8 3 12 0 16 3 20 0 24 3 28 0 32 3V0H0Z M0 27 4 30 8 27 12 30 16 27 20 30 24 27 28 30 32 27V30H0Z" style="fill:var(--dim-b)"/>
+  </pattern>
+</defs></svg>
+
+<div id="splash" role="dialog" aria-modal="true" aria-label="Galopia">
+  <div class="sp" id="spStage">
+    <svg class="h" id="spSvg" aria-hidden="true"><path class="sp-horse" id="spHorse"/></svg>
+    <svg class="band" id="spBand" aria-hidden="true"><rect width="200%" height="30" fill="url(#weave)" id="spWeave"/></svg>
+    <div class="sp-word"><b id="spName">Galopia</b><span id="spTag"></span></div>
+  </div>
+  <button class="sp-skip" id="spSkip" type="button"></button>
+</div>
+
+<header class="top" id="top"></header>
+<div class="ticker" id="ticker"><span class="lv" id="tklv"></span><div class="tk" id="tk"></div></div>
+<main class="app" id="main"></main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="assets/data.js"></script>
+<script src="assets/horse.js"></script>
+<script src="assets/i18n.js"></script>
+<script src="assets/ui.js"></script>
+<script src="assets/views-events.js"></script>
+<script src="assets/views-people.js"></script>
+<script src="assets/views-market.js"></script>
+<script src="assets/views-more.js"></script>
+<script>UI.boot();</script>
+</body>
+</html>

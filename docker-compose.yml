@@ -1,0 +1,41 @@
+# Local services only. Apps run on the host with `pnpm dev`.
+name: galopia
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: galopia
+      POSTGRES_PASSWORD: galopia
+      POSTGRES_DB: galopia
+    ports: ['5432:5432']
+    volumes: ['pg-data:/var/lib/postgresql/data']
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U galopia']
+      interval: 5s
+      retries: 10
+
+  # Catches every outgoing email; inbox at http://localhost:8025
+  mailpit:
+    image: axllent/mailpit:latest
+    ports: ['1025:1025', '8025:8025']
+
+  # S3-compatible photo storage (SeaweedFS). Same S3 API as DigitalOcean Spaces / AWS S3.
+  seaweedfs:
+    image: chrislusf/seaweedfs:latest
+    command: server -dir=/data -s3 -s3.port=8333 -s3.config=/etc/seaweedfs/s3.json
+    ports: ['8333:8333']
+    volumes:
+      - seaweed-data:/data
+      - ./infra/seaweedfs-s3.json:/etc/seaweedfs/s3.json:ro
+
+  # Creates the photo bucket once storage is up, then exits.
+  storage-init:
+    image: chrislusf/seaweedfs:latest
+    depends_on: [seaweedfs]
+    entrypoint: >
+      /bin/sh -c "until echo 's3.bucket.create -name galopia' | weed shell -master=seaweedfs:9333 2>&1 | grep -qv 'error'; do sleep 2; done; echo bucket ready"
+
+volumes:
+  pg-data:
+  seaweed-data:

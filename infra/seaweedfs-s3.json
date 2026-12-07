@@ -1,0 +1,9 @@
+{
+  "identities": [
+    {
+      "name": "galopia-dev",
+      "credentials": [{ "accessKey": "galopia", "secretKey": "galopia-dev-secret" }],
+      "actions": ["Admin", "Read", "Write", "List", "Tagging"]
+    }
+  ]
+}

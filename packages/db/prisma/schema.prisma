@@ -1,0 +1,10 @@
+// Galopia database schema. Models arrive with stage 1 (see /docs/decisions.md).
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}

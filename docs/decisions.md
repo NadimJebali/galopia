@@ -1,0 +1,84 @@
+# Decisions
+
+Settled with the product owner on 7 Dec 2026, before any feature code. Change a decision here first, then in code.
+
+## Product and scope
+
+- **Goal for v1:** one organiser can run live timing at one real endurance event. That event is the demo for the Tunisian equestrian federation, which is not a partner yet.
+- **Team and timeline:** the product owner with Claude writing most of the code; a working v1 in about 8–10 weeks.
+- **In v1:** sign-in, events calendar, live endurance, final results for endurance, show jumping and racing, rider and horse profiles with history, following horses/riders/events, EN/FR/AR (Arabic right to left), light and dark themes, and a small organiser area.
+- **v2:** marketplace with listings and buyer–seller chat, live show-jumping and racing scoring, GPS layer, profile claiming.
+- **Later:** admin console, iPhone and Android apps.
+- **No betting anywhere.** The marketplace only connects buyers and sellers; no money moves through Galopia.
+
+## Architecture
+
+- One pnpm + Turborepo monorepo, TypeScript everywhere.
+  - `apps/web`: Next.js (App Router), pages only, server-rendered.
+  - `apps/api`: NestJS, the only place business rules live, so the mobile app reuses it.
+  - `packages/db`: Prisma schema and migrations, PostgreSQL.
+  - `packages/shared`: types and zod schemas shared by web and API.
+- The web and mobile apps call the API through a typed client generated from its OpenAPI description (`@nestjs/swagger` + `openapi-typescript`).
+- Live updates reach fans as Server-Sent Events from the API. Redis pub/sub is added only if more than one API instance ever runs.
+
+## Hosting
+
+- **Local only for now.** `docker compose up` runs Postgres 16, Mailpit (email inbox) and SeaweedFS (S3-compatible photo storage).
+- Production host is undecided (DigitalOcean, AWS or Azure). No code may depend on one provider: files go through our own `Storage` module (S3 API), email through our own `Mailer` module (SMTP).
+- Error tracking (Sentry or self-hosted GlitchTip) is added at the first deployment, before real users. Until then, readable logs via `nestjs-pino`.
+- MinIO was planned for local storage, but its Docker images are no longer published; SeaweedFS replaces it with the same S3 API.
+
+## Sign-in
+
+- **Better Auth**, running inside the API and storing its tables in our Postgres through Prisma.
+- v1 methods: Google, email + password, phone number with an SMS code. Apple sign-in arrives with the iPhone app (it needs a paid Apple Developer account, and Apple requires it there once Google is offered).
+- Locally, phone codes are printed in the API terminal. The SMS provider is chosen at deployment, with per-number rate limits to control cost.
+- Roles: fan, rider, owner, organiser, official, admin.
+
+## Languages and design
+
+- `next-intl` with locale-prefixed URLs (`/en`, `/fr`, `/ar`); `dir="rtl"` for Arabic. Interface text in message files; translatable data stored as `{ en, fr, ar }`.
+- Western digits (0–9) in every language.
+- **shadcn/ui** (Radix, RTL enabled) on Tailwind v4, themed from `docs/DESIGN.md`: shadcn's CSS variables take the Kairouan Broadcast values for dark (default) and light. `next-themes` for the theme switch. Saira, Saira Condensed, Noto Kufi Arabic and IBM Plex Sans Arabic self-hosted via `next/font`.
+- Use logical spacing classes (`ms-`, `me-`, `ps-`, `pe-`, `start-`, `end-`), never left/right.
+- Sport-specific visuals (carpet course track, timing board, gate medallions, position markers, arena plan) are custom components matching `docs/prototype/`.
+- The chosen logo is **C · Condensed wordmark**: GALOPIA with a horseshoe as the O. Logos never mirror in Arabic.
+
+## Endurance
+
+- A competition (for example CEI 2* 120 km) has loops; loops have gates (checkpoints and vet gates) at set distances. Each rider–horse pair has a bib.
+- Each gate entry records arrival, presentation to the vets, heart rate, pass or out (with a reason code), compulsory rest and departure.
+- Rules (heart-rate limit, presentation window, rest per loop) are **settings on each competition**, defaulting to current FEI values once checked.
+- Entries are stored as an append-only log; rankings, gaps and average speeds are computed from it, so corrections are possible and audited.
+- **Officials' app** (offline-first web app, `serwist` + `dexie`):
+  - entries are queued on the phone and sent when signal returns, each with a unique ID so a resend is counted once;
+  - times are in corrected official time (the phone's clock offset is measured at each sync), the official clock is shown on screen, and hand-typed times are allowed but marked;
+  - one-tap **Arrived** and **Departed** stamps;
+  - per horse, a **presentation countdown** (amber in the last 2 minutes, red when overdue, with vibration) and a **rest countdown** ending in "can leave at hh:mm:ss", with a warning on early departure;
+  - an overview of all horses at the gate, sorted by the nearest deadline.
+
+## Data
+
+- Profiles are created from organiser CSV entry-list imports and matched on passport or FEI number to avoid duplicates. Riders and owners claim them in v2.
+- History shows results recorded on Galopia, plus an optional CSV import of past results.
+- The organiser area in v1: create an event with competitions, loops and gates; import the entry list; invite officials by phone and assign them to gates; correct entries (logged with who changed what).
+- Seed data reuses the prototype's sample set (the Tozeur ride, 17 riders, 20 horses, the La Soukra show-jumping class, the Ksar Saïd race), labelled as sample data.
+
+## Packages (added when first used)
+
+- Web: `next-intl`, `@tanstack/react-query`, `nuqs`, `react-hook-form`, `zod`, `recharts`, `next-themes`, `serwist`, `dexie`, `maplibre-gl` (v2).
+- API: `better-auth`, `nestjs-zod`, `@nestjs/swagger`, `@nestjs/throttler`, `helmet`, `nestjs-pino`, `@nestjs/schedule`.
+- Tests: Vitest, Supertest, Playwright.
+- Prisma is pinned to 7.10.1: npm's `latest` tag points to a Prisma 8 release candidate whose client package is not yet released as stable.
+
+## Build stages
+
+1. **Foundations:** database, sign-in, three languages, themes, shadcn styled to the design.
+2. **Data:** calendar, rider and horse profiles, organiser area, CSV import.
+3. **Live endurance:** officials' offline app with timers, the timing engine, live updates, the live event page with the carpet track.
+4. **Results:** show-jumping and racing results, follows, in-app notifications.
+5. **Hardening:** end-to-end tests, performance, accessibility, launch checklist.
+
+## Workflow
+
+- Private repository `NadimJebali/galopia`. Work goes on branches with pull requests; CI runs format, lint, typecheck, tests and build on each.

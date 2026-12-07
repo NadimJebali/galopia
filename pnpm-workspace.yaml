@@ -1,0 +1,10 @@
+packages:
+  - 'apps/*'
+  - 'packages/*'
+
+allowBuilds:
+  esbuild: true
+  prisma: true
+  '@prisma/engines': true
+  sharp: false
+  unrs-resolver: false

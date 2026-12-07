@@ -1,0 +1,6 @@
+pnpm-lock.yaml
+docs/prototype/
+.next/
+dist/
+packages/db/generated/
+apps/web/next-env.d.ts
