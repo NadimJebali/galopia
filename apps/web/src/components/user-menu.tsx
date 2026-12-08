@@ -1,6 +1,6 @@
 'use client';
 
-import { LogIn, LogOut } from 'lucide-react';
+import { LogIn, LogOut, UserRound } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import {
@@ -13,11 +13,12 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Link, useRouter } from '@/i18n/navigation';
 import { authClient } from '@/lib/auth-client';
+import { formatPhone } from '@/lib/phone';
 
 const initials = (name: string) =>
   name
     .split(/\s+/)
-    .filter(Boolean)
+    .filter((part) => /^\p{L}/u.test(part)) // an account named after its number has no initials
     .slice(0, 2)
     .map((part) => part[0]!.toUpperCase())
     .join('');
@@ -45,24 +46,29 @@ export function UserMenu() {
     );
   }
 
-  const { name, email } = data.user;
+  const { name, email, phoneNumber } = data.user;
+  // Accounts made with a phone number carry a placeholder email; show the number instead.
+  const contact = phoneNumber ? formatPhone(phoneNumber) : email;
+  // Until they choose one, such accounts are named after their number.
+  const shownName = phoneNumber && name === phoneNumber ? formatPhone(name) : name;
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
-        aria-label={t('accountMenu', { name })}
+        aria-label={t('accountMenu', { name: shownName })}
         className="rounded-full focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
       >
         <Avatar className="size-9">
           <AvatarFallback className="bg-indigo font-bold text-white">
-            {initials(name)}
+            {initials(name) || <UserRound aria-hidden="true" className="size-4" />}
           </AvatarFallback>
         </Avatar>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="min-w-56">
         <DropdownMenuLabel className="grid gap-0.5">
-          <span className="font-bold">{name}</span>
+          {/* A name may be in Latin letters, or be the number itself: keep it in its own direction. */}
+          <bdi className="font-bold">{shownName}</bdi>
           <span dir="ltr" className="text-start text-xs font-normal text-muted-foreground">
-            {email}
+            {contact}
           </span>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />

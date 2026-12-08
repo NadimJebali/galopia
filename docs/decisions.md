@@ -33,6 +33,8 @@ Settled with the product owner on 7 Dec 2026, before any feature code. Change a 
 - **Better Auth**, running inside the API and storing its tables in our Postgres through Prisma.
 - v1 methods: Google, email + password, phone number with an SMS code. Apple sign-in arrives with the iPhone app (it needs a paid Apple Developer account, and Apple requires it there once Google is offered).
 - Locally, phone codes are printed in the API terminal. The SMS provider is chosen at deployment, with per-number rate limits to control cost.
+- Phone codes: six digits, valid five minutes, three tries each. Each number can receive 3 codes per 15 minutes and each client address can ask for 10 per hour; the counts live in Postgres (`PhoneCodeRequest`), so they hold across restarts and several API instances. Every text goes through the API's `SmsService`; adding the provider changes that one class.
+- **Deployment requirement:** the per-address limit trusts the last `X-Forwarded-For` entry the web app receives. In production a reverse proxy or load balancer in front of the web app must set or append that header, and the API must not be reachable from the internet except through the web app.
 - Roles: fan, rider, owner, organiser, official, admin.
 
 ## Languages and design

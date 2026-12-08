@@ -45,15 +45,30 @@ model Event {
 // ---- Sign-in (Better Auth's tables; see apps/api/src/auth) ----
 
 model User {
-  id            String    @id
-  name          String
-  email         String    @unique
-  emailVerified Boolean   @default(false)
-  image         String?
-  createdAt     DateTime  @default(now()) @db.Timestamptz
-  updatedAt     DateTime  @updatedAt @db.Timestamptz
-  sessions      Session[]
-  accounts      Account[]
+  id                  String    @id
+  name                String
+  email               String    @unique
+  emailVerified       Boolean   @default(false)
+  image               String?
+  /// +216 and 8 digits, for accounts that sign in with a texted code.
+  phoneNumber         String?   @unique
+  phoneNumberVerified Boolean?
+  createdAt           DateTime  @default(now()) @db.Timestamptz
+  updatedAt           DateTime  @updatedAt @db.Timestamptz
+  sessions            Session[]
+  accounts            Account[]
+}
+
+/// One row per sign-in code requested: the API counts recent rows to limit codes per number
+/// and per address. Rows older than a day are deleted as new ones arrive.
+model PhoneCodeRequest {
+  id          String   @id @default(uuid()) @db.Uuid
+  phoneNumber String
+  ip          String?
+  createdAt   DateTime @default(now()) @db.Timestamptz
+
+  @@index([phoneNumber, createdAt])
+  @@index([ip, createdAt])
 }
 
 model Session {

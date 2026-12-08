@@ -15,17 +15,28 @@ type FieldProps = InputHTMLAttributes<HTMLInputElement> & {
   label: string;
   icon: LucideIcon;
   hint?: ReactNode;
+  /** Fixed text before the value, such as a country code. */
+  prefix?: string;
 };
 
-export function Field({ label, icon: Icon, hint, className, ...input }: FieldProps) {
+export function Field({ label, icon: Icon, hint, prefix, className, ...input }: FieldProps) {
   const id = useId();
   return (
     <div className="grid gap-1.5">
       <label htmlFor={id} className="text-[13px] font-semibold text-ink-soft">
         {label}
       </label>
-      <span className="flex h-[42px] items-center gap-2 rounded-md border bg-background px-3 focus-within:ring-2 focus-within:ring-ring">
+      {/* A left-to-right value (email, phone) keeps its icon and prefix on the left in Arabic too. */}
+      <span
+        dir={input.dir}
+        className="flex h-[42px] items-center gap-2 rounded-md border bg-background px-3 focus-within:ring-2 focus-within:ring-ring"
+      >
         <Icon aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
+        {prefix && (
+          <span dir="ltr" className="text-[15px] font-semibold text-muted-foreground">
+            {prefix}
+          </span>
+        )}
         <input
           id={id}
           className={cn('h-full min-w-0 flex-1 bg-transparent text-[15px] outline-none', className)}

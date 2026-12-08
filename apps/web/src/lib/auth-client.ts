@@ -1,5 +1,6 @@
 'use client';
 
+import { phoneNumberClient } from 'better-auth/client/plugins';
 import { createAuthClient } from 'better-auth/react';
 
 /**
@@ -7,7 +8,10 @@ import { createAuthClient } from 'better-auth/react';
  * forwards them to the API (src/app/api/auth). This is the one API family that is not
  * part of the OpenAPI client: Better Auth ships its own typed client.
  */
-export const authClient = createAuthClient({ basePath: '/api/auth' });
+export const authClient = createAuthClient({
+  basePath: '/api/auth',
+  plugins: [phoneNumberClient()],
+});
 
 /** Error codes from the API, mapped to the messages under "auth.errors". */
 export function authErrorKey(code: string | undefined) {
@@ -24,6 +28,16 @@ export function authErrorKey(code: string | undefined) {
       return 'email';
     case 'INVALID_TOKEN':
       return 'resetExpired';
+    case 'INVALID_PHONE_NUMBER':
+      return 'phone';
+    case 'INVALID_OTP':
+      return 'codeWrong';
+    case 'OTP_EXPIRED':
+      return 'codeExpired';
+    case 'TOO_MANY_ATTEMPTS':
+      return 'tooManyAttempts';
+    case 'TOO_MANY_CODES':
+      return 'tooManyCodes';
     default:
       return 'generic';
   }

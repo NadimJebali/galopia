@@ -1,9 +1,16 @@
 import type { PrismaClient } from '@galopia/db';
 import { betterAuth } from 'better-auth';
 import { prismaAdapter } from 'better-auth/adapters/prisma';
+import { createAuthMiddleware, getIP } from 'better-auth/api';
+import { phoneNumber } from 'better-auth/plugins';
 import type { Locale, MailService } from '../mail/mail.service.js';
+import type { SmsService } from '../sms/sms.service.js';
+import { claimPhoneCode } from './phone-code-limits.js';
 
 const WEB_URL = process.env.WEB_URL ?? 'http://localhost:3000';
+
+/** Tunisian numbers only: +216 and 8 digits, no spaces (the web app removes them). */
+export const isTunisianNumber = (value: string) => /^\+216\d{8}$/.test(value);
 
 /** The language of the page that asked for an email, read from the link it will return to. */
 function localeOf(url: string): Locale {
@@ -19,7 +26,7 @@ function localeOf(url: string): Locale {
  * Browsers reach it through the web app, which forwards /api/auth/* here, so cookies belong
  * to the web app's address and links in emails point at it.
  */
-export function createAuth(db: PrismaClient, mail: MailService) {
+export function createAuth(db: PrismaClient, mail: MailService, sms: SmsService) {
   return betterAuth({
     appName: 'Galopia',
     baseURL: WEB_URL,
@@ -32,6 +39,31 @@ export function createAuth(db: PrismaClient, mail: MailService) {
       minPasswordLength: 8,
       revokeSessionsOnPasswordReset: true,
       sendResetPassword: ({ user, url }) => mail.sendPasswordReset(user.email, url, localeOf(url)),
+    },
+    plugins: [
+      // Sign-in with a texted six-digit code: the first code for a number creates its account.
+      // Codes last five minutes and allow three tries (the plugin's defaults).
+      phoneNumber({
+        phoneNumberValidator: isTunisianNumber,
+        sendOTP: ({ phoneNumber, code }) =>
+          sms.send(phoneNumber, `Galopia: ${code} is your sign-in code. It expires in 5 minutes.`),
+        signUpOnVerification: {
+          // Accounts need an email; this reserved domain can never receive mail.
+          getTempEmail: (number) => `${number.slice(1)}@phone.galopia.invalid`,
+        },
+      }),
+    ],
+    hooks: {
+      before: createAuthMiddleware(async (ctx) => {
+        const number: unknown = ctx.body?.phoneNumber;
+        if (ctx.path !== '/phone-number/send-otp' || typeof number !== 'string') return;
+        if (!isTunisianNumber(number)) return; // the plugin answers INVALID_PHONE_NUMBER
+        await claimPhoneCode(
+          db,
+          number,
+          ctx.request ? getIP(ctx.request, ctx.context.options) : null,
+        );
+      }),
     },
   });
 }

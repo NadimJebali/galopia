@@ -99,7 +99,24 @@
       "emailTaken": "Un compte existe déjà avec cet e-mail. Connectez-vous plutôt.",
       "resetExpired": "Ce lien a expiré ou a déjà servi. Demandez-en un nouveau.",
       "noToken": "Cette page a besoin du lien reçu par e-mail. Demandez-en un nouveau.",
-      "generic": "Un problème est survenu. Réessayez."
-    }
+      "generic": "Un problème est survenu. Réessayez.",
+      "phone": "Saisissez les 8 chiffres après +216, par exemple 98 765 432.",
+      "codeShort": "Saisissez les 6 chiffres du code.",
+      "codeWrong": "Ce code n’est pas le bon. Vérifiez-le ou demandez-en un nouveau.",
+      "codeExpired": "Ce code a expiré. Demandez-en un nouveau.",
+      "tooManyAttempts": "Trop d’essais pour ce code. Demandez-en un nouveau.",
+      "tooManyCodes": "Trop de codes ont été demandés. Réessayez plus tard."
+    },
+    "methodEmail": "Par e-mail",
+    "methodPhone": "Par téléphone",
+    "phone": "Numéro de mobile",
+    "phoneHint": "Nous vous enverrons un code à 6 chiffres par SMS. Aucun mot de passe nécessaire.",
+    "sendCode": "Envoyer le code",
+    "codeSent": "Nous avons envoyé un code à 6 chiffres au <number></number>.",
+    "code": "Code à six chiffres",
+    "verify": "Continuer",
+    "newCode": "Envoyer un nouveau code",
+    "newCodeSent": "Nous avons envoyé un nouveau code.",
+    "changeNumber": "Changer de numéro"
   }
 }

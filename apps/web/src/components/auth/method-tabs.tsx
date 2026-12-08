@@ -1,0 +1,27 @@
+'use client';
+
+import { useTranslations } from 'next-intl';
+import type { ReactNode } from 'react';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+
+const trigger =
+  'font-semibold text-ink-soft data-active:font-bold data-active:bg-card dark:data-active:bg-background dark:data-active:border-input';
+
+/** Email and password, or a texted code: the same choice on sign-in and create-account. */
+export function MethodTabs({ email, phone }: { email: ReactNode; phone: ReactNode }) {
+  const t = useTranslations('auth');
+  return (
+    <Tabs defaultValue="email" className="gap-4">
+      <TabsList className="w-full group-data-horizontal/tabs:h-10">
+        <TabsTrigger value="email" className={trigger}>
+          {t('methodEmail')}
+        </TabsTrigger>
+        <TabsTrigger value="phone" className={trigger}>
+          {t('methodPhone')}
+        </TabsTrigger>
+      </TabsList>
+      <TabsContent value="email">{email}</TabsContent>
+      <TabsContent value="phone">{phone}</TabsContent>
+    </Tabs>
+  );
+}

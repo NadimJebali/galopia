@@ -3,10 +3,18 @@ import type { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { AppModule } from '../../src/app.module.js';
 import { configureApp } from '../../src/configure-app.js';
+import { SmsService } from '../../src/sms/sms.service.js';
 
-/** The whole API, as main.ts builds it, against the test database. */
-export async function createTestApp(): Promise<INestApplication> {
-  const moduleRef = await Test.createTestingModule({ imports: [AppModule] }).compile();
+/**
+ * The whole API, as main.ts builds it, against the test database. Pass `sms` to read the text
+ * messages it sends (the one way out of the app the tests can't otherwise see).
+ */
+export async function createTestApp({
+  sms,
+}: { sms?: Pick<SmsService, 'send'> } = {}): Promise<INestApplication> {
+  let builder = Test.createTestingModule({ imports: [AppModule] });
+  if (sms) builder = builder.overrideProvider(SmsService).useValue(sms);
+  const moduleRef = await builder.compile();
   // Better Auth reads raw request bodies; its module re-adds the parsers for other routes.
   const app = configureApp(moduleRef.createNestApplication({ bodyParser: false }));
   await app.init();
