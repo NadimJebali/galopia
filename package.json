@@ -16,6 +16,7 @@
     "api:generate": "pnpm --filter @galopia/api openapi && pnpm --filter @galopia/web api:types",
     "db:migrate": "pnpm --filter @galopia/db migrate",
     "db:seed": "pnpm --filter @galopia/db seed",
+    "db:grant-admin": "pnpm --filter @galopia/db grant-admin",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "services:up": "docker compose up -d",

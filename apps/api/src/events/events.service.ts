@@ -1,11 +1,8 @@
 import type { Event as EventRow } from '@galopia/db';
 import { Injectable } from '@nestjs/common';
 import { DatabaseService } from '../database/database.service.js';
+import { nextTunisDay, tunisDay } from '../tunis-time.js';
 import type { Event, EventsQuery } from './events.schemas.js';
-
-/** Start of a calendar day in Tunisia, which is UTC+1 all year (no daylight saving since 2009). */
-const tunisDay = (date: string) => new Date(`${date}T00:00:00+01:00`);
-const nextTunisDay = (date: string) => new Date(tunisDay(date).getTime() + 24 * 60 * 60 * 1000);
 
 @Injectable()
 export class EventsService {

@@ -41,16 +41,19 @@ pnpm db:seed                # sample events, dated around today
 pnpm dev                    # web on :3000, API on :3001
 ```
 
-| What                  | Where                                                   |
-| --------------------- | ------------------------------------------------------- |
-| Web app               | http://localhost:3000                                   |
-| API health check      | http://localhost:3001/health                            |
-| API docs (OpenAPI)    | http://localhost:3001/docs                              |
-| Email inbox (Mailpit) | http://localhost:8025 (password-reset emails land here) |
-| Storage (S3 API)      | http://localhost:8333, bucket `galopia`                 |
-| Database              | `postgresql://galopia:galopia@localhost:5432/galopia`   |
+| What                  | Where                                                    |
+| --------------------- | -------------------------------------------------------- |
+| Web app               | http://localhost:3000                                    |
+| API health check      | http://localhost:3001/health                             |
+| API docs (OpenAPI)    | http://localhost:3001/docs                               |
+| Email inbox (Mailpit) | http://localhost:8025 (password-reset emails land here)  |
+| Phone sign-in codes   | printed in the API's terminal, as `[SMS] To +216…` lines |
+| Storage (S3 API)      | http://localhost:8333, bucket `galopia`                  |
+| Database              | `postgresql://galopia:galopia@localhost:5432/galopia`    |
 
 Other commands from the root: `pnpm build`, `pnpm lint`, `pnpm typecheck`, `pnpm format`, `pnpm services:down`. Database: `pnpm db:migrate`, `pnpm db:seed` and `pnpm --filter @galopia/db studio`.
+
+The first admin: sign up in the app, then run `pnpm db:grant-admin you@example.com` (or a `+216` number). Admins give the organiser role from **Admin** in the account menu; organisers manage their events from **Organiser area**.
 
 Tests (Docker services must be up):
 

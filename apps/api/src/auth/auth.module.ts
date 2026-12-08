@@ -2,6 +2,8 @@ import { AuthModule as BetterAuthModule } from '@thallesp/nestjs-better-auth';
 import { DatabaseService } from '../database/database.service.js';
 import { MailModule } from '../mail/mail.module.js';
 import { MailService } from '../mail/mail.service.js';
+import { SmsModule } from '../sms/sms.module.js';
+import { SmsService } from '../sms/sms.service.js';
 import { createAuth } from './auth.js';
 
 /**
@@ -9,7 +11,9 @@ import { createAuth } from './auth.js';
  * controller says @AllowAnonymous() (public) or @OptionalAuth().
  */
 export const AuthModule = BetterAuthModule.forRootAsync({
-  imports: [MailModule],
-  inject: [DatabaseService, MailService],
-  useFactory: (db: DatabaseService, mail: MailService) => ({ auth: createAuth(db.client, mail) }),
+  imports: [MailModule, SmsModule],
+  inject: [DatabaseService, MailService, SmsService],
+  useFactory: (db: DatabaseService, mail: MailService, sms: SmsService) => ({
+    auth: createAuth(db.client, mail, sms),
+  }),
 });

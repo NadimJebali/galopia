@@ -13,6 +13,12 @@ export async function forwardToAuth(request: Request): Promise<Response> {
 
   const headers = new Headers(request.headers);
   headers.delete('host');
+  // The API limits sign-in codes per client address, read from X-Forwarded-For. Only the last
+  // entry is trustworthy: the one added by the proxy in front of this app (or by Next itself).
+  // Earlier entries are whatever the browser claimed, so the API gets the last one alone.
+  const client = request.headers.get('x-forwarded-for')?.split(',').at(-1)?.trim();
+  if (client) headers.set('x-forwarded-for', client);
+  else headers.delete('x-forwarded-for');
   const response = await fetch(target, {
     method: request.method,
     headers,

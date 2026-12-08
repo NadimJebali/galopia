@@ -24,36 +24,73 @@ enum EventStatus {
 }
 
 model Event {
-  id          String      @id @default(uuid()) @db.Uuid
-  slug        String      @unique
-  name        Json // { en, fr, ar }
-  venue       Json // { en, fr, ar }
-  governorate String // code, e.g. "tozeur"; its name is translated by the web app
-  discipline  Discipline
-  level       Json // { en, fr, ar }, e.g. "CEI 2*"
-  detail      Json // { en, fr, ar }, e.g. "120 km · 4 loops"
-  startsAt    DateTime    @db.Timestamptz
-  endsAt      DateTime?   @db.Timestamptz // null for a one-day event
-  status      EventStatus
-  isSample    Boolean     @default(false) // seeded demo data, labelled as such in the app
-  createdAt   DateTime    @default(now()) @db.Timestamptz
-  updatedAt   DateTime    @updatedAt @db.Timestamptz
+  id           String        @id @default(uuid()) @db.Uuid
+  slug         String        @unique
+  name         Json // { en, fr, ar }
+  venue        Json // { en, fr, ar }
+  governorate  String // code, e.g. "tozeur"; its name is translated by the web app
+  discipline   Discipline
+  level        Json // { en, fr, ar }, e.g. "CEI 2*"
+  detail       Json // { en, fr, ar }, e.g. "120 km · 4 loops"
+  startsAt     DateTime      @db.Timestamptz
+  endsAt       DateTime?     @db.Timestamptz // null for a one-day event
+  status       EventStatus
+  isSample     Boolean       @default(false) // seeded demo data, labelled as such in the app
+  description  Json? // { en, fr, ar }, written by the organiser
+  organiserId  String? // null for sample events
+  organiser    User?         @relation(fields: [organiserId], references: [id], onDelete: SetNull)
+  competitions Competition[]
+  createdAt    DateTime      @default(now()) @db.Timestamptz
+  updatedAt    DateTime      @updatedAt @db.Timestamptz
 
   @@index([startsAt])
+  @@index([organiserId])
+}
+
+/// One class run at an event, such as the 120 km CEI 2* ride or a 1.20 m jumping class.
+model Competition {
+  id         String     @id @default(uuid()) @db.Uuid
+  eventId    String     @db.Uuid
+  event      Event      @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  position   Int // order in the event's programme
+  discipline Discipline
+  class      String // as the organiser writes it, e.g. "CEI 2*", "1.20 m", "Maiden"
+  distanceKm Float?
+  startsAt   DateTime   @db.Timestamptz
+
+  @@index([eventId, position])
 }
 
 // ---- Sign-in (Better Auth's tables; see apps/api/src/auth) ----
 
 model User {
-  id            String    @id
-  name          String
-  email         String    @unique
-  emailVerified Boolean   @default(false)
-  image         String?
-  createdAt     DateTime  @default(now()) @db.Timestamptz
-  updatedAt     DateTime  @updatedAt @db.Timestamptz
-  sessions      Session[]
-  accounts      Account[]
+  id                  String    @id
+  name                String
+  email               String    @unique
+  emailVerified       Boolean   @default(false)
+  image               String?
+  /// +216 and 8 digits, for accounts that sign in with a texted code.
+  phoneNumber         String?   @unique
+  phoneNumberVerified Boolean?
+  /// Comma-separated roles: fan (everyone), rider, owner, organiser, official, admin.
+  role                String    @default("fan")
+  createdAt           DateTime  @default(now()) @db.Timestamptz
+  updatedAt           DateTime  @updatedAt @db.Timestamptz
+  sessions            Session[]
+  accounts            Account[]
+  events              Event[]
+}
+
+/// One row per sign-in code requested: the API counts recent rows to limit codes per number
+/// and per address. Rows older than a day are deleted as new ones arrive.
+model PhoneCodeRequest {
+  id          String   @id @default(uuid()) @db.Uuid
+  phoneNumber String
+  ip          String?
+  createdAt   DateTime @default(now()) @db.Timestamptz
+
+  @@index([phoneNumber, createdAt])
+  @@index([ip, createdAt])
 }
 
 model Session {
