@@ -21,6 +21,10 @@ describe('GET /openapi.json', () => {
     ).toEqual([
       ['from', 'query', true],
       ['to', 'query', true],
+      ['discipline', 'query', false],
+      ['governorate', 'query', false],
+      ['status', 'query', false],
+      ['order', 'query', false],
     ]);
     const event = body.components.schemas.Event;
     expect(event.properties.name).toEqual({ $ref: '#/components/schemas/LocalizedText' });

@@ -77,3 +77,9 @@ test('mixed Latin text such as "CEI 2*" keeps its order in Arabic', async ({ pag
   });
   expect(box.star).toBeGreaterThan(box.c); // "*" drawn after "CEI 2", not before it
 });
+
+test('each event shows where and when: venue, governorate and Tunis time', async ({ page }) => {
+  await page.goto('/en/calendar');
+  const row = page.getByRole('article').filter({ hasText: 'Hammamet Show Jumping Classic' });
+  await expect(row).toContainText('Hammamet equestrian centre, Nabeul · 14:30');
+});
