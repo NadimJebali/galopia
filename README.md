@@ -35,7 +35,8 @@ You need Node 22 or newer, pnpm (`npm install -g pnpm`) and Docker.
 cp .env.example .env        # local settings; the defaults match docker-compose.yml
 pnpm install
 pnpm services:up            # Postgres, Mailpit, SeaweedFS
-pnpm --filter @galopia/db generate
+pnpm db:migrate             # create the tables
+pnpm db:seed                # sample events, dated around today
 pnpm dev                    # web on :3000, API on :3001
 ```
 
@@ -43,11 +44,20 @@ pnpm dev                    # web on :3000, API on :3001
 | --------------------- | ----------------------------------------------------- |
 | Web app               | http://localhost:3000                                 |
 | API health check      | http://localhost:3001/health                          |
+| API docs (OpenAPI)    | http://localhost:3001/docs                            |
 | Email inbox (Mailpit) | http://localhost:8025                                 |
 | Storage (S3 API)      | http://localhost:8333, bucket `galopia`               |
 | Database              | `postgresql://galopia:galopia@localhost:5432/galopia` |
 
-Other commands from the root: `pnpm build`, `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm format`, `pnpm services:down`. Database: `pnpm --filter @galopia/db migrate` and `pnpm --filter @galopia/db studio`.
+Other commands from the root: `pnpm build`, `pnpm lint`, `pnpm typecheck`, `pnpm format`, `pnpm services:down`. Database: `pnpm db:migrate`, `pnpm db:seed` and `pnpm --filter @galopia/db studio`.
+
+Tests (Docker services must be up):
+
+- `pnpm test`: unit tests.
+- `pnpm test:api`: the API over HTTP against a real Postgres database, `galopia_test`, emptied for each test file.
+- `pnpm test:e2e`: the browser tests (Playwright). They start the API and the web app themselves, on a database of their own, `galopia_e2e`, seeded with the sample events.
+
+After changing an API endpoint, run `pnpm api:generate`. It rewrites `apps/api/openapi.json` and the web app's typed client, `apps/web/src/lib/api/schema.ts`, and CI fails if they are out of date. The web app calls the API only through that client; a lint rule blocks a bare `fetch`.
 
 ## Repository layout
 

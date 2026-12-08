@@ -7,5 +7,5 @@
     "noEmit": true,
     "skipLibCheck": true
   },
-  "include": ["prisma.config.ts", "generated"]
+  "include": ["prisma.config.ts", "generated", "src", "prisma"]
 }

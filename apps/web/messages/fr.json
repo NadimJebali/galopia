@@ -11,5 +11,55 @@
     "language": "Langue",
     "toLight": "Passer en mode clair",
     "toDark": "Passer en mode sombre"
+  },
+  "calendar": {
+    "title": "Calendrier",
+    "intro": "Le calendrier fédéral : endurance, saut d’obstacles et courses dans toute la Tunisie.",
+    "upcoming": "Épreuves à venir",
+    "monthCount": "{count, plural, one {# épreuve} other {# épreuves}}",
+    "empty": "Aucune épreuve à venir pour l’instant.",
+    "loading": "Chargement du calendrier…",
+    "unavailable": "Le calendrier ne peut pas être chargé pour le moment. Réessayez dans un instant.",
+    "sample": "Données fictives : ces épreuves, leurs horaires et résultats sont inventés. Les lieux sont réels.",
+    "eventsOn": "Épreuves du {date}"
+  },
+  "event": {
+    "discipline": {
+      "ENDURANCE": "Endurance",
+      "SHOW_JUMPING": "Saut d’obstacles",
+      "RACING": "Courses"
+    },
+    "status": {
+      "LIVE": "En direct",
+      "START_LISTS_OUT": "Ordres de départ publiés",
+      "ENTRIES_OPEN": "Engagements ouverts",
+      "FINISHED": "Terminée"
+    }
+  },
+  "governorates": {
+    "tunis": "Tunis",
+    "ariana": "Ariana",
+    "ben-arous": "Ben Arous",
+    "manouba": "La Manouba",
+    "nabeul": "Nabeul",
+    "zaghouan": "Zaghouan",
+    "bizerte": "Bizerte",
+    "beja": "Béja",
+    "jendouba": "Jendouba",
+    "kef": "Le Kef",
+    "siliana": "Siliana",
+    "sousse": "Sousse",
+    "monastir": "Monastir",
+    "mahdia": "Mahdia",
+    "sfax": "Sfax",
+    "kairouan": "Kairouan",
+    "kasserine": "Kasserine",
+    "sidi-bouzid": "Sidi Bouzid",
+    "gabes": "Gabès",
+    "medenine": "Médenine",
+    "tataouine": "Tataouine",
+    "gafsa": "Gafsa",
+    "tozeur": "Tozeur",
+    "kebili": "Kébili"
   }
 }
