@@ -1,6 +1,6 @@
 'use client';
 
-import { LogIn, LogOut, UserRound } from 'lucide-react';
+import { CalendarCog, LogIn, LogOut, ShieldCheck, UserRound } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import {
@@ -14,6 +14,7 @@ import {
 import { Link, useRouter } from '@/i18n/navigation';
 import { authClient } from '@/lib/auth-client';
 import { formatPhone } from '@/lib/phone';
+import { hasRole } from '@/lib/roles';
 
 const initials = (name: string) =>
   name
@@ -53,11 +54,10 @@ export function UserMenu() {
   const shownName = phoneNumber && name === phoneNumber ? formatPhone(name) : name;
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger
-        aria-label={t('accountMenu', { name: shownName })}
-        className="rounded-full focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-      >
-        <Avatar className="size-9">
+      <DropdownMenuTrigger className="rounded-full focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
+        {/* Named by this text, not aria-label: the initials shown are decoration. */}
+        <span className="sr-only">{t('accountMenu', { name: shownName })}</span>
+        <Avatar aria-hidden="true" className="size-9">
           <AvatarFallback className="bg-indigo font-bold text-white">
             {initials(name) || <UserRound aria-hidden="true" className="size-4" />}
           </AvatarFallback>
@@ -72,6 +72,22 @@ export function UserMenu() {
           </span>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
+        {hasRole(data.user.role, 'organiser') && (
+          <DropdownMenuItem asChild>
+            <Link href="/organiser">
+              <CalendarCog aria-hidden="true" />
+              {t('organiserArea')}
+            </Link>
+          </DropdownMenuItem>
+        )}
+        {hasRole(data.user.role, 'admin') && (
+          <DropdownMenuItem asChild>
+            <Link href="/admin">
+              <ShieldCheck aria-hidden="true" />
+              {t('admin')}
+            </Link>
+          </DropdownMenuItem>
+        )}
         <DropdownMenuItem
           onSelect={async () => {
             await authClient.signOut();

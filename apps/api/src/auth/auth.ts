@@ -34,6 +34,12 @@ export function createAuth(db: PrismaClient, mail: MailService, sms: SmsService)
     secret: process.env.BETTER_AUTH_SECRET,
     trustedOrigins: [WEB_URL],
     database: prismaAdapter(db, { provider: 'postgresql' }),
+    user: {
+      additionalFields: {
+        // Read by the @Roles() guard; never taken from sign-up or profile forms.
+        role: { type: 'string', required: false, defaultValue: 'fan', input: false },
+      },
+    },
     emailAndPassword: {
       enabled: true,
       minPasswordLength: 8,

@@ -1,6 +1,5 @@
 import type { INestApplication } from '@nestjs/common';
 import request from 'supertest';
-import { SmsService } from '../src/sms/sms.service.js';
 import { createTestApp, resetDatabase, testDb } from './support/app.js';
 
 const WEB = process.env.WEB_URL ?? 'http://localhost:3000';

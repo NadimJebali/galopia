@@ -11,10 +11,17 @@ const LABELS = {
   ar: { short: 'ع', name: 'العربية' },
 } as const;
 
+/**
+ * EN · FR · ع, each linking to this page in that language. The current address is runtime data
+ * on dynamic routes, so the header renders <LanguageLinks /> as the fallback until it is known.
+ */
 export function LanguageSwitch() {
+  return <LanguageLinks pathname={usePathname()} />;
+}
+
+export function LanguageLinks({ pathname = '/' }: { pathname?: string }) {
   const t = useTranslations('header');
   const current = useLocale();
-  const pathname = usePathname();
   return (
     <div
       role="group"

@@ -1,6 +1,7 @@
 import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
-import { LanguageSwitch } from './language-switch';
+import { Suspense } from 'react';
+import { LanguageLinks, LanguageSwitch } from './language-switch';
 import { Logo } from './logo';
 import { ThemeToggle } from './theme-toggle';
 import { UserMenu } from './user-menu';
@@ -36,7 +37,9 @@ export function SiteHeader() {
           ))}
         </nav>
         <div className="ms-auto flex items-center gap-2">
-          <LanguageSwitch />
+          <Suspense fallback={<LanguageLinks />}>
+            <LanguageSwitch />
+          </Suspense>
           <ThemeToggle />
           <UserMenu />
         </div>

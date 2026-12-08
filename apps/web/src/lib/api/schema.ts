@@ -36,6 +36,70 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/organiser/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["OrganiserEventsController_list"];
+        put?: never;
+        post: operations["OrganiserEventsController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/organiser/events/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["OrganiserEventsController_get"];
+        put: operations["OrganiserEventsController_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/users": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AdminController_search"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/users/{userId}/roles/{role}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["AdminController_grant"];
+        post?: never;
+        delete: operations["AdminController_remove"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -63,6 +127,81 @@ export interface components {
             en: string;
             fr: string;
             ar: string;
+        };
+        OrganiserEvent: {
+            /** Format: uuid */
+            id: string;
+            slug: string;
+            name: {
+                en: string;
+                fr: string;
+                ar: string;
+            };
+            venue: {
+                en: string;
+                fr: string;
+                ar: string;
+            };
+            governorate: components["schemas"]["Governorate"];
+            /** Format: date */
+            startDate: string;
+            /** Format: date */
+            endDate: string;
+            description: {
+                en: string;
+                fr: string;
+                ar: string;
+            };
+            /** @enum {string} */
+            status: "ENTRIES_OPEN" | "START_LISTS_OUT" | "LIVE" | "FINISHED";
+            competitions: {
+                /** Format: uuid */
+                id: string;
+                /** @enum {string} */
+                discipline: "ENDURANCE" | "SHOW_JUMPING" | "RACING";
+                class: string;
+                distanceKm: number | null;
+                startsAt: string;
+            }[];
+        };
+        /** @enum {string} */
+        Governorate: "ariana" | "beja" | "ben-arous" | "bizerte" | "gabes" | "gafsa" | "jendouba" | "kairouan" | "kasserine" | "kebili" | "kef" | "mahdia" | "manouba" | "medenine" | "monastir" | "nabeul" | "sfax" | "sidi-bouzid" | "siliana" | "sousse" | "tataouine" | "tozeur" | "tunis" | "zaghouan";
+        EventInput: {
+            name: {
+                en: string;
+                fr: string;
+                ar: string;
+            };
+            venue: {
+                en: string;
+                fr: string;
+                ar: string;
+            };
+            governorate: components["schemas"]["Governorate"];
+            /** Format: date */
+            startDate: string;
+            /** Format: date */
+            endDate: string;
+            description: {
+                en: string;
+                fr: string;
+                ar: string;
+            };
+            competitions: {
+                /** Format: uuid */
+                id?: string;
+                /** @enum {string} */
+                discipline: "ENDURANCE" | "SHOW_JUMPING" | "RACING";
+                class: string;
+                distanceKm?: number | null;
+                startsAt: string;
+            }[];
+        };
+        AdminUser: {
+            id: string;
+            name: string;
+            contact: string;
+            roles: ("fan" | "rider" | "owner" | "organiser" | "official" | "admin")[];
         };
     };
     responses: never;
@@ -95,6 +234,10 @@ export interface operations {
             query: {
                 from: string;
                 to: string;
+                discipline?: "ENDURANCE" | "SHOW_JUMPING" | "RACING";
+                governorate?: string;
+                status?: ("ENTRIES_OPEN" | "START_LISTS_OUT" | "LIVE" | "FINISHED") | ("ENTRIES_OPEN" | "START_LISTS_OUT" | "LIVE" | "FINISHED")[];
+                order?: "asc" | "desc";
             };
             header?: never;
             path?: never;
@@ -109,6 +252,155 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["Event"][];
                 };
+            };
+        };
+    };
+    OrganiserEventsController_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrganiserEvent"][];
+                };
+            };
+        };
+    };
+    OrganiserEventsController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EventInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrganiserEvent"];
+                };
+            };
+        };
+    };
+    OrganiserEventsController_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrganiserEvent"];
+                };
+            };
+        };
+    };
+    OrganiserEventsController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EventInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrganiserEvent"];
+                };
+            };
+        };
+    };
+    AdminController_search: {
+        parameters: {
+            query: {
+                q: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminUser"][];
+                };
+            };
+        };
+    };
+    AdminController_grant: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                userId: string;
+                role: "rider" | "owner" | "organiser" | "official" | "admin";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminController_remove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                userId: string;
+                role: "rider" | "owner" | "organiser" | "official" | "admin";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
