@@ -38,6 +38,8 @@ Settled with the product owner on 7 Dec 2026, before any feature code. Change a 
 - Roles: fan, rider, owner, organiser, official, admin. Everyone is a fan; the others are added to it, stored on the user as one comma-separated `role` value (`fan,organiser`) that sign-up and profile forms can never set. Admins grant and remove roles one at a time (`PUT`/`DELETE /admin/users/:id/roles/:role`); the first admin is made with `pnpm db:grant-admin`.
 - Organisers manage only their own events (`/organiser/events`): every call checks the role, and an event that isn't theirs answers 404. An event lists its competitions in programme order; the first sets the event's discipline in the calendar, and the calendar's level and distance line is built from them.
 
+- Public event pages (`/events/{slug}`) stream, so a slug that doesn't exist shows the not-found page with `noindex` but keeps HTTP status 200. A true 404 would need Proxy to call the API before every event page; not worth it for now.
+
 ## Languages and design
 
 - `next-intl` with locale-prefixed URLs (`/en`, `/fr`, `/ar`); `dir="rtl"` for Arabic. Interface text in message files; translatable data stored as `{ en, fr, ar }`.
@@ -52,6 +54,8 @@ Settled with the product owner on 7 Dec 2026, before any feature code. Change a 
 - A competition (for example CEI 2* 120 km) has loops; loops have gates (checkpoints and vet gates) at set distances. Each rider–horse pair has a bib.
 - Each gate entry records arrival, presentation to the vets, heart rate, pass or out (with a reason code), compulsory rest and departure.
 - Rules (heart-rate limit, presentation window, rest per loop) are **settings on each competition**, defaulting to current FEI values once checked.
+- Course model: a competition's loops are numbered by position and must add up to its distance. Every loop but the last ends at a vet gate (stored as a gate tied to the loop, so renumbering keeps its entries); the last ends at the finish, with no rest. Checkpoints sit between gates, never on one or past the finish. Only endurance competitions have a course.
+- **Default rules not yet confirmed:** heart-rate limit 64 bpm, presentation within 15 minutes, 40 minutes' rest per loop (`apps/api/src/course/course.rules.ts`). They must be checked against the current FEI Endurance Rules before a real event; until then the editor says so.
 - Entries are stored as an append-only log; rankings, gaps and average speeds are computed from it, so corrections are possible and audited.
 - **Officials' app** (offline-first web app, `serwist` + `dexie`):
   - entries are queued on the phone and sent when signal returns, each with a unique ID so a resend is counted once;

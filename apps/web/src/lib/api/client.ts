@@ -20,5 +20,8 @@ export async function apiAsVisitor() {
 export type ApiEvent = components['schemas']['Event'];
 export type OrganiserEvent = components['schemas']['OrganiserEvent'];
 export type EventInput = components['schemas']['EventInput'];
+export type EventDetail = components['schemas']['EventDetail'];
+export type Course = components['schemas']['Course'];
+export type CourseInput = components['schemas']['CourseInput'];
 export type AdminUser = components['schemas']['AdminUser'];
 export type Governorate = components['schemas']['Governorate'];

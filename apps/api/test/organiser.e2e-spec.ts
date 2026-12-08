@@ -1,5 +1,6 @@
 import type { INestApplication } from '@nestjs/common';
 import request from 'supertest';
+import { account as signUp, day } from './support/accounts.js';
 import { createTestApp, resetDatabase, testDb } from './support/app.js';
 
 const WEB = process.env.WEB_URL ?? 'http://localhost:3000';
@@ -7,24 +8,9 @@ const db = testDb();
 let app: INestApplication;
 const api = () => request(app.getHttpServer());
 
-/** A signed-up account and its session cookie. */
-async function account(name: string, role?: string) {
-  const email = `${name.toLowerCase().replace(/\W+/g, '-')}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}@example.com`;
-  const res = await api()
-    .post('/api/auth/sign-up/email')
-    .set('Origin', WEB)
-    .send({ name, email, password: 'saddle-up-42' })
-    .expect(200);
-  // Arrange a role directly: the first admin is made from the command line, not through the API.
-  if (role) await db.user.update({ where: { id: res.body.user.id }, data: { role } });
-  return { id: res.body.user.id as string, email, cookie: res.get('Set-Cookie')! };
-}
+const account = (name: string, role?: string) => signUp(app, db, name, role);
 const roleOf = async (cookie: string[]) =>
   (await api().get('/api/auth/get-session').set('Cookie', cookie).expect(200)).body.user.role;
-
-/** Tunisia's date N days from today. */
-const day = (n: number) =>
-  new Date(Date.now() + 3_600_000 + n * 86_400_000).toISOString().slice(0, 10);
 
 const anEvent = (overrides: object = {}) => ({
   name: {

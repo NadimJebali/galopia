@@ -197,7 +197,8 @@
       "distance": "Distances must be more than 0 km.",
       "forbidden": "Your account can no longer organise events.",
       "generic": "The event could not be saved. Please try again."
-    }
+    },
+    "view": "View page"
   },
   "admin": {
     "title": "Accounts",
@@ -219,5 +220,66 @@
     "makeOrganiser": "Make organiser",
     "removeOrganiser": "Remove organiser",
     "failed": "That change didn’t go through. Please try again."
+  },
+  "eventPage": {
+    "tabs": "Event sections",
+    "programme": "Programme",
+    "course": "Course",
+    "noProgramme": "The programme hasn’t been published yet.",
+    "loading": "Loading…",
+    "competitionTitle": "{class} · {distance}",
+    "km": "{value} km",
+    "minutes": "{value} min",
+    "loop": "Loop",
+    "loopN": "Loop {n}",
+    "distance": "Distance",
+    "fromStart": "From the start",
+    "checkpoints": "Checkpoints",
+    "endsAt": "Ends at",
+    "rest": "Rest",
+    "vetGate": "Vet gate {n}",
+    "finish": "Finish",
+    "rules": "Heart-rate limit {hr} bpm, presented to the vets within {minutes} minutes of arrival.",
+    "noCourse": "The course for this competition hasn’t been published yet.",
+    "noCourses": "No course has been published for this event.",
+    "sample": "Sample event, invented for the demo.",
+    "startsAt": "Starts {time}"
+  },
+  "course": {
+    "link": "Course and rules",
+    "title": "Course and rules",
+    "defaultsNote": "The rules start from defaults that are not yet confirmed against the current FEI Endurance Rules. Check them before the event.",
+    "loops": "Loops",
+    "loopsHint": "In order. Each loop ends at a vet gate; the last one ends at the finish.",
+    "loop": "Loop {n}",
+    "distance": "Distance (km)",
+    "restAfter": "Rest after (minutes)",
+    "finish": "Finish",
+    "addLoop": "Add a loop",
+    "total": "{total} of {distance} km",
+    "checkpoints": "Checkpoints",
+    "checkpointsHint": "Points between vet gates where officials note who passed.",
+    "checkpoint": "Checkpoint {n}",
+    "fromStart": "From the start (km)",
+    "addCheckpoint": "Add a checkpoint",
+    "remove": "Remove",
+    "rules": "Rules",
+    "heartRate": "Heart-rate limit (bpm)",
+    "presentation": "Presentation window (minutes)",
+    "defaultValue": "Default: {value}",
+    "save": "Save course",
+    "cancel": "Cancel",
+    "loading": "Loading…",
+    "errors": {
+      "title": "Check these before saving:",
+      "loopDistance": "Give every loop a distance over 0 km.",
+      "total": "The loops add up to {total} km, but the competition is {distance} km.",
+      "checkpoint": "Each checkpoint must be before the finish, and not on a vet gate.",
+      "checkpointTwice": "Two checkpoints are at the same distance.",
+      "rest": "Rests must be between 0 and 120 minutes.",
+      "rules": "The heart-rate limit must be between 40 and 80 bpm, and the presentation window between 5 and 60 minutes.",
+      "noDistance": "Give the competition a distance on the event form before its course.",
+      "generic": "The course could not be saved. Please try again."
+    }
   }
 }

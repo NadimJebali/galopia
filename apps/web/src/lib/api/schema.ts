@@ -36,6 +36,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/events/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["EventsController_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/organiser/events": {
         parameters: {
             query?: never;
@@ -61,6 +77,22 @@ export interface paths {
         };
         get: operations["OrganiserEventsController_get"];
         put: operations["OrganiserEventsController_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/organiser/events/{id}/competitions/{competitionId}/course": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["OrganiserEventsController_course"];
+        put: operations["OrganiserEventsController_setCourse"];
         post?: never;
         delete?: never;
         options?: never;
@@ -127,6 +159,68 @@ export interface components {
             en: string;
             fr: string;
             ar: string;
+        };
+        EventDetail: {
+            /** Format: uuid */
+            id: string;
+            slug: string;
+            name: components["schemas"]["LocalizedText"];
+            venue: components["schemas"]["LocalizedText"];
+            governorate: string;
+            /** @enum {string} */
+            discipline: "ENDURANCE" | "SHOW_JUMPING" | "RACING";
+            level: components["schemas"]["LocalizedText"];
+            detail: components["schemas"]["LocalizedText"];
+            /** Format: date-time */
+            startsAt: string;
+            /** Format: date-time */
+            endsAt: string | null;
+            /** @enum {string} */
+            status: "ENTRIES_OPEN" | "START_LISTS_OUT" | "LIVE" | "FINISHED";
+            isSample: boolean;
+            description: components["schemas"]["LocalizedText"];
+            competitions: {
+                /** Format: uuid */
+                id: string;
+                /** @enum {string} */
+                discipline: "ENDURANCE" | "SHOW_JUMPING" | "RACING";
+                class: string;
+                distanceKm: number | null;
+                /** Format: date-time */
+                startsAt: string;
+                course: components["schemas"]["Course"] | null;
+            }[];
+        };
+        Course: {
+            /** Format: uuid */
+            competitionId: string;
+            distanceKm: number | null;
+            rules: {
+                heartRateLimit: number;
+                presentationMinutes: number;
+            };
+            defaults: {
+                heartRateLimit: number;
+                presentationMinutes: number;
+                restMinutes: number;
+            };
+            loops: {
+                /** Format: uuid */
+                id: string;
+                number: number;
+                distanceKm: number;
+                fromKm: number;
+                toKm: number;
+                restMinutes: number;
+            }[];
+            gates: {
+                /** Format: uuid */
+                id: string;
+                /** @enum {string} */
+                kind: "CHECKPOINT" | "VET_GATE" | "FINISH";
+                distanceKm: number;
+                loop: number;
+            }[];
         };
         OrganiserEvent: {
             /** Format: uuid */
@@ -197,6 +291,23 @@ export interface components {
                 startsAt: string;
             }[];
         };
+        CourseInput: {
+            loops: {
+                /** Format: uuid */
+                id?: string;
+                distanceKm: number;
+                restMinutes: number;
+            }[];
+            checkpoints: {
+                /** Format: uuid */
+                id?: string;
+                distanceKm: number;
+            }[];
+            rules: {
+                heartRateLimit: number;
+                presentationMinutes: number;
+            };
+        };
         AdminUser: {
             id: string;
             name: string;
@@ -251,6 +362,27 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Event"][];
+                };
+            };
+        };
+    };
+    EventsController_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventDetail"];
                 };
             };
         };
@@ -339,6 +471,54 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["OrganiserEvent"];
+                };
+            };
+        };
+    };
+    OrganiserEventsController_course: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                competitionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Course"];
+                };
+            };
+        };
+    };
+    OrganiserEventsController_setCourse: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                competitionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CourseInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Course"];
                 };
             };
         };

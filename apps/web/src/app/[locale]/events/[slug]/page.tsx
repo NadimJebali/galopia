@@ -1,0 +1,199 @@
+import { CalendarDays, MapPin } from 'lucide-react';
+import { useTranslations } from 'next-intl';
+import { getLocale, getTranslations } from 'next-intl/server';
+import { notFound } from 'next/navigation';
+import { connection } from 'next/server';
+import { Suspense } from 'react';
+import { DisciplineTag, StatusChip } from '@/components/event-labels';
+import { Link } from '@/i18n/navigation';
+import type { Locale } from '@/i18n/routing';
+import { api, type EventDetail } from '@/lib/api/client';
+import { formatDate } from '@/lib/dates';
+import { cn } from '@/lib/utils';
+
+type Props = PageProps<'/[locale]/events/[slug]'>;
+type Competition = EventDetail['competitions'][number];
+
+export default function EventPage({ params, searchParams }: Props) {
+  const t = useTranslations('eventPage');
+  return (
+    <main className="mx-auto w-full max-w-[1100px] flex-1 px-7 pt-[22px] pb-12 max-[900px]:px-3.5">
+      <Suspense fallback={<p className="text-muted-foreground">{t('loading')}</p>}>
+        <Event params={params} searchParams={searchParams} />
+      </Suspense>
+    </main>
+  );
+}
+
+async function Event({ params, searchParams }: Props) {
+  await connection();
+  const [{ slug }, query, locale, t, g] = await Promise.all([
+    params,
+    searchParams,
+    getLocale() as Promise<Locale>,
+    getTranslations('eventPage'),
+    getTranslations('governorates'),
+  ]);
+  const { data: event } = await api.GET('/events/{slug}', { params: { path: { slug } } });
+  if (!event) notFound();
+  const tab = query.tab === 'course' ? 'course' : 'programme';
+  const day = (iso: string) =>
+    formatDate(locale, iso, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  const startDay = day(event.startsAt);
+  const endDay = event.endsAt ? day(event.endsAt) : startDay;
+
+  return (
+    <>
+      <header className="grid gap-2 pb-5">
+        <div className="flex flex-wrap items-center gap-2">
+          <DisciplineTag discipline={event.discipline} />
+          <StatusChip status={event.status} />
+        </div>
+        <h1 className="text-[44px] leading-tight font-bold max-[900px]:text-[32px]">
+          {event.name[locale]}
+        </h1>
+        <p className="flex flex-wrap gap-x-5 gap-y-1 text-muted-foreground">
+          <span className="inline-flex items-center gap-1.5">
+            <MapPin aria-hidden="true" className="size-4" />
+            {event.venue[locale]} · {g(event.governorate)}
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <CalendarDays aria-hidden="true" className="size-4" />
+            {startDay === endDay ? startDay : `${startDay} – ${endDay}`}
+          </span>
+        </p>
+        {event.isSample && (
+          <p className="text-[13.5px] text-muted-foreground italic">{t('sample')}</p>
+        )}
+        {event.description[locale] && <p className="max-w-3xl pt-1">{event.description[locale]}</p>}
+      </header>
+
+      <nav aria-label={t('tabs')} className="mb-5 flex w-fit gap-1 rounded-md border bg-card p-1">
+        {(['programme', 'course'] as const).map((value) => (
+          <Link
+            key={value}
+            href={{
+              pathname: `/events/${slug}`,
+              query: value === 'course' ? { tab: 'course' } : {},
+            }}
+            aria-current={tab === value ? 'page' : undefined}
+            className={cn(
+              'grid h-9 place-items-center rounded-[5px] px-4 text-sm font-bold text-muted-foreground hover:text-foreground',
+              tab === value && 'bg-foreground text-background hover:text-background',
+            )}
+          >
+            {t(value)}
+          </Link>
+        ))}
+      </nav>
+
+      {tab === 'programme' ? (
+        <Programme competitions={event.competitions} locale={locale} />
+      ) : (
+        <Courses competitions={event.competitions.filter((c) => c.discipline === 'ENDURANCE')} />
+      )}
+    </>
+  );
+}
+
+async function Programme({
+  competitions,
+  locale,
+}: {
+  competitions: Competition[];
+  locale: Locale;
+}) {
+  const t = await getTranslations('eventPage');
+  if (competitions.length === 0) return <p className="text-muted-foreground">{t('noProgramme')}</p>;
+  return (
+    <ul className="grid gap-3">
+      {competitions.map((c) => (
+        <li
+          key={c.id}
+          className="flex flex-wrap items-center gap-x-5 gap-y-2 rounded-lg border bg-card px-5 py-4"
+        >
+          <span className="font-heading text-[22px] font-bold tabular-nums">
+            {formatDate(locale, c.startsAt, { hour: '2-digit', minute: '2-digit', hour12: false })}
+          </span>
+          <DisciplineTag discipline={c.discipline} />
+          <span className="font-heading text-[19px] font-bold">
+            <bdi>{c.class}</bdi>
+            {c.distanceKm !== null && <> · {t('km', { value: c.distanceKm })}</>}
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+async function Courses({ competitions }: { competitions: Competition[] }) {
+  const t = await getTranslations('eventPage');
+  if (competitions.length === 0) return <p className="text-muted-foreground">{t('noCourses')}</p>;
+  return (
+    <div className="grid gap-8">
+      {competitions.map((c) => (
+        <section key={c.id} className="grid gap-3" aria-labelledby={`course-${c.id}`}>
+          <h2 id={`course-${c.id}`} className="text-[26px] font-bold">
+            {t('competitionTitle', {
+              class: c.class,
+              distance: c.distanceKm === null ? '' : t('km', { value: c.distanceKm }),
+            })}
+          </h2>
+          {c.course && c.course.loops.length > 0 ? (
+            <CourseTable course={c.course} />
+          ) : (
+            <p className="text-muted-foreground">{t('noCourse')}</p>
+          )}
+        </section>
+      ))}
+    </div>
+  );
+}
+
+async function CourseTable({ course }: { course: NonNullable<Competition['course']> }) {
+  const t = await getTranslations('eventPage');
+  const km = (value: number) => t('km', { value });
+  const th = 'px-4 py-2.5 text-start text-[12.5px] font-bold tracking-wide text-ink-soft uppercase';
+  const td = 'px-4 py-3 border-t';
+  return (
+    <div className="overflow-x-auto rounded-lg border bg-card">
+      <table className="w-full min-w-[560px] border-collapse text-[15px]">
+        <thead>
+          <tr>
+            <th className={th}>{t('loop')}</th>
+            <th className={cn(th, 'text-end')}>{t('distance')}</th>
+            <th className={cn(th, 'text-end')}>{t('fromStart')}</th>
+            <th className={th}>{t('checkpoints')}</th>
+            <th className={th}>{t('endsAt')}</th>
+            <th className={cn(th, 'text-end')}>{t('rest')}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {course.loops.map((loop) => {
+            const checkpoints = course.gates.filter(
+              (g) => g.kind === 'CHECKPOINT' && g.loop === loop.number,
+            );
+            const last = loop.number === course.loops.length;
+            return (
+              <tr key={loop.id}>
+                <td className={cn(td, 'font-semibold')}>{t('loopN', { n: loop.number })}</td>
+                <td className={cn(td, 'text-end tabular-nums')}>{km(loop.distanceKm)}</td>
+                <td className={cn(td, 'text-end tabular-nums')}>{km(loop.toKm)}</td>
+                <td className={cn(td, 'tabular-nums')}>
+                  {checkpoints.length ? checkpoints.map((g) => km(g.distanceKm)).join(' · ') : '—'}
+                </td>
+                <td className={td}>{last ? t('finish') : t('vetGate', { n: loop.number })}</td>
+                <td className={cn(td, 'text-end tabular-nums')}>
+                  {last ? '—' : t('minutes', { value: loop.restMinutes })}
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+      <p className="border-t px-4 py-3 text-[14px] text-muted-foreground">
+        {t('rules', { hr: course.rules.heartRateLimit, minutes: course.rules.presentationMinutes })}
+      </p>
+    </div>
+  );
+}

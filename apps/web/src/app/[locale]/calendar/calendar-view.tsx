@@ -335,7 +335,9 @@ async function EventRow({ event, locale }: { event: ApiEvent; locale: Locale }) 
       <div className="min-w-0">
         <DisciplineTag discipline={event.discipline} />
         <h4 className="mt-1 mb-0.5 font-heading text-xl leading-tight font-bold">
-          {event.name[locale]}
+          <Link href={`/events/${event.slug}`} className="hover:underline">
+            {event.name[locale]}
+          </Link>
         </h4>
         <p className="text-[13.5px] text-muted-foreground">
           {/* bdi keeps mixed text such as "CEI 2*" in order inside Arabic lines */}
