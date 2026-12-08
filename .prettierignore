@@ -4,3 +4,6 @@ docs/prototype/
 dist/
 packages/db/generated/
 apps/web/next-env.d.ts
+test-results/
+playwright-report/
+blob-report/

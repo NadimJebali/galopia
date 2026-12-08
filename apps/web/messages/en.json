@@ -1,0 +1,15 @@
+{
+  "meta": {
+    "tagline": "Tunisia’s equestrian events, live"
+  },
+  "header": {
+    "main": "Main",
+    "events": "Events",
+    "riders": "Riders",
+    "horses": "Horses",
+    "market": "Marketplace",
+    "language": "Language",
+    "toLight": "Switch to light mode",
+    "toDark": "Switch to dark mode"
+  }
+}
