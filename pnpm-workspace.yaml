@@ -6,6 +6,7 @@ allowBuilds:
   esbuild: true
   prisma: true
   '@prisma/engines': true
+  '@scarf/scarf': false # install-time download analytics, from swagger-ui-dist
   '@parcel/watcher': false
   '@swc/core': false
   sharp: false
