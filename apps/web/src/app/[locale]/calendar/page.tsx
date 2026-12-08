@@ -1,8 +1,8 @@
 import { useTranslations } from 'next-intl';
 import { Suspense } from 'react';
-import { UpcomingEvents } from './upcoming-events';
+import { CalendarView } from './calendar-view';
 
-export default function CalendarPage() {
+export default function CalendarPage({ searchParams }: PageProps<'/[locale]/calendar'>) {
   const t = useTranslations('calendar');
   return (
     <main className="mx-auto w-full max-w-[1440px] flex-1 px-7 pb-12 max-[900px]:px-3.5">
@@ -12,11 +12,10 @@ export default function CalendarPage() {
         </h1>
         <p className="mt-1 text-muted-foreground">{t('intro')}</p>
       </div>
-      <div className="max-w-[960px]">
-        <Suspense fallback={<p className="text-muted-foreground">{t('loading')}</p>}>
-          <UpcomingEvents />
-        </Suspense>
-      </div>
+      {/* The filters come from the address, which is only known per request. */}
+      <Suspense fallback={<p className="text-muted-foreground">{t('loading')}</p>}>
+        <CalendarView searchParams={searchParams} />
+      </Suspense>
     </main>
   );
 }
