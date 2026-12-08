@@ -1,0 +1,338 @@
+[
+  {
+    "slug": "tozeur",
+    "name": {
+      "en": "Tozeur Desert Endurance",
+      "fr": "Endurance du désert de Tozeur",
+      "ar": "تحمّل صحراء توزر"
+    },
+    "venue": {
+      "en": "Chott el Djerid course",
+      "fr": "Parcours du Chott el-Djérid",
+      "ar": "مسلك شط الجريد"
+    },
+    "governorate": "tozeur",
+    "discipline": "ENDURANCE",
+    "level": {
+      "en": "CEI 2*",
+      "fr": "CEI 2*",
+      "ar": "CEI 2*"
+    },
+    "detail": {
+      "en": "120 km · 4 loops",
+      "fr": "120 km · 4 boucles",
+      "ar": "120 كم · 4 حلقات"
+    },
+    "day": 0,
+    "time": "07:00",
+    "status": "LIVE"
+  },
+  {
+    "slug": "hammamet",
+    "name": {
+      "en": "Hammamet Show Jumping Classic",
+      "fr": "Classique de saut d’obstacles de Hammamet",
+      "ar": "كلاسيكية الحمامات لقفز الحواجز"
+    },
+    "venue": {
+      "en": "Hammamet equestrian centre",
+      "fr": "Centre équestre de Hammamet",
+      "ar": "مركز الفروسية بالحمامات"
+    },
+    "governorate": "nabeul",
+    "discipline": "SHOW_JUMPING",
+    "level": {
+      "en": "CSN 3*",
+      "fr": "CSN 3*",
+      "ar": "CSN 3*"
+    },
+    "detail": {
+      "en": "1.35 m Grand Prix",
+      "fr": "Grand Prix 1,35 m",
+      "ar": "الجائزة الكبرى 1.35 م"
+    },
+    "day": 5,
+    "time": "14:30",
+    "status": "START_LISTS_OUT"
+  },
+  {
+    "slug": "carthage",
+    "name": {
+      "en": "Prix de Carthage",
+      "fr": "Prix de Carthage",
+      "ar": "جائزة قرطاج"
+    },
+    "venue": {
+      "en": "Ksar Saïd racecourse",
+      "fr": "Hippodrome de Ksar Saïd",
+      "ar": "ميدان السباق بقصر السعيد"
+    },
+    "governorate": "manouba",
+    "discipline": "RACING",
+    "level": {
+      "en": "Flat · Purebred Arabians",
+      "fr": "Plat · Pur-sang arabes",
+      "ar": "مسطّح · خيول عربية أصيلة"
+    },
+    "detail": {
+      "en": "1,600 m · 4-year-olds",
+      "fr": "1 600 m · 4 ans",
+      "ar": "1600 م · 4 سنوات"
+    },
+    "day": 6,
+    "time": "15:10",
+    "status": "START_LISTS_OUT"
+  },
+  {
+    "slug": "sousse",
+    "name": {
+      "en": "Sousse Winter Jumping Cup",
+      "fr": "Coupe d’hiver de saut de Sousse",
+      "ar": "كأس الشتاء للقفز بسوسة"
+    },
+    "venue": {
+      "en": "Sousse riding club",
+      "fr": "Club hippique de Sousse",
+      "ar": "نادي الفروسية بسوسة"
+    },
+    "governorate": "sousse",
+    "discipline": "SHOW_JUMPING",
+    "level": {
+      "en": "CSN 2*",
+      "fr": "CSN 2*",
+      "ar": "CSN 2*"
+    },
+    "detail": {
+      "en": "1.20 m · 1.30 m",
+      "fr": "1,20 m · 1,30 m",
+      "ar": "1.20 م · 1.30 م"
+    },
+    "day": 12,
+    "time": "10:00",
+    "status": "START_LISTS_OUT"
+  },
+  {
+    "slug": "ksar-gp",
+    "name": {
+      "en": "Ksar Saïd Grand Prix",
+      "fr": "Grand Prix de Ksar Saïd",
+      "ar": "الجائزة الكبرى لقصر السعيد"
+    },
+    "venue": {
+      "en": "Ksar Saïd racecourse",
+      "fr": "Hippodrome de Ksar Saïd",
+      "ar": "ميدان السباق بقصر السعيد"
+    },
+    "governorate": "manouba",
+    "discipline": "RACING",
+    "level": {
+      "en": "Flat · Group race",
+      "fr": "Plat · Groupe",
+      "ar": "مسطّح · سباق مجموعة"
+    },
+    "detail": {
+      "en": "2,000 m · Purebred Arabians",
+      "fr": "2 000 m · Pur-sang arabes",
+      "ar": "2000 م · خيول عربية أصيلة"
+    },
+    "day": 13,
+    "time": "15:40",
+    "status": "START_LISTS_OUT"
+  },
+  {
+    "slug": "douz",
+    "name": {
+      "en": "Douz Sahara Endurance",
+      "fr": "Endurance du Sahara de Douz",
+      "ar": "تحمّل صحراء دوز"
+    },
+    "venue": {
+      "en": "Douz dunes course",
+      "fr": "Parcours des dunes de Douz",
+      "ar": "مسلك كثبان دوز"
+    },
+    "governorate": "kebili",
+    "discipline": "ENDURANCE",
+    "level": {
+      "en": "CEI 3*",
+      "fr": "CEI 3*",
+      "ar": "CEI 3*"
+    },
+    "detail": {
+      "en": "160 km · 6 loops",
+      "fr": "160 km · 6 boucles",
+      "ar": "160 كم · 6 حلقات"
+    },
+    "day": 19,
+    "time": "06:00",
+    "status": "ENTRIES_OPEN"
+  },
+  {
+    "slug": "kairouan",
+    "name": {
+      "en": "Kairouan Endurance",
+      "fr": "Endurance de Kairouan",
+      "ar": "تحمّل القيروان"
+    },
+    "venue": {
+      "en": "Kairouan plain course",
+      "fr": "Parcours de la plaine de Kairouan",
+      "ar": "مسلك سهل القيروان"
+    },
+    "governorate": "kairouan",
+    "discipline": "ENDURANCE",
+    "level": {
+      "en": "CEN",
+      "fr": "CEN",
+      "ar": "CEN"
+    },
+    "detail": {
+      "en": "80 km · 3 loops",
+      "fr": "80 km · 3 boucles",
+      "ar": "80 كم · 3 حلقات"
+    },
+    "day": 33,
+    "time": "07:30",
+    "status": "ENTRIES_OPEN"
+  },
+  {
+    "slug": "monastir",
+    "name": {
+      "en": "Monastir Indoor Jumping",
+      "fr": "Jumping indoor de Monastir",
+      "ar": "قفز الحواجز داخل القاعة بالمنستير"
+    },
+    "venue": {
+      "en": "Monastir equestrian arena",
+      "fr": "Manège de Monastir",
+      "ar": "قاعة الفروسية بالمنستير"
+    },
+    "governorate": "monastir",
+    "discipline": "SHOW_JUMPING",
+    "level": {
+      "en": "CSN 2*",
+      "fr": "CSN 2*",
+      "ar": "CSN 2*"
+    },
+    "detail": {
+      "en": "1.25 m · 1.35 m",
+      "fr": "1,25 m · 1,35 m",
+      "ar": "1.25 م · 1.35 م"
+    },
+    "day": 40,
+    "time": "13:00",
+    "status": "ENTRIES_OPEN"
+  },
+  {
+    "slug": "hiver",
+    "name": {
+      "en": "Prix d’Hiver",
+      "fr": "Prix d’Hiver",
+      "ar": "جائزة الشتاء"
+    },
+    "venue": {
+      "en": "Ksar Saïd racecourse",
+      "fr": "Hippodrome de Ksar Saïd",
+      "ar": "ميدان السباق بقصر السعيد"
+    },
+    "governorate": "manouba",
+    "discipline": "RACING",
+    "level": {
+      "en": "Flat · Purebred Arabians",
+      "fr": "Plat · Pur-sang arabes",
+      "ar": "مسطّح · خيول عربية أصيلة"
+    },
+    "detail": {
+      "en": "1,800 m · 3-year-olds",
+      "fr": "1 800 m · 3 ans",
+      "ar": "1800 م · 3 سنوات"
+    },
+    "day": 48,
+    "time": "14:50",
+    "status": "ENTRIES_OPEN"
+  },
+  {
+    "slug": "automne",
+    "name": {
+      "en": "Prix d’Automne",
+      "fr": "Prix d’Automne",
+      "ar": "جائزة الخريف"
+    },
+    "venue": {
+      "en": "Ksar Saïd racecourse",
+      "fr": "Hippodrome de Ksar Saïd",
+      "ar": "ميدان السباق بقصر السعيد"
+    },
+    "governorate": "manouba",
+    "discipline": "RACING",
+    "level": {
+      "en": "Flat",
+      "fr": "Plat",
+      "ar": "مسطّح"
+    },
+    "detail": {
+      "en": "2,000 m",
+      "fr": "2 000 m",
+      "ar": "2000 م"
+    },
+    "day": -8,
+    "time": "15:00",
+    "status": "FINISHED"
+  },
+  {
+    "slug": "soukra",
+    "name": {
+      "en": "La Soukra Autumn Grand Prix",
+      "fr": "Grand Prix d’automne de La Soukra",
+      "ar": "الجائزة الكبرى للخريف بالسكرة"
+    },
+    "venue": {
+      "en": "La Soukra riding club",
+      "fr": "Club hippique de La Soukra",
+      "ar": "نادي الفروسية بالسكرة"
+    },
+    "governorate": "ariana",
+    "discipline": "SHOW_JUMPING",
+    "level": {
+      "en": "CSN 3*",
+      "fr": "CSN 3*",
+      "ar": "CSN 3*"
+    },
+    "detail": {
+      "en": "1.40 m",
+      "fr": "1.40 m",
+      "ar": "1.40 m"
+    },
+    "day": -9,
+    "time": "14:00",
+    "status": "FINISHED"
+  },
+  {
+    "slug": "kairouan-nov",
+    "name": {
+      "en": "Kairouan Endurance",
+      "fr": "Endurance de Kairouan",
+      "ar": "تحمّل القيروان"
+    },
+    "venue": {
+      "en": "Kairouan plain course",
+      "fr": "Parcours de la plaine de Kairouan",
+      "ar": "مسلك سهل القيروان"
+    },
+    "governorate": "kairouan",
+    "discipline": "ENDURANCE",
+    "level": {
+      "en": "CEN",
+      "fr": "CEN",
+      "ar": "CEN"
+    },
+    "detail": {
+      "en": "80 km",
+      "fr": "80 km",
+      "ar": "80 km"
+    },
+    "day": -22,
+    "time": "07:30",
+    "status": "FINISHED"
+  }
+]

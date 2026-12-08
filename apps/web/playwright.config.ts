@@ -1,6 +1,6 @@
 import { defineConfig, devices } from '@playwright/test';
+import { API_PORT, E2E_DATABASE_URL, WEB_PORT } from './e2e/support/env';
 
-const PORT = 3100;
 const ci = !!process.env.CI;
 
 export default defineConfig({
@@ -9,13 +9,26 @@ export default defineConfig({
   forbidOnly: ci,
   retries: ci ? 1 : 0,
   reporter: ci ? 'github' : 'list',
-  use: { baseURL: `http://localhost:${PORT}`, trace: 'retain-on-failure' },
+  globalSetup: './e2e/support/global-setup.ts',
+  use: { baseURL: `http://localhost:${WEB_PORT}`, trace: 'retain-on-failure' },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
-  webServer: {
-    // CI serves the production build made by the step before; locally a dev server on its own port.
-    command: ci ? `pnpm exec next start --port ${PORT}` : `pnpm exec next dev --port ${PORT}`,
-    url: `http://localhost:${PORT}/`,
-    reuseExistingServer: !ci,
-    timeout: 180_000,
-  },
+  // CI serves the builds made by the step before; locally the API and a web dev server start here.
+  webServer: [
+    {
+      command: ci ? 'node ../api/dist/main.js' : 'pnpm --filter @galopia/api start',
+      url: `http://localhost:${API_PORT}/health`,
+      env: { API_PORT: String(API_PORT), DATABASE_URL: E2E_DATABASE_URL },
+      reuseExistingServer: !ci,
+      timeout: 180_000,
+    },
+    {
+      command: ci
+        ? `pnpm exec next start --port ${WEB_PORT}`
+        : `pnpm exec next dev --port ${WEB_PORT}`,
+      url: `http://localhost:${WEB_PORT}/`,
+      env: { API_URL: `http://localhost:${API_PORT}` },
+      reuseExistingServer: !ci,
+      timeout: 180_000,
+    },
+  ],
 });

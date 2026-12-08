@@ -11,5 +11,55 @@
     "language": "Language",
     "toLight": "Switch to light mode",
     "toDark": "Switch to dark mode"
+  },
+  "calendar": {
+    "title": "Calendar",
+    "intro": "The federation calendar for endurance, show jumping and racing across Tunisia.",
+    "upcoming": "Upcoming events",
+    "monthCount": "{count, plural, one {# event} other {# events}}",
+    "empty": "No upcoming events yet.",
+    "loading": "Loading the calendar…",
+    "unavailable": "The calendar can’t be loaded right now. Please try again in a moment.",
+    "sample": "Sample data: these events, their times and results are invented. Venues are real.",
+    "eventsOn": "Events on {date}"
+  },
+  "event": {
+    "discipline": {
+      "ENDURANCE": "Endurance",
+      "SHOW_JUMPING": "Show jumping",
+      "RACING": "Racing"
+    },
+    "status": {
+      "LIVE": "Live",
+      "START_LISTS_OUT": "Start lists out",
+      "ENTRIES_OPEN": "Entries open",
+      "FINISHED": "Finished"
+    }
+  },
+  "governorates": {
+    "tunis": "Tunis",
+    "ariana": "Ariana",
+    "ben-arous": "Ben Arous",
+    "manouba": "Manouba",
+    "nabeul": "Nabeul",
+    "zaghouan": "Zaghouan",
+    "bizerte": "Bizerte",
+    "beja": "Béja",
+    "jendouba": "Jendouba",
+    "kef": "Le Kef",
+    "siliana": "Siliana",
+    "sousse": "Sousse",
+    "monastir": "Monastir",
+    "mahdia": "Mahdia",
+    "sfax": "Sfax",
+    "kairouan": "Kairouan",
+    "kasserine": "Kasserine",
+    "sidi-bouzid": "Sidi Bouzid",
+    "gabes": "Gabès",
+    "medenine": "Medenine",
+    "tataouine": "Tataouine",
+    "gafsa": "Gafsa",
+    "tozeur": "Tozeur",
+    "kebili": "Kebili"
   }
 }

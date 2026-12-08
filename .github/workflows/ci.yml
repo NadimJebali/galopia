@@ -8,6 +8,19 @@ on:
 jobs:
   check:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: galopia
+          POSTGRES_PASSWORD: galopia
+          POSTGRES_DB: galopia
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U galopia" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      # The API tests use galopia_test and the browser tests galopia_e2e on this server.
+      DATABASE_URL: postgresql://galopia:galopia@localhost:5432/galopia
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -22,6 +35,11 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm build
+      - name: Generated API description and client are current
+        run: |
+          pnpm api:generate
+          git diff --exit-code -- apps/api/openapi.json apps/web/src/lib/api/schema.ts
+      - run: pnpm test:api
       - run: pnpm --filter @galopia/web exec playwright install --with-deps chromium
       - run: pnpm test:e2e
       - if: failure()

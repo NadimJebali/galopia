@@ -1,4 +1,5 @@
-// Galopia database schema. Models arrive with stage 1 (see /docs/decisions.md).
+// Galopia database schema (see /docs/decisions.md).
+// Text a visitor reads in their language is stored as JSON { en, fr, ar }.
 
 generator client {
   provider = "prisma-client"
@@ -7,4 +8,36 @@ generator client {
 
 datasource db {
   provider = "postgresql"
+}
+
+enum Discipline {
+  ENDURANCE
+  SHOW_JUMPING
+  RACING
+}
+
+enum EventStatus {
+  ENTRIES_OPEN
+  START_LISTS_OUT
+  LIVE
+  FINISHED
+}
+
+model Event {
+  id          String      @id @default(uuid()) @db.Uuid
+  slug        String      @unique
+  name        Json // { en, fr, ar }
+  venue       Json // { en, fr, ar }
+  governorate String // code, e.g. "tozeur"; its name is translated by the web app
+  discipline  Discipline
+  level       Json // { en, fr, ar }, e.g. "CEI 2*"
+  detail      Json // { en, fr, ar }, e.g. "120 km · 4 loops"
+  startsAt    DateTime    @db.Timestamptz
+  endsAt      DateTime?   @db.Timestamptz // null for a one-day event
+  status      EventStatus
+  isSample    Boolean     @default(false) // seeded demo data, labelled as such in the app
+  createdAt   DateTime    @default(now()) @db.Timestamptz
+  updatedAt   DateTime    @updatedAt @db.Timestamptz
+
+  @@index([startsAt])
 }
