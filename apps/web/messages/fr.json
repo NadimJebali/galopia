@@ -1,0 +1,15 @@
+{
+  "meta": {
+    "tagline": "Les sports équestres tunisiens, en direct"
+  },
+  "header": {
+    "main": "Principal",
+    "events": "Événements",
+    "riders": "Cavaliers",
+    "horses": "Chevaux",
+    "market": "Marché",
+    "language": "Langue",
+    "toLight": "Passer en mode clair",
+    "toDark": "Passer en mode sombre"
+  }
+}
