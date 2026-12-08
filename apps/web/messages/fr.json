@@ -24,7 +24,25 @@
     "loading": "Chargement du calendrier…",
     "unavailable": "Le calendrier ne peut pas être chargé pour le moment. Réessayez dans un instant.",
     "sample": "Données fictives : ces épreuves, leurs horaires et résultats sont inventés. Les lieux sont réels.",
-    "eventsOn": "Épreuves du {date}"
+    "eventsOn": "Épreuves du {date}",
+    "filters": "Filtres",
+    "discipline": "Discipline",
+    "governorate": "Gouvernorat",
+    "allGovernorates": "Toute la Tunisie",
+    "status": "Statut",
+    "all": "Toutes",
+    "live": "En direct",
+    "entriesOpen": "Engagements ouverts",
+    "clear": "Effacer les filtres",
+    "tabs": "À venir ou résultats",
+    "tabUpcoming": "À venir",
+    "tabResults": "Résultats",
+    "count": "{count, plural, one {# épreuve} other {# épreuves}}",
+    "resultsCount": "{count, plural, one {# résultat} other {# résultats}}",
+    "noMatch": "Aucune épreuve ne correspond à ces filtres",
+    "noMatchHint": "Essayez un autre gouvernorat, une autre discipline ou un autre statut.",
+    "noResults": "Pas encore de résultats.",
+    "results": "Résultats récents"
   },
   "event": {
     "discipline": {

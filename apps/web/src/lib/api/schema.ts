@@ -95,6 +95,10 @@ export interface operations {
             query: {
                 from: string;
                 to: string;
+                discipline?: "ENDURANCE" | "SHOW_JUMPING" | "RACING";
+                governorate?: string;
+                status?: ("ENTRIES_OPEN" | "START_LISTS_OUT" | "LIVE" | "FINISHED") | ("ENTRIES_OPEN" | "START_LISTS_OUT" | "LIVE" | "FINISHED")[];
+                order?: "asc" | "desc";
             };
             header?: never;
             path?: never;

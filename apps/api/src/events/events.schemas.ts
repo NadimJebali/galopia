@@ -2,7 +2,19 @@ import { z } from 'zod';
 
 const isoDate = z.iso.date(); // YYYY-MM-DD, a day in Tunisia
 
-export const EventsQuery = z.object({ from: isoDate, to: isoDate });
+const Discipline = z.enum(['ENDURANCE', 'SHOW_JUMPING', 'RACING']);
+const EventStatus = z.enum(['ENTRIES_OPEN', 'START_LISTS_OUT', 'LIVE', 'FINISHED']);
+
+export const EventsQuery = z.object({
+  from: isoDate,
+  to: isoDate,
+  discipline: Discipline.optional(),
+  governorate: z.string().optional(),
+  /** One status, or several (repeat the parameter). */
+  status: z.union([EventStatus, z.array(EventStatus)]).optional(),
+  /** Earliest first (default), or newest first for results. */
+  order: z.enum(['asc', 'desc']).optional(),
+});
 export type EventsQuery = z.infer<typeof EventsQuery>;
 
 const LocalizedText = z
@@ -16,12 +28,12 @@ export const Event = z
     name: LocalizedText,
     venue: LocalizedText,
     governorate: z.string(),
-    discipline: z.enum(['ENDURANCE', 'SHOW_JUMPING', 'RACING']),
+    discipline: Discipline,
     level: LocalizedText,
     detail: LocalizedText,
     startsAt: z.iso.datetime(),
     endsAt: z.iso.datetime().nullable(),
-    status: z.enum(['ENTRIES_OPEN', 'START_LISTS_OUT', 'LIVE', 'FINISHED']),
+    status: EventStatus,
     isSample: z.boolean(),
   })
   .meta({ id: 'Event' });

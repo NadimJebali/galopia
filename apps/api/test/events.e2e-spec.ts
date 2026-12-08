@@ -5,7 +5,13 @@ import { createTestApp, resetDatabase, testDb } from './support/app.js';
 
 const text = (en: string) => ({ en, fr: `${en} (fr)`, ar: `${en} (ar)` });
 
-const event = (slug: string, startsAt: string, endsAt?: string) => ({
+type Overrides = Partial<{
+  discipline: 'ENDURANCE' | 'SHOW_JUMPING' | 'RACING';
+  governorate: string;
+  status: 'ENTRIES_OPEN' | 'START_LISTS_OUT' | 'LIVE' | 'FINISHED';
+}>;
+
+const event = (slug: string, startsAt: string, endsAt?: string, overrides: Overrides = {}) => ({
   slug,
   name: text(`${slug} event`),
   venue: text(`${slug} venue`),
@@ -16,6 +22,7 @@ const event = (slug: string, startsAt: string, endsAt?: string) => ({
   startsAt: new Date(startsAt),
   endsAt: endsAt ? new Date(endsAt) : null,
   status: 'ENTRIES_OPEN' as const,
+  ...overrides,
 });
 
 describe('GET /events', () => {
@@ -97,5 +104,95 @@ describe('GET /events', () => {
     const server = app.getHttpServer();
     await request(server).get('/events').expect(400);
     await request(server).get('/events').query({ from: '2026-12-01', to: 'next week' }).expect(400);
+  });
+
+  describe('filters', () => {
+    const december = { from: '2026-12-01', to: '2026-12-31' };
+    const slugs = (body: { slug: string }[]) => body.map((e) => e.slug);
+
+    beforeEach(() =>
+      db.event.createMany({
+        data: [
+          event('tozeur', '2026-12-07T06:00:00Z', undefined, { status: 'LIVE' }),
+          event('hammamet', '2026-12-12T13:30:00Z', undefined, {
+            discipline: 'SHOW_JUMPING',
+            governorate: 'nabeul',
+            status: 'START_LISTS_OUT',
+          }),
+          event('carthage', '2026-12-13T14:10:00Z', undefined, {
+            discipline: 'RACING',
+            governorate: 'manouba',
+          }),
+          event('douz', '2026-12-26T05:00:00Z', undefined, { governorate: 'kebili' }),
+          event('soukra', '2026-12-02T13:00:00Z', undefined, {
+            discipline: 'SHOW_JUMPING',
+            governorate: 'ariana',
+            status: 'FINISHED',
+          }),
+        ],
+      }),
+    );
+
+    it('narrows by discipline', async () => {
+      const { body } = await request(app.getHttpServer())
+        .get('/events')
+        .query({ ...december, discipline: 'SHOW_JUMPING' })
+        .expect(200);
+      expect(slugs(body)).toEqual(['soukra', 'hammamet']);
+    });
+
+    it('narrows by governorate', async () => {
+      const { body } = await request(app.getHttpServer())
+        .get('/events')
+        .query({ ...december, governorate: 'tozeur' })
+        .expect(200);
+      expect(slugs(body)).toEqual(['tozeur']);
+    });
+
+    it('narrows by one or more statuses', async () => {
+      const server = app.getHttpServer();
+      const live = await request(server)
+        .get('/events')
+        .query({ ...december, status: 'LIVE' })
+        .expect(200);
+      expect(slugs(live.body)).toEqual(['tozeur']);
+      const upcoming = await request(server)
+        .get('/events')
+        .query({ ...december, status: ['LIVE', 'START_LISTS_OUT', 'ENTRIES_OPEN'] })
+        .expect(200);
+      expect(slugs(upcoming.body)).toEqual(['tozeur', 'hammamet', 'carthage', 'douz']);
+    });
+
+    it('combines filters', async () => {
+      const { body } = await request(app.getHttpServer())
+        .get('/events')
+        .query({ ...december, discipline: 'ENDURANCE', governorate: 'kebili' })
+        .expect(200);
+      expect(slugs(body)).toEqual(['douz']);
+    });
+
+    it('lists newest first when asked, for results', async () => {
+      const { body } = await request(app.getHttpServer())
+        .get('/events')
+        .query({ ...december, order: 'desc' })
+        .expect(200);
+      expect(slugs(body)).toEqual(['douz', 'carthage', 'hammamet', 'tozeur', 'soukra']);
+    });
+
+    it('rejects unknown filter values', async () => {
+      const server = app.getHttpServer();
+      await request(server)
+        .get('/events')
+        .query({ ...december, discipline: 'POLO' })
+        .expect(400);
+      await request(server)
+        .get('/events')
+        .query({ ...december, status: 'CANCELLED' })
+        .expect(400);
+      await request(server)
+        .get('/events')
+        .query({ ...december, order: 'sideways' })
+        .expect(400);
+    });
   });
 });

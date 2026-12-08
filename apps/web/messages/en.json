@@ -24,7 +24,25 @@
     "loading": "Loading the calendar…",
     "unavailable": "The calendar can’t be loaded right now. Please try again in a moment.",
     "sample": "Sample data: these events, their times and results are invented. Venues are real.",
-    "eventsOn": "Events on {date}"
+    "eventsOn": "Events on {date}",
+    "filters": "Filters",
+    "discipline": "Discipline",
+    "governorate": "Governorate",
+    "allGovernorates": "All of Tunisia",
+    "status": "Status",
+    "all": "All",
+    "live": "Live",
+    "entriesOpen": "Entries open",
+    "clear": "Clear filters",
+    "tabs": "Upcoming or results",
+    "tabUpcoming": "Upcoming",
+    "tabResults": "Results",
+    "count": "{count, plural, one {# event} other {# events}}",
+    "resultsCount": "{count, plural, one {# result} other {# results}}",
+    "noMatch": "No events match these filters",
+    "noMatchHint": "Try another governorate, discipline or status.",
+    "noResults": "No results yet.",
+    "results": "Recent results"
   },
   "event": {
     "discipline": {
