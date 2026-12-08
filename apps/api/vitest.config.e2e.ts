@@ -10,7 +10,10 @@ export default defineConfig({
     root: './',
     include: ['**/*.e2e-spec.ts'],
     globalSetup: ['./test/support/global-setup.ts'],
-    env: { DATABASE_URL: TEST_DATABASE_URL },
+    env: {
+      DATABASE_URL: TEST_DATABASE_URL,
+      BETTER_AUTH_SECRET: 'test-secret-for-the-api-tests-only-0123456789',
+    },
     fileParallelism: false,
   },
 });

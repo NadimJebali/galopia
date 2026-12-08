@@ -1,8 +1,10 @@
+import { AllowAnonymous } from '@thallesp/nestjs-better-auth';
 import { Controller, Get, Query } from '@nestjs/common';
 import { ApiOkResponse } from '@nestjs/swagger';
 import { EventList, EventsQuery } from './events.schemas.js';
 import { EventsService } from './events.service.js';
 
+@AllowAnonymous()
 @Controller('events')
 export class EventsController {
   constructor(private readonly events: EventsService) {}

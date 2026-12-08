@@ -17,7 +17,11 @@ export default defineConfig({
     {
       command: ci ? 'node ../api/dist/main.js' : 'pnpm --filter @galopia/api start',
       url: `http://localhost:${API_PORT}/health`,
-      env: { API_PORT: String(API_PORT), DATABASE_URL: E2E_DATABASE_URL },
+      env: {
+        API_PORT: String(API_PORT),
+        DATABASE_URL: E2E_DATABASE_URL,
+        WEB_URL: `http://localhost:${WEB_PORT}`,
+      },
       reuseExistingServer: !ci,
       timeout: 180_000,
     },

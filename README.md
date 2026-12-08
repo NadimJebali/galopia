@@ -33,6 +33,7 @@ You need Node 22 or newer, pnpm (`npm install -g pnpm`) and Docker.
 
 ```bash
 cp .env.example .env        # local settings; the defaults match docker-compose.yml
+                            # then set BETTER_AUTH_SECRET: openssl rand -base64 32
 pnpm install
 pnpm services:up            # Postgres, Mailpit, SeaweedFS
 pnpm db:migrate             # create the tables
@@ -40,14 +41,14 @@ pnpm db:seed                # sample events, dated around today
 pnpm dev                    # web on :3000, API on :3001
 ```
 
-| What                  | Where                                                 |
-| --------------------- | ----------------------------------------------------- |
-| Web app               | http://localhost:3000                                 |
-| API health check      | http://localhost:3001/health                          |
-| API docs (OpenAPI)    | http://localhost:3001/docs                            |
-| Email inbox (Mailpit) | http://localhost:8025                                 |
-| Storage (S3 API)      | http://localhost:8333, bucket `galopia`               |
-| Database              | `postgresql://galopia:galopia@localhost:5432/galopia` |
+| What                  | Where                                                   |
+| --------------------- | ------------------------------------------------------- |
+| Web app               | http://localhost:3000                                   |
+| API health check      | http://localhost:3001/health                            |
+| API docs (OpenAPI)    | http://localhost:3001/docs                              |
+| Email inbox (Mailpit) | http://localhost:8025 (password-reset emails land here) |
+| Storage (S3 API)      | http://localhost:8333, bucket `galopia`                 |
+| Database              | `postgresql://galopia:galopia@localhost:5432/galopia`   |
 
 Other commands from the root: `pnpm build`, `pnpm lint`, `pnpm typecheck`, `pnpm format`, `pnpm services:down`. Database: `pnpm db:migrate`, `pnpm db:seed` and `pnpm --filter @galopia/db studio`.
 
