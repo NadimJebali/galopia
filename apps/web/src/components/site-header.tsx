@@ -3,6 +3,7 @@ import { Link } from '@/i18n/navigation';
 import { LanguageSwitch } from './language-switch';
 import { Logo } from './logo';
 import { ThemeToggle } from './theme-toggle';
+import { UserMenu } from './user-menu';
 
 const SECTIONS = [
   { key: 'events', href: '/calendar' },
@@ -37,6 +38,7 @@ export function SiteHeader() {
         <div className="ms-auto flex items-center gap-2">
           <LanguageSwitch />
           <ThemeToggle />
+          <UserMenu />
         </div>
       </div>
     </header>

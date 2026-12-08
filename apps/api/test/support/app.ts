@@ -7,7 +7,8 @@ import { configureApp } from '../../src/configure-app.js';
 /** The whole API, as main.ts builds it, against the test database. */
 export async function createTestApp(): Promise<INestApplication> {
   const moduleRef = await Test.createTestingModule({ imports: [AppModule] }).compile();
-  const app = configureApp(moduleRef.createNestApplication());
+  // Better Auth reads raw request bodies; its module re-adds the parsers for other routes.
+  const app = configureApp(moduleRef.createNestApplication({ bodyParser: false }));
   await app.init();
   return app;
 }

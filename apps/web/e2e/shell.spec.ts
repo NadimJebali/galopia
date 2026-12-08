@@ -143,3 +143,18 @@ test('on a phone the page never scrolls sideways and every section stays reachab
     await expect(last).toBeInViewport();
   }
 });
+
+test('on a phone the header keeps the logo and its controls on one row', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  for (const locale of ['en', 'ar']) {
+    await page.goto(`/${locale}`);
+    const header = page.getByRole('banner');
+    const signIn = header.getByRole('link', { name: /Sign in|تسجيل الدخول/ });
+    await expect(signIn).toBeVisible();
+    const [logo, button] = await Promise.all([
+      header.getByRole('link', { name: 'Galopia' }).boundingBox(),
+      signIn.boundingBox(),
+    ]);
+    expect(Math.abs(logo!.y + logo!.height / 2 - (button!.y + button!.height / 2))).toBeLessThan(8);
+  }
+});

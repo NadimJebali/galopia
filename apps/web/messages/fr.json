@@ -10,7 +10,10 @@
     "market": "Marché",
     "language": "Langue",
     "toLight": "Passer en mode clair",
-    "toDark": "Passer en mode sombre"
+    "toDark": "Passer en mode sombre",
+    "signIn": "Se connecter",
+    "accountMenu": "Menu du compte : {name}",
+    "signOut": "Se déconnecter"
   },
   "calendar": {
     "title": "Calendrier",
@@ -61,5 +64,42 @@
     "gafsa": "Gafsa",
     "tozeur": "Tozeur",
     "kebili": "Kébili"
+  },
+  "auth": {
+    "plateTitle": "Chaque course, en direct.",
+    "plateText": "Suivez chevaux et cavaliers dans toute la Tunisie : fréquences cardiaques aux contrôles, positions, résultats et chevaux à vendre.",
+    "modes": "Se connecter ou créer un compte",
+    "signIn": "Se connecter",
+    "createAccount": "Créer un compte",
+    "welcomeBack": "Bon retour",
+    "join": "Rejoindre Galopia",
+    "name": "Nom complet",
+    "email": "E-mail",
+    "password": "Mot de passe",
+    "passwordHint": "Au moins 8 caractères",
+    "showPassword": "Afficher le mot de passe",
+    "hidePassword": "Masquer le mot de passe",
+    "forgot": "Mot de passe oublié ?",
+    "forgotTitle": "Réinitialiser le mot de passe",
+    "forgotText": "Saisissez l’e-mail de votre compte et nous vous enverrons un lien pour choisir un nouveau mot de passe.",
+    "sendLink": "Envoyer le lien",
+    "forgotSent": "Si un compte utilise cet e-mail, nous avons envoyé un lien pour réinitialiser son mot de passe. Consultez votre boîte de réception.",
+    "backToSignIn": "Retour à la connexion",
+    "resetTitle": "Choisir un nouveau mot de passe",
+    "newPassword": "Nouveau mot de passe",
+    "resetSubmit": "Changer le mot de passe",
+    "resetDone": "Votre mot de passe a été changé. Connectez-vous avec le nouveau.",
+    "busy": "Un instant…",
+    "errors": {
+      "name": "Indiquez votre nom.",
+      "email": "Saisissez une adresse comme nom@exemple.com.",
+      "passwordShort": "Utilisez au moins 8 caractères pour votre mot de passe.",
+      "passwordMissing": "Saisissez votre mot de passe.",
+      "wrongCredentials": "Cet e-mail et ce mot de passe ne correspondent pas. Vérifiez-les, ou réinitialisez votre mot de passe.",
+      "emailTaken": "Un compte existe déjà avec cet e-mail. Connectez-vous plutôt.",
+      "resetExpired": "Ce lien a expiré ou a déjà servi. Demandez-en un nouveau.",
+      "noToken": "Cette page a besoin du lien reçu par e-mail. Demandez-en un nouveau.",
+      "generic": "Un problème est survenu. Réessayez."
+    }
   }
 }

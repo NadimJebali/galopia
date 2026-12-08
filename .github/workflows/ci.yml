@@ -18,9 +18,14 @@ jobs:
         ports: ['5432:5432']
         options: >-
           --health-cmd "pg_isready -U galopia" --health-interval 5s --health-timeout 5s --health-retries 10
+      # Password-reset emails land here; the tests read them through its HTTP API.
+      mailpit:
+        image: axllent/mailpit:latest
+        ports: ['1025:1025', '8025:8025']
     env:
       # The API tests use galopia_test and the browser tests galopia_e2e on this server.
       DATABASE_URL: postgresql://galopia:galopia@localhost:5432/galopia
+      BETTER_AUTH_SECRET: ci-only-secret-not-used-anywhere-else-0123456789
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4

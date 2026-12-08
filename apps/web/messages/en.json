@@ -10,7 +10,10 @@
     "market": "Marketplace",
     "language": "Language",
     "toLight": "Switch to light mode",
-    "toDark": "Switch to dark mode"
+    "toDark": "Switch to dark mode",
+    "signIn": "Sign in",
+    "accountMenu": "Account menu: {name}",
+    "signOut": "Sign out"
   },
   "calendar": {
     "title": "Calendar",
@@ -61,5 +64,42 @@
     "gafsa": "Gafsa",
     "tozeur": "Tozeur",
     "kebili": "Kebili"
+  },
+  "auth": {
+    "plateTitle": "Every ride, live.",
+    "plateText": "Follow horses and riders across Tunisia: vet-gate heart rates, positions on the course, results, and horses for sale.",
+    "modes": "Sign in or create an account",
+    "signIn": "Sign in",
+    "createAccount": "Create account",
+    "welcomeBack": "Welcome back",
+    "join": "Join Galopia",
+    "name": "Full name",
+    "email": "Email",
+    "password": "Password",
+    "passwordHint": "At least 8 characters",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "forgot": "Forgot password?",
+    "forgotTitle": "Reset your password",
+    "forgotText": "Enter your account’s email and we’ll send you a link to choose a new password.",
+    "sendLink": "Send the link",
+    "forgotSent": "If an account uses that email, we have sent a link to reset its password. Check your inbox.",
+    "backToSignIn": "Back to sign in",
+    "resetTitle": "Choose a new password",
+    "newPassword": "New password",
+    "resetSubmit": "Change password",
+    "resetDone": "Your password has been changed. Sign in with the new one.",
+    "busy": "Please wait…",
+    "errors": {
+      "name": "Enter your name.",
+      "email": "Enter an email address like name@example.com.",
+      "passwordShort": "Use at least 8 characters for your password.",
+      "passwordMissing": "Enter your password.",
+      "wrongCredentials": "That email and password don’t match. Check them, or reset your password.",
+      "emailTaken": "There’s already an account with this email. Sign in instead.",
+      "resetExpired": "This reset link has expired or was already used. Ask for a new one.",
+      "noToken": "This page needs the link from the reset email. Ask for a new one.",
+      "generic": "Something went wrong. Please try again."
+    }
   }
 }

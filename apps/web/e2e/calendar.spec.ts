@@ -41,7 +41,7 @@ test('each month has a grid marking the days with events, today included', async
 
   const todayCell = section.getByTitle('Tozeur Desert Endurance');
   await expect(todayCell).toHaveText(String(Number(tunisDay().slice(8))));
-  const hammamet = page.getByTitle('Hammamet Show Jumping Classic');
+  const hammamet = page.getByRole('main').getByTitle('Hammamet Show Jumping Classic');
   await expect(hammamet).toHaveText(String(Number(tunisDay(5).slice(8))));
 });
 
