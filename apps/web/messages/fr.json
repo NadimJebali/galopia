@@ -13,7 +13,9 @@
     "toDark": "Passer en mode sombre",
     "signIn": "Se connecter",
     "accountMenu": "Menu du compte : {name}",
-    "signOut": "Se déconnecter"
+    "signOut": "Se déconnecter",
+    "organiserArea": "Espace organisateur",
+    "admin": "Administration"
   },
   "calendar": {
     "title": "Calendrier",
@@ -136,5 +138,86 @@
     "newCode": "Envoyer un nouveau code",
     "newCodeSent": "Nous avons envoyé un nouveau code.",
     "changeNumber": "Changer de numéro"
+  },
+  "access": {
+    "organiserOnly": "Cet espace est réservé aux organisateurs d’événements.",
+    "organiserOnlyText": "Demandez à l’équipe Galopia de faire de votre compte un compte organisateur.",
+    "adminOnly": "Cette page est réservée aux administrateurs de Galopia.",
+    "backHome": "Retour à l’accueil"
+  },
+  "organiser": {
+    "title": "Vos événements",
+    "intro": "Les événements que vous organisez. Un nouvel événement apparaît dans le calendrier dès sa création.",
+    "newEvent": "Nouvel événement",
+    "empty": "Vous n’avez encore créé aucun événement.",
+    "emptyAction": "Créer votre premier événement",
+    "competitionCount": "{count, plural, one {# épreuve} other {# épreuves}}",
+    "edit": "Modifier",
+    "loading": "Chargement…",
+    "newTitle": "Nouvel événement",
+    "editTitle": "Modifier l’événement",
+    "eventSection": "L’événement",
+    "nameIn": "Nom en {language}",
+    "venueIn": "Lieu en {language}",
+    "descriptionIn": "Description en {language}",
+    "languages": {
+      "en": "anglais",
+      "fr": "français",
+      "ar": "arabe"
+    },
+    "governorate": "Gouvernorat",
+    "chooseGovernorate": "Choisissez un gouvernorat",
+    "firstDay": "Premier jour",
+    "lastDay": "Dernier jour",
+    "competitionsSection": "Épreuves",
+    "competitionsHint": "Dans l’ordre du programme. La première donne sa discipline à l’événement dans le calendrier.",
+    "competition": "Épreuve {n}",
+    "discipline": "Discipline",
+    "class": "Catégorie",
+    "classPlaceholder": "ex. CEI 2*, 1,20 m, Maiden",
+    "distance": "Distance (km)",
+    "starts": "Départ",
+    "startsHint": "Heure de Tunisie",
+    "remove": "Retirer",
+    "add": "Ajouter une épreuve",
+    "create": "Créer l’événement",
+    "save": "Enregistrer",
+    "cancel": "Annuler",
+    "saving": "Enregistrement…",
+    "errors": {
+      "title": "Vérifiez ces points avant d’enregistrer :",
+      "name": "Donnez le nom en anglais, en français et en arabe.",
+      "venue": "Donnez le lieu en anglais, en français et en arabe.",
+      "governorate": "Choisissez le gouvernorat.",
+      "dates": "Indiquez le premier et le dernier jour.",
+      "order": "Le dernier jour ne peut pas précéder le premier.",
+      "competitions": "Ajoutez au moins une épreuve.",
+      "competitionIncomplete": "Chaque épreuve doit avoir une catégorie et une heure de départ.",
+      "competitionOutside": "Chaque épreuve doit commencer entre le premier et le dernier jour.",
+      "distance": "Les distances doivent dépasser 0 km.",
+      "forbidden": "Votre compte ne peut plus organiser d’événements.",
+      "generic": "L’événement n’a pas pu être enregistré. Veuillez réessayer."
+    }
+  },
+  "admin": {
+    "title": "Comptes",
+    "intro": "Trouvez un compte pour lui donner ou retirer des rôles.",
+    "search": "Trouver un compte",
+    "searchHint": "Nom, e-mail ou numéro de téléphone",
+    "searchButton": "Rechercher",
+    "noResults": "Aucun compte ne correspond à « {q} ».",
+    "tooShort": "Saisissez au moins 2 caractères.",
+    "rolesLabel": "Rôles",
+    "roles": {
+      "fan": "Fan",
+      "rider": "Cavalier",
+      "owner": "Propriétaire",
+      "organiser": "Organisateur",
+      "official": "Officiel",
+      "admin": "Administrateur"
+    },
+    "makeOrganiser": "Nommer organisateur",
+    "removeOrganiser": "Retirer le rôle d’organisateur",
+    "failed": "Ce changement n’a pas abouti. Veuillez réessayer."
   }
 }

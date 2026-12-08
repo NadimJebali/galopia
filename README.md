@@ -53,6 +53,8 @@ pnpm dev                    # web on :3000, API on :3001
 
 Other commands from the root: `pnpm build`, `pnpm lint`, `pnpm typecheck`, `pnpm format`, `pnpm services:down`. Database: `pnpm db:migrate`, `pnpm db:seed` and `pnpm --filter @galopia/db studio`.
 
+The first admin: sign up in the app, then run `pnpm db:grant-admin you@example.com` (or a `+216` number). Admins give the organiser role from **Admin** in the account menu; organisers manage their events from **Organiser area**.
+
 Tests (Docker services must be up):
 
 - `pnpm test`: unit tests.

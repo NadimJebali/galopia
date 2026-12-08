@@ -1,9 +1,6 @@
 // Locally the API writes sign-in codes to its log instead of texting them. The tests read the
 // code the API is waiting for from galopia_e2e instead, as a person would read their phone.
-import { Pool } from 'pg';
-import { E2E_DATABASE_URL } from './env';
-
-const db = new Pool({ connectionString: E2E_DATABASE_URL, max: 1 });
+import { db } from './db';
 
 export async function latestCodeFor(phoneNumber: string): Promise<string> {
   const { rows } = await db.query<{ value: string }>(

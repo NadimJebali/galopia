@@ -1,6 +1,6 @@
 'use client';
 
-import { phoneNumberClient } from 'better-auth/client/plugins';
+import { inferAdditionalFields, phoneNumberClient } from 'better-auth/client/plugins';
 import { createAuthClient } from 'better-auth/react';
 
 /**
@@ -10,7 +10,11 @@ import { createAuthClient } from 'better-auth/react';
  */
 export const authClient = createAuthClient({
   basePath: '/api/auth',
-  plugins: [phoneNumberClient()],
+  plugins: [
+    phoneNumberClient(),
+    // Roles, set by admins only: "fan", "fan,organiser", …
+    inferAdditionalFields({ user: { role: { type: 'string', required: false, input: false } } }),
+  ],
 });
 
 /** Error codes from the API, mapped to the messages under "auth.errors". */

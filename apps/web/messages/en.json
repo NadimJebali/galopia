@@ -13,7 +13,9 @@
     "toDark": "Switch to dark mode",
     "signIn": "Sign in",
     "accountMenu": "Account menu: {name}",
-    "signOut": "Sign out"
+    "signOut": "Sign out",
+    "organiserArea": "Organiser area",
+    "admin": "Admin"
   },
   "calendar": {
     "title": "Calendar",
@@ -136,5 +138,86 @@
     "newCode": "Send a new code",
     "newCodeSent": "We sent a new code.",
     "changeNumber": "Change number"
+  },
+  "access": {
+    "organiserOnly": "This area is for event organisers.",
+    "organiserOnlyText": "Ask Galopia’s team to make your account an organiser.",
+    "adminOnly": "This page is for Galopia’s admins.",
+    "backHome": "Back to the home page"
+  },
+  "organiser": {
+    "title": "Your events",
+    "intro": "Events you organise. New events appear in the calendar as soon as you create them.",
+    "newEvent": "New event",
+    "empty": "You haven’t created an event yet.",
+    "emptyAction": "Create your first event",
+    "competitionCount": "{count, plural, one {# competition} other {# competitions}}",
+    "edit": "Edit",
+    "loading": "Loading…",
+    "newTitle": "New event",
+    "editTitle": "Edit event",
+    "eventSection": "The event",
+    "nameIn": "Name in {language}",
+    "venueIn": "Venue in {language}",
+    "descriptionIn": "Description in {language}",
+    "languages": {
+      "en": "English",
+      "fr": "French",
+      "ar": "Arabic"
+    },
+    "governorate": "Governorate",
+    "chooseGovernorate": "Choose a governorate",
+    "firstDay": "First day",
+    "lastDay": "Last day",
+    "competitionsSection": "Competitions",
+    "competitionsHint": "In programme order. The first one sets the event’s discipline in the calendar.",
+    "competition": "Competition {n}",
+    "discipline": "Discipline",
+    "class": "Class",
+    "classPlaceholder": "e.g. CEI 2*, 1.20 m, Maiden",
+    "distance": "Distance (km)",
+    "starts": "Starts",
+    "startsHint": "Tunisia time",
+    "remove": "Remove",
+    "add": "Add a competition",
+    "create": "Create event",
+    "save": "Save changes",
+    "cancel": "Cancel",
+    "saving": "Saving…",
+    "errors": {
+      "title": "Check these before saving:",
+      "name": "Give the name in English, French and Arabic.",
+      "venue": "Give the venue in English, French and Arabic.",
+      "governorate": "Choose the governorate.",
+      "dates": "Give the first and last days.",
+      "order": "The last day cannot be before the first.",
+      "competitions": "Add at least one competition.",
+      "competitionIncomplete": "Each competition needs a class and a start time.",
+      "competitionOutside": "Each competition must start between the first and last days.",
+      "distance": "Distances must be more than 0 km.",
+      "forbidden": "Your account can no longer organise events.",
+      "generic": "The event could not be saved. Please try again."
+    }
+  },
+  "admin": {
+    "title": "Accounts",
+    "intro": "Find an account to give or take its roles.",
+    "search": "Find an account",
+    "searchHint": "Name, email or phone number",
+    "searchButton": "Search",
+    "noResults": "No account matches “{q}”.",
+    "tooShort": "Type at least 2 characters.",
+    "rolesLabel": "Roles",
+    "roles": {
+      "fan": "Fan",
+      "rider": "Rider",
+      "owner": "Owner",
+      "organiser": "Organiser",
+      "official": "Official",
+      "admin": "Admin"
+    },
+    "makeOrganiser": "Make organiser",
+    "removeOrganiser": "Remove organiser",
+    "failed": "That change didn’t go through. Please try again."
   }
 }

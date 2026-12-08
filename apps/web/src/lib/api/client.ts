@@ -1,11 +1,24 @@
 import 'server-only';
 import createClient from 'openapi-fetch';
+import { cookies } from 'next/headers';
 import type { components, paths } from './schema';
+
+const baseUrl = process.env.API_URL ?? 'http://localhost:3001';
 
 /**
  * The one way the web app talks to the API: typed from the API's OpenAPI description
  * (regenerate with `pnpm api:generate` after changing an endpoint).
  */
-export const api = createClient<paths>({ baseUrl: process.env.API_URL ?? 'http://localhost:3001' });
+export const api = createClient<paths>({ baseUrl });
+
+/** The API as the visitor making this request: their session cookie goes with every call. */
+export async function apiAsVisitor() {
+  const cookie = (await cookies()).toString();
+  return createClient<paths>({ baseUrl, headers: cookie ? { cookie } : {} });
+}
 
 export type ApiEvent = components['schemas']['Event'];
+export type OrganiserEvent = components['schemas']['OrganiserEvent'];
+export type EventInput = components['schemas']['EventInput'];
+export type AdminUser = components['schemas']['AdminUser'];
+export type Governorate = components['schemas']['Governorate'];
