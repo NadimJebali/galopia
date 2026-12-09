@@ -123,6 +123,7 @@ export function EventForm({
 }) {
   const t = useTranslations('organiser');
   const tc = useTranslations('course');
+  const te = useTranslations('entries');
   const locale = useLocale();
   const [draft, setDraft] = useState(() => toDraft(event));
   const [errors, setErrors] = useState<Problem[]>([]);
@@ -335,13 +336,23 @@ export function EventForm({
                   />
                 </div>
               </div>
-              {event && c.id && c.discipline === 'ENDURANCE' && (
-                <Link
-                  href={`/organiser/events/${event.id}/competitions/${c.id}/course`}
-                  className="justify-self-start text-[14px] font-semibold text-link hover:underline"
-                >
-                  {tc('link')}
-                </Link>
+              {event && c.id && (
+                <span className="flex flex-wrap gap-x-5 gap-y-1 text-[14px] font-semibold">
+                  {c.discipline === 'ENDURANCE' && (
+                    <Link
+                      href={`/organiser/events/${event.id}/competitions/${c.id}/course`}
+                      className="text-link hover:underline"
+                    >
+                      {tc('link')}
+                    </Link>
+                  )}
+                  <Link
+                    href={`/organiser/events/${event.id}/competitions/${c.id}/entries`}
+                    className="text-link hover:underline"
+                  >
+                    {te('link')}
+                  </Link>
+                </span>
               )}
               {draft.competitions.length > 1 && (
                 <button

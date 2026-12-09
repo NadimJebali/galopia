@@ -15,5 +15,8 @@ export const AuthModule = BetterAuthModule.forRootAsync({
   inject: [DatabaseService, MailService, SmsService],
   useFactory: (db: DatabaseService, mail: MailService, sms: SmsService) => ({
     auth: createAuth(db.client, mail, sms),
+    // This module parses request bodies for the whole API. Entry lists (up to 500 rows, with
+    // Arabic names) are larger than the usual 100 KB.
+    bodyParser: { json: { limit: '1mb' } },
   }),
 });

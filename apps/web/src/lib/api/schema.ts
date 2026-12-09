@@ -100,6 +100,70 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/organiser/events/{id}/competitions/{competitionId}/entries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["EntriesController_list"];
+        put?: never;
+        post: operations["EntriesController_add"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/organiser/events/{id}/competitions/{competitionId}/entries/import/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["EntriesController_check"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/organiser/events/{id}/competitions/{competitionId}/entries/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["EntriesController_import"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/organiser/events/{id}/competitions/{competitionId}/entries/{entryId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["EntriesController_change"];
+        trace?: never;
+    };
     "/admin/users": {
         parameters: {
             query?: never;
@@ -189,6 +253,7 @@ export interface components {
                 /** Format: date-time */
                 startsAt: string;
                 course: components["schemas"]["Course"] | null;
+                entries: components["schemas"]["Entry"][];
             }[];
         };
         Course: {
@@ -221,6 +286,24 @@ export interface components {
                 distanceKm: number;
                 loop: number;
             }[];
+        };
+        Entry: {
+            /** Format: uuid */
+            id: string;
+            bib: number | null;
+            /** @enum {string} */
+            status: "ENTERED" | "WITHDRAWN";
+            rider: {
+                /** Format: uuid */
+                id: string;
+                name: components["schemas"]["LocalizedText"];
+            };
+            horse: {
+                /** Format: uuid */
+                id: string;
+                name: components["schemas"]["LocalizedText"];
+            };
+            club: components["schemas"]["LocalizedText"] | null;
         };
         OrganiserEvent: {
             /** Format: uuid */
@@ -307,6 +390,55 @@ export interface components {
                 heartRateLimit: number;
                 presentationMinutes: number;
             };
+        };
+        ImportReport: {
+            fileProblems: components["schemas"]["EntryProblem"][];
+            rows: {
+                line: number;
+                bib: number | null;
+                rider: {
+                    name: string;
+                    known: boolean;
+                };
+                horse: {
+                    name: string;
+                    known: boolean;
+                };
+                club: string | null;
+                problems: components["schemas"]["EntryProblem"][];
+            }[];
+            canImport: boolean;
+        };
+        EntryProblem: {
+            /** @enum {string} */
+            code: "notUtf8" | "unreadable" | "empty" | "missingColumns" | "tooManyRows" | "riderMissing" | "horseMissing" | "badBib" | "tooLong" | "bibTwice" | "bibTaken" | "riderTwice" | "riderEntered" | "horseTwice" | "horseEntered" | "riderIdsConflict" | "horseIdsConflict";
+            line?: number;
+            columns?: string[];
+            max?: number;
+        };
+        EntryInput: {
+            bib: number | null;
+            rider: {
+                name: string;
+                nameAr?: string;
+                feiId?: string;
+                licence?: string;
+            };
+            horse: {
+                name: string;
+                nameAr?: string;
+                feiId?: string;
+                passport?: string;
+            };
+            club: {
+                name: string;
+                nameAr?: string;
+            } | null;
+        };
+        EntryChange: {
+            bib?: number | null;
+            /** @enum {string} */
+            status?: "ENTERED" | "WITHDRAWN";
         };
         AdminUser: {
             id: string;
@@ -519,6 +651,137 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Course"];
+                };
+            };
+        };
+    };
+    EntriesController_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                competitionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Entry"][];
+                };
+            };
+        };
+    };
+    EntriesController_add: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                competitionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EntryInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Entry"];
+                };
+            };
+        };
+    };
+    EntriesController_check: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                competitionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    csv: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportReport"];
+                };
+            };
+        };
+    };
+    EntriesController_import: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                competitionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    csv: string;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Entry"][];
+                };
+            };
+        };
+    };
+    EntriesController_change: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                competitionId: string;
+                entryId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EntryChange"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Entry"];
                 };
             };
         };

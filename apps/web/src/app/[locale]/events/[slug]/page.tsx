@@ -13,6 +13,7 @@ import { cn } from '@/lib/utils';
 
 type Props = PageProps<'/[locale]/events/[slug]'>;
 type Competition = EventDetail['competitions'][number];
+const TABS = ['programme', 'course', 'entries'] as const;
 
 export default function EventPage({ params, searchParams }: Props) {
   const t = useTranslations('eventPage');
@@ -36,7 +37,7 @@ async function Event({ params, searchParams }: Props) {
   ]);
   const { data: event } = await api.GET('/events/{slug}', { params: { path: { slug } } });
   if (!event) notFound();
-  const tab = query.tab === 'course' ? 'course' : 'programme';
+  const tab = TABS.find((value) => value === query.tab) ?? 'programme';
   const day = (iso: string) =>
     formatDate(locale, iso, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
   const startDay = day(event.startsAt);
@@ -69,12 +70,12 @@ async function Event({ params, searchParams }: Props) {
       </header>
 
       <nav aria-label={t('tabs')} className="mb-5 flex w-fit gap-1 rounded-md border bg-card p-1">
-        {(['programme', 'course'] as const).map((value) => (
+        {TABS.map((value) => (
           <Link
             key={value}
             href={{
               pathname: `/events/${slug}`,
-              query: value === 'course' ? { tab: 'course' } : {},
+              query: value === 'programme' ? {} : { tab: value },
             }}
             aria-current={tab === value ? 'page' : undefined}
             className={cn(
@@ -87,11 +88,11 @@ async function Event({ params, searchParams }: Props) {
         ))}
       </nav>
 
-      {tab === 'programme' ? (
-        <Programme competitions={event.competitions} locale={locale} />
-      ) : (
+      {tab === 'programme' && <Programme competitions={event.competitions} locale={locale} />}
+      {tab === 'course' && (
         <Courses competitions={event.competitions.filter((c) => c.discipline === 'ENDURANCE')} />
       )}
+      {tab === 'entries' && <Entries competitions={event.competitions} locale={locale} />}
     </>
   );
 }
@@ -133,12 +134,7 @@ async function Courses({ competitions }: { competitions: Competition[] }) {
     <div className="grid gap-8">
       {competitions.map((c) => (
         <section key={c.id} className="grid gap-3" aria-labelledby={`course-${c.id}`}>
-          <h2 id={`course-${c.id}`} className="text-[26px] font-bold">
-            {t('competitionTitle', {
-              class: c.class,
-              distance: c.distanceKm === null ? '' : t('km', { value: c.distanceKm }),
-            })}
-          </h2>
+          <CompetitionHeading id={`course-${c.id}`} competition={c} />
           {c.course && c.course.loops.length > 0 ? (
             <CourseTable course={c.course} />
           ) : (
@@ -195,5 +191,85 @@ async function CourseTable({ course }: { course: NonNullable<Competition['course
         {t('rules', { hr: course.rules.heartRateLimit, minutes: course.rules.presentationMinutes })}
       </p>
     </div>
+  );
+}
+
+async function Entries({ competitions, locale }: { competitions: Competition[]; locale: Locale }) {
+  const t = await getTranslations('eventPage');
+  if (competitions.length === 0) return <p className="text-muted-foreground">{t('noProgramme')}</p>;
+  const th = 'px-4 py-2.5 text-start text-[12.5px] font-bold tracking-wide text-ink-soft uppercase';
+  const td = 'px-4 py-3 border-t';
+  return (
+    <div className="grid gap-8">
+      {competitions.map((c) => (
+        <section key={c.id} className="grid gap-3" aria-labelledby={`entries-${c.id}`}>
+          <CompetitionHeading id={`entries-${c.id}`} competition={c} />
+          {c.entries.length === 0 ? (
+            <p className="text-muted-foreground">{t('noEntries')}</p>
+          ) : (
+            <div className="overflow-x-auto rounded-lg border bg-card">
+              <table className="w-full min-w-[560px] border-collapse text-[15px]">
+                <thead>
+                  <tr>
+                    <th className={cn(th, 'w-20 text-end')}>{t('bib')}</th>
+                    <th className={th}>{t('rider')}</th>
+                    <th className={th}>{t('horse')}</th>
+                    <th className={th}>{t('club')}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {c.entries.map((entry) => {
+                    const withdrawn = entry.status === 'WITHDRAWN';
+                    return (
+                      <tr key={entry.id} className={cn(withdrawn && 'text-muted-foreground')}>
+                        <td
+                          className={cn(
+                            td,
+                            'text-end font-heading text-[17px] font-bold tabular-nums',
+                          )}
+                        >
+                          {entry.bib ?? '—'}
+                        </td>
+                        <td className={cn(td, 'font-semibold')}>
+                          <bdi className={cn(withdrawn && 'line-through')}>
+                            {entry.rider.name[locale]}
+                          </bdi>
+                          {withdrawn && (
+                            <span className="ms-2 rounded-sm border px-1.5 py-0.5 text-[12px] font-bold no-underline">
+                              {t('withdrawn')}
+                            </span>
+                          )}
+                        </td>
+                        <td className={td}>
+                          <bdi>{entry.horse.name[locale]}</bdi>
+                        </td>
+                        <td className={td}>{entry.club ? <bdi>{entry.club[locale]}</bdi> : '—'}</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
+      ))}
+    </div>
+  );
+}
+
+/** A competition's class and distance; the class keeps its own direction (CEI 2* in Arabic). */
+async function CompetitionHeading({
+  id,
+  competition: c,
+}: {
+  id: string;
+  competition: Competition;
+}) {
+  const t = await getTranslations('eventPage');
+  return (
+    <h2 id={id} className="text-[26px] font-bold">
+      <bdi>{c.class}</bdi>
+      {c.distanceKm !== null && <> · {t('km', { value: c.distanceKm })}</>}
+    </h2>
   );
 }

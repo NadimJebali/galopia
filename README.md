@@ -37,7 +37,7 @@ cp .env.example .env        # local settings; the defaults match docker-compose.
 pnpm install
 pnpm services:up            # Postgres, Mailpit, SeaweedFS
 pnpm db:migrate             # create the tables
-pnpm db:seed                # sample events, dated around today
+pnpm db:seed                # sample events dated around today, with riders, horses and the Tozeur entries
 pnpm dev                    # web on :3000, API on :3001
 ```
 

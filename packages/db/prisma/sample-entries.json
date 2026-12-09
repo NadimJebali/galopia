@@ -1,0 +1,468 @@
+{
+  "riders": [
+    {
+      "key": "yassine",
+      "id": "3e113046-e558-4014-a8a5-f8a7987bf662",
+      "name": {
+        "en": "Yassine Ben Ammar",
+        "fr": "Yassine Ben Ammar",
+        "ar": "ياسين بن عمار"
+      },
+      "licence": "FTSE-04417",
+      "club": "Écurie Ben Ammar"
+    },
+    {
+      "key": "mariem",
+      "id": "90a9d362-e851-4b3f-bc7c-9071a275a56f",
+      "name": {
+        "en": "Mariem Trabelsi",
+        "fr": "Mariem Trabelsi",
+        "ar": "مريم الطرابلسي"
+      },
+      "licence": "FTSE-05120",
+      "club": "Haras du Jérid"
+    },
+    {
+      "key": "hichem",
+      "id": "7c82475b-677c-4a34-a66c-2824f959782b",
+      "name": {
+        "en": "Hichem Jaziri",
+        "fr": "Hichem Jaziri",
+        "ar": "هشام الجزيري"
+      },
+      "licence": "FTSE-02981",
+      "club": "Écurie de Douz"
+    },
+    {
+      "key": "salma",
+      "id": "a9992507-9c68-45df-947d-58b96e9fbd84",
+      "name": {
+        "en": "Salma Gharbi",
+        "fr": "Salma Gharbi",
+        "ar": "سلمى الغربي"
+      },
+      "licence": "FTSE-06033",
+      "club": "Club équestre de Tozeur"
+    },
+    {
+      "key": "anis",
+      "id": "efe1485c-86a5-4e16-acbd-9499c219cf46",
+      "name": {
+        "en": "Anis Belhaj",
+        "fr": "Anis Belhaj",
+        "ar": "أنيس بالحاج"
+      },
+      "licence": "FTSE-01876",
+      "club": "Écurie El Kef"
+    },
+    {
+      "key": "rania",
+      "id": "f7d4a135-d276-478a-88a9-b7cf79f394df",
+      "name": {
+        "en": "Rania Mejri",
+        "fr": "Rania Mejri",
+        "ar": "رانية المجري"
+      },
+      "licence": "FTSE-04952",
+      "club": "Écurie Mejri"
+    },
+    {
+      "key": "oussama",
+      "id": "4d6e62bb-9032-4143-b4be-8d1c44761a3a",
+      "name": {
+        "en": "Oussama Dridi",
+        "fr": "Oussama Dridi",
+        "ar": "أسامة الدريدي"
+      },
+      "licence": "FTSE-06210",
+      "club": "Écurie de Nefta"
+    },
+    {
+      "key": "nour",
+      "id": "0a932f39-4f19-4a01-b5b2-ba37689e70a7",
+      "name": {
+        "en": "Nour Chaabane",
+        "fr": "Nour Chaabane",
+        "ar": "نور شعبان"
+      },
+      "licence": "FTSE-06688",
+      "club": "Écurie de Douz"
+    },
+    {
+      "key": "karim",
+      "id": "e9a6f671-76e6-4d4d-a50c-6b5792dcdb1d",
+      "name": {
+        "en": "Karim Haddad",
+        "fr": "Karim Haddad",
+        "ar": "كريم الحداد"
+      },
+      "licence": "FTSE-03390",
+      "club": "Club hippique de La Soukra"
+    },
+    {
+      "key": "ines",
+      "id": "5e362a2f-5a02-4d9b-ac42-cdf7dfd4f6f8",
+      "name": {
+        "en": "Ines Ben Salem",
+        "fr": "Ines Ben Salem",
+        "ar": "إيناس بن سالم"
+      },
+      "licence": "FTSE-05561",
+      "club": "Étrier de Tunis"
+    },
+    {
+      "key": "mehdi",
+      "id": "b9c53ef8-d3f0-48c1-be4c-cbe89b0307a5",
+      "name": {
+        "en": "Mehdi Kammoun",
+        "fr": "Mehdi Kammoun",
+        "ar": "مهدي القمّون"
+      },
+      "licence": "FTSE-04102",
+      "club": "Sfax riding club"
+    },
+    {
+      "key": "leila",
+      "id": "ba2e4aab-11ec-4f4a-87c2-270c90d1e86a",
+      "name": {
+        "en": "Leila Bouaziz",
+        "fr": "Leila Bouaziz",
+        "ar": "ليلى بوعزيز"
+      },
+      "licence": "FTSE-06402",
+      "club": "Sousse riding club"
+    },
+    {
+      "key": "walid",
+      "id": "0ca34060-8439-4009-965b-148ac99032d5",
+      "name": {
+        "en": "Walid Sassi",
+        "fr": "Walid Sassi",
+        "ar": "وليد السّاسي"
+      },
+      "licence": "FTSE-02744",
+      "club": "Hammamet equestrian centre"
+    },
+    {
+      "key": "amira",
+      "id": "cd5616ee-5b81-42aa-9174-fc78fa52a77d",
+      "name": {
+        "en": "Amira Chebbi",
+        "fr": "Amira Chebbi",
+        "ar": "أميرة الشابي"
+      },
+      "licence": "FTSE-07015",
+      "club": "Monastir equestrian arena"
+    },
+    {
+      "key": "fares",
+      "id": "1537deea-272e-402d-ad0e-d30f5f1eccaf",
+      "name": {
+        "en": "Fares Hamdi",
+        "fr": "Fares Hamdi",
+        "ar": "فارس الحامدي"
+      },
+      "licence": "FTSE-J0912",
+      "club": "Jockey · Ksar Saïd"
+    },
+    {
+      "key": "bilel",
+      "id": "7e2a13c9-3192-4194-868c-b71119dd074b",
+      "name": {
+        "en": "Bilel Arfaoui",
+        "fr": "Bilel Arfaoui",
+        "ar": "بلال العرفاوي"
+      },
+      "licence": "FTSE-J1104",
+      "club": "Jockey · Ksar Saïd"
+    },
+    {
+      "key": "moez",
+      "id": "0e191670-6631-45f1-abf9-68df68e26ea9",
+      "name": {
+        "en": "Moez Jlassi",
+        "fr": "Moez Jlassi",
+        "ar": "معز الجلاصي"
+      },
+      "licence": "FTSE-J0688",
+      "club": "Jockey · Ksar Saïd"
+    }
+  ],
+  "horses": [
+    {
+      "key": "rih",
+      "id": "9c13347a-e363-4740-8649-96d078b21343",
+      "name": {
+        "en": "Rih El Janoub",
+        "fr": "Rih El Janoub",
+        "ar": "ريح الجنوب"
+      },
+      "passport": "TUN-E 10472",
+      "club": "Écurie Ben Ammar"
+    },
+    {
+      "key": "zahra",
+      "id": "08052d6a-754d-4136-a183-69f2dd976b49",
+      "name": {
+        "en": "Zahrat El Jerid",
+        "fr": "Zahrat El Jerid",
+        "ar": "زهرة الجريد"
+      },
+      "club": "Haras du Jérid"
+    },
+    {
+      "key": "barq",
+      "id": "e2173025-d32d-4168-a520-f4b6cff1e9e4",
+      "name": {
+        "en": "Barq",
+        "fr": "Barq",
+        "ar": "برق"
+      },
+      "club": "Écurie de Douz"
+    },
+    {
+      "key": "layla",
+      "id": "375d56eb-54d5-4a8e-86f5-7c30cea807b9",
+      "name": {
+        "en": "Layla Tozeur",
+        "fr": "Layla Tozeur",
+        "ar": "ليلى توزر"
+      },
+      "club": "Club équestre de Tozeur"
+    },
+    {
+      "key": "sultan",
+      "id": "2355ca18-21c9-4a98-b012-6b38b8a65465",
+      "name": {
+        "en": "Sultan El Kef",
+        "fr": "Sultan El Kef",
+        "ar": "سلطان الكاف"
+      },
+      "club": "Écurie El Kef"
+    },
+    {
+      "key": "ghazal",
+      "id": "17aee884-d05e-4c71-874e-ee897164beac",
+      "name": {
+        "en": "Ghazal",
+        "fr": "Ghazal",
+        "ar": "غزال"
+      },
+      "club": "Écurie Mejri"
+    },
+    {
+      "key": "faris",
+      "id": "9de8fbf5-233a-4139-b3ea-7147369d43fb",
+      "name": {
+        "en": "Faris Nefta",
+        "fr": "Faris Nefta",
+        "ar": "فارس نفطة"
+      },
+      "club": "Écurie de Nefta"
+    },
+    {
+      "key": "nasim",
+      "id": "1f9b6d25-a09c-4cd6-ba41-bbac50d30d17",
+      "name": {
+        "en": "Nasim Douz",
+        "fr": "Nasim Douz",
+        "ar": "نسيم دوز"
+      },
+      "club": "Écurie de Douz"
+    },
+    {
+      "key": "zitouna",
+      "id": "ed87e7d6-aad0-40a7-b3b4-bb83aff54000",
+      "name": {
+        "en": "Zitouna",
+        "fr": "Zitouna",
+        "ar": "زيتونة"
+      },
+      "club": "Club hippique de La Soukra"
+    },
+    {
+      "key": "elissa",
+      "id": "45c4fcc4-f67a-4f49-80ac-976b79b2297c",
+      "name": {
+        "en": "Elissa",
+        "fr": "Elissa",
+        "ar": "عليسة"
+      },
+      "club": "Étrier de Tunis"
+    },
+    {
+      "key": "jugurtha",
+      "id": "e2e1ef04-779e-4607-8ce5-f04e80d63f40",
+      "name": {
+        "en": "Jugurtha",
+        "fr": "Jugurtha",
+        "ar": "يوغرطة"
+      },
+      "club": "Sfax riding club"
+    },
+    {
+      "key": "nejma",
+      "id": "ddfcc456-db1e-441f-84bb-93527fb7470c",
+      "name": {
+        "en": "Nejma",
+        "fr": "Nejma",
+        "ar": "نجمة"
+      },
+      "club": "Sousse riding club"
+    },
+    {
+      "key": "kahena",
+      "id": "d6b54db0-4777-48b9-8039-5c4394042c45",
+      "name": {
+        "en": "Kahena",
+        "fr": "Kahena",
+        "ar": "الكاهنة"
+      },
+      "club": "Hammamet equestrian centre"
+    },
+    {
+      "key": "hannibal",
+      "id": "31baf722-8fc4-4b9c-a19f-f91b8207392f",
+      "name": {
+        "en": "Hannibal",
+        "fr": "Hannibal",
+        "ar": "حنبعل"
+      },
+      "club": "Club hippique de La Soukra"
+    },
+    {
+      "key": "sahbi",
+      "id": "349718e6-8d8f-424d-aad0-da571d86a2ef",
+      "name": {
+        "en": "Sahbi",
+        "fr": "Sahbi",
+        "ar": "صاحبي"
+      },
+      "club": "Monastir equestrian arena"
+    },
+    {
+      "key": "antar",
+      "id": "80ff33c8-4acf-4123-b93c-99cdc6b322e2",
+      "name": {
+        "en": "Antar",
+        "fr": "Antar",
+        "ar": "عنتر"
+      },
+      "club": "Jockey · Ksar Saïd"
+    },
+    {
+      "key": "saqr",
+      "id": "80d8bb32-fb6b-44ca-a4a8-3e38db978214",
+      "name": {
+        "en": "Saqr",
+        "fr": "Saqr",
+        "ar": "صقر"
+      },
+      "club": "Jockey · Ksar Saïd"
+    },
+    {
+      "key": "shams",
+      "id": "661772f1-cd16-4cff-889f-0490d50ffe31",
+      "name": {
+        "en": "Shams",
+        "fr": "Shams",
+        "ar": "شمس"
+      },
+      "club": "Jockey · Ksar Saïd"
+    },
+    {
+      "key": "barq2",
+      "id": "5fd19751-397f-41e2-bf4d-8ad36fc6d018",
+      "name": {
+        "en": "Sahm",
+        "fr": "Sahm",
+        "ar": "سهم"
+      },
+      "club": "Écurie Ben Ammar"
+    }
+  ],
+  "clubs": [
+    {
+      "en": "Écurie Ben Ammar",
+      "fr": "Écurie Ben Ammar",
+      "ar": "إسطبل بن عمار"
+    },
+    {
+      "en": "Haras du Jérid",
+      "fr": "Haras du Jérid",
+      "ar": "مربط الجريد"
+    },
+    {
+      "en": "Écurie de Douz",
+      "fr": "Écurie de Douz",
+      "ar": "إسطبل دوز"
+    },
+    {
+      "en": "Club équestre de Tozeur",
+      "fr": "Club équestre de Tozeur",
+      "ar": "نادي الفروسية بتوزر"
+    },
+    {
+      "en": "Écurie El Kef",
+      "fr": "Écurie El Kef",
+      "ar": "إسطبل الكاف"
+    },
+    {
+      "en": "Écurie Mejri",
+      "fr": "Écurie Mejri",
+      "ar": "إسطبل المجري"
+    },
+    {
+      "en": "Écurie de Nefta",
+      "fr": "Écurie de Nefta",
+      "ar": "إسطبل نفطة"
+    },
+    {
+      "en": "Club hippique de La Soukra",
+      "fr": "Club hippique de La Soukra",
+      "ar": "نادي الفروسية بالسكرة"
+    },
+    {
+      "en": "Étrier de Tunis",
+      "fr": "Étrier de Tunis",
+      "ar": "ركاب تونس"
+    },
+    {
+      "en": "Sfax riding club",
+      "fr": "Club hippique de Sfax",
+      "ar": "نادي الفروسية بصفاقس"
+    },
+    {
+      "en": "Sousse riding club",
+      "fr": "Club hippique de Sousse",
+      "ar": "نادي الفروسية بسوسة"
+    },
+    {
+      "en": "Hammamet equestrian centre",
+      "fr": "Centre équestre de Hammamet",
+      "ar": "مركز الفروسية بالحمامات"
+    },
+    {
+      "en": "Monastir equestrian arena",
+      "fr": "Manège de Monastir",
+      "ar": "قاعة الفروسية بالمنستير"
+    },
+    {
+      "en": "Jockey · Ksar Saïd",
+      "fr": "Jockey · Ksar Saïd",
+      "ar": "خيّال · قصر السعيد"
+    }
+  ],
+  "entries": {
+    "tozeur": [
+      [3, "salma", "layla"],
+      [7, "mariem", "zahra"],
+      [9, "oussama", "faris"],
+      [11, "rania", "ghazal"],
+      [14, "yassine", "rih"],
+      [18, "anis", "sultan"],
+      [22, "hichem", "barq"],
+      [25, "nour", "nasim"]
+    ]
+  }
+}

@@ -1,9 +1,18 @@
 'use server';
 
 import { hasLocale } from 'next-intl';
+import { refresh } from 'next/cache';
 import { redirect } from '@/i18n/navigation';
 import { routing } from '@/i18n/routing';
-import { apiAsVisitor, type CourseInput, type EventInput } from '@/lib/api/client';
+import {
+  apiAsVisitor,
+  type CourseInput,
+  type EntryChange,
+  type EntryInput,
+  type EntryProblem,
+  type EventInput,
+  type ImportReport,
+} from '@/lib/api/client';
 
 /**
  * Creates the event (no id) or saves its changes, as the signed-in visitor: the API checks
@@ -48,4 +57,74 @@ export async function saveCourse(
     return response.status === 400 ? { error: 'invalid', message } : { error: 'generic' };
   }
   return redirect({ href: `/organiser/events/${eventId}`, locale: known(locale) });
+}
+
+const entriesPath = '/organiser/events/{id}/competitions/{competitionId}/entries' as const;
+const at = (id: string, competitionId: string) => ({ params: { path: { id, competitionId } } });
+
+/** Checks an entry list row by row. Saves nothing. */
+export async function checkEntryList(
+  eventId: string,
+  competitionId: string,
+  csv: string,
+): Promise<ImportReport | null> {
+  const api = await apiAsVisitor();
+  const { data } = await api.POST(`${entriesPath}/import/check`, {
+    ...at(eventId, competitionId),
+    body: { csv },
+  });
+  return data ?? null;
+}
+
+/** Imports the whole entry list, or nothing (the API checks it again first). */
+export async function importEntryList(
+  eventId: string,
+  competitionId: string,
+  csv: string,
+): Promise<'failed' | null> {
+  const api = await apiAsVisitor();
+  const { response } = await api.POST(`${entriesPath}/import`, {
+    ...at(eventId, competitionId),
+    body: { csv },
+  });
+  if (!response.ok) return 'failed';
+  refresh();
+  return null;
+}
+
+export async function addEntry(
+  eventId: string,
+  competitionId: string,
+  input: EntryInput,
+): Promise<{ problems: EntryProblem[] } | 'failed' | null> {
+  const api = await apiAsVisitor();
+  const { response, error } = await api.POST(entriesPath, {
+    ...at(eventId, competitionId),
+    body: input,
+  });
+  if (response.status === 400) {
+    const problems = (error as { problems?: EntryProblem[] } | undefined)?.problems;
+    if (problems) return { problems };
+  }
+  if (!response.ok) return 'failed';
+  refresh();
+  return null;
+}
+
+/** Changes an entry's bib, or withdraws or reinstates it. */
+export async function changeEntry(
+  eventId: string,
+  competitionId: string,
+  entryId: string,
+  change: EntryChange,
+): Promise<'bibTaken' | 'failed' | null> {
+  const api = await apiAsVisitor();
+  const { response } = await api.PATCH(`${entriesPath}/{entryId}`, {
+    params: { path: { id: eventId, competitionId, entryId } },
+    body: change,
+  });
+  if (response.status === 409) return 'bibTaken';
+  if (!response.ok) return 'failed';
+  refresh();
+  return null;
 }
