@@ -6,6 +6,7 @@ import { AppService } from './app.service.js';
 import { AuthModule } from './auth/auth.module.js';
 import { DatabaseModule } from './database/database.module.js';
 import { EventsModule } from './events/events.module.js';
+import { EntriesModule } from './entries/entries.module.js';
 import { OrganiserModule } from './organiser/organiser.module.js';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
@@ -24,6 +25,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     AuthModule,
     EventsModule,
     OrganiserModule,
+    EntriesModule,
     AdminModule,
   ],
   controllers: [AppController],

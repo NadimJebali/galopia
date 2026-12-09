@@ -358,6 +358,266 @@
         ]
       }
     },
+    "/organiser/events/{id}/competitions/{competitionId}/entries": {
+      "get": {
+        "operationId": "EntriesController_list",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "competitionId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Entry"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Entries"
+        ]
+      },
+      "post": {
+        "operationId": "EntriesController_add",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "competitionId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EntryInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Entry"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Entries"
+        ]
+      }
+    },
+    "/organiser/events/{id}/competitions/{competitionId}/entries/import/check": {
+      "post": {
+        "operationId": "EntriesController_check",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "competitionId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "csv": {
+                    "type": "string",
+                    "maxLength": 500000
+                  }
+                },
+                "required": [
+                  "csv"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportReport"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Entries"
+        ]
+      }
+    },
+    "/organiser/events/{id}/competitions/{competitionId}/entries/import": {
+      "post": {
+        "operationId": "EntriesController_import",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "competitionId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "csv": {
+                    "type": "string",
+                    "maxLength": 500000
+                  }
+                },
+                "required": [
+                  "csv"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Entry"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Entries"
+        ]
+      }
+    },
+    "/organiser/events/{id}/competitions/{competitionId}/entries/{entryId}": {
+      "patch": {
+        "operationId": "EntriesController_change",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "competitionId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "entryId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EntryChange"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Entry"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Entries"
+        ]
+      }
+    },
     "/admin/users": {
       "get": {
         "operationId": "AdminController_search",
@@ -669,6 +929,12 @@
                       "$ref": "#/components/schemas/Course"
                     }
                   ]
+                },
+                "entries": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Entry"
+                  }
                 }
               },
               "required": [
@@ -677,7 +943,8 @@
                 "class",
                 "distanceKm",
                 "startsAt",
-                "course"
+                "course",
+                "entries"
               ],
               "additionalProperties": false
             }
@@ -844,6 +1111,82 @@
           "defaults",
           "loops",
           "gates"
+        ],
+        "additionalProperties": false
+      },
+      "Entry": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "bib": {
+            "nullable": true,
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ENTERED",
+              "WITHDRAWN"
+            ]
+          },
+          "rider": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "name": {
+                "$ref": "#/components/schemas/LocalizedText"
+              }
+            },
+            "required": [
+              "id",
+              "name"
+            ],
+            "additionalProperties": false
+          },
+          "horse": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "name": {
+                "$ref": "#/components/schemas/LocalizedText"
+              }
+            },
+            "required": [
+              "id",
+              "name"
+            ],
+            "additionalProperties": false
+          },
+          "club": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LocalizedText"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "bib",
+          "status",
+          "rider",
+          "horse",
+          "club"
         ],
         "additionalProperties": false
       },
@@ -1263,6 +1606,246 @@
           "checkpoints",
           "rules"
         ]
+      },
+      "ImportReport": {
+        "type": "object",
+        "properties": {
+          "fileProblems": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EntryProblem"
+            }
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "line": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "bib": {
+                  "nullable": true,
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "rider": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    },
+                    "known": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "known"
+                  ],
+                  "additionalProperties": false
+                },
+                "horse": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    },
+                    "known": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "known"
+                  ],
+                  "additionalProperties": false
+                },
+                "club": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "problems": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/EntryProblem"
+                  }
+                }
+              },
+              "required": [
+                "line",
+                "bib",
+                "rider",
+                "horse",
+                "club",
+                "problems"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "canImport": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "fileProblems",
+          "rows",
+          "canImport"
+        ],
+        "additionalProperties": false
+      },
+      "EntryProblem": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "notUtf8",
+              "unreadable",
+              "empty",
+              "missingColumns",
+              "tooManyRows",
+              "riderMissing",
+              "horseMissing",
+              "badBib",
+              "tooLong",
+              "bibTwice",
+              "bibTaken",
+              "riderTwice",
+              "riderEntered",
+              "horseTwice",
+              "horseEntered",
+              "riderIdsConflict",
+              "horseIdsConflict"
+            ]
+          },
+          "line": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "columns": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "max": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "code"
+        ],
+        "additionalProperties": false
+      },
+      "EntryInput": {
+        "type": "object",
+        "properties": {
+          "bib": {
+            "nullable": true,
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9999
+          },
+          "rider": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100
+              },
+              "nameAr": {
+                "type": "string",
+                "maxLength": 100
+              },
+              "feiId": {
+                "type": "string",
+                "maxLength": 30
+              },
+              "licence": {
+                "type": "string",
+                "maxLength": 30
+              }
+            },
+            "required": [
+              "name"
+            ]
+          },
+          "horse": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100
+              },
+              "nameAr": {
+                "type": "string",
+                "maxLength": 100
+              },
+              "feiId": {
+                "type": "string",
+                "maxLength": 30
+              },
+              "passport": {
+                "type": "string",
+                "maxLength": 30
+              }
+            },
+            "required": [
+              "name"
+            ]
+          },
+          "club": {
+            "nullable": true,
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100
+              },
+              "nameAr": {
+                "type": "string",
+                "maxLength": 100
+              }
+            },
+            "required": [
+              "name"
+            ]
+          }
+        },
+        "required": [
+          "bib",
+          "rider",
+          "horse",
+          "club"
+        ]
+      },
+      "EntryChange": {
+        "type": "object",
+        "properties": {
+          "bib": {
+            "nullable": true,
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9999
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ENTERED",
+              "WITHDRAWN"
+            ]
+          }
+        }
       },
       "AdminUser": {
         "type": "object",

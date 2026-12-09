@@ -1,9 +1,12 @@
 // Seeds the design prototype's sample events. Venues and governorates are real; everything
 // else is invented, so each event is marked isSample and the app labels it as sample data.
 // Dates are stored as days from today, so the demo stays current: Tozeur is always live today.
+// The prototype's riders, horses and clubs are seeded too, with the Tozeur ride's entries. They
+// keep fixed ids, so re-seeding updates them in place (an organiser's entries may use them).
 import { readFileSync } from 'node:fs';
 import {
   createPrismaClient,
+  nameKey,
   type Discipline,
   type EventStatus,
   type LocalizedText,
@@ -26,6 +29,19 @@ type SampleEvent = {
 
 const samples: SampleEvent[] = JSON.parse(
   readFileSync(new URL('./sample-events.json', import.meta.url), 'utf8'),
+);
+
+type Profile = { key: string; id: string; name: LocalizedText; club: string };
+type SamplePeople = {
+  clubs: LocalizedText[];
+  riders: (Profile & { licence: string })[];
+  horses: (Profile & { passport?: string })[];
+  /** By event slug: [bib, rider key, horse key] for its first competition. */
+  entries: Record<string, [number, string, string][]>;
+};
+
+const people: SamplePeople = JSON.parse(
+  readFileSync(new URL('./sample-entries.json', import.meta.url), 'utf8'),
 );
 
 /** Today's date in Tunisia (UTC+1 all year), shifted by a number of days, at a Tunis time. */
@@ -70,8 +86,58 @@ try {
         });
       }
     }
+
+    const clubIds = new Map<string, string>();
+    for (const name of people.clubs) {
+      const club = await tx.club.upsert({
+        where: { nameKey: nameKey(name.en) },
+        update: { name },
+        create: { name, nameKey: nameKey(name.en), isSample: true },
+      });
+      clubIds.set(name.en, club.id);
+    }
+    const ids = { rider: new Map<string, string>(), horse: new Map<string, string>() };
+    for (const { key, id, club, ...rider } of people.riders) {
+      const data = { ...rider, nameKey: nameKey(rider.name.en), clubId: clubIds.get(club)! };
+      await tx.rider.upsert({
+        where: { id },
+        update: data,
+        create: { id, ...data, isSample: true },
+      });
+      ids.rider.set(key, id);
+    }
+    for (const { key, id, club, ...horse } of people.horses) {
+      const data = { ...horse, nameKey: nameKey(horse.name.en), clubId: clubIds.get(club)! };
+      await tx.horse.upsert({
+        where: { id },
+        update: data,
+        create: { id, ...data, isSample: true },
+      });
+      ids.horse.set(key, id);
+    }
+    for (const [slug, entries] of Object.entries(people.entries)) {
+      const competition = await tx.competition.findFirstOrThrow({
+        where: { event: { slug } },
+        orderBy: { position: 'asc' },
+      });
+      for (const [bib, rider, horse] of entries) {
+        const riderId = ids.rider.get(rider)!;
+        const { clubId } = await tx.rider.findUniqueOrThrow({ where: { id: riderId } });
+        await tx.entry.create({
+          data: {
+            competitionId: competition.id,
+            bib,
+            riderId,
+            horseId: ids.horse.get(horse)!,
+            clubId,
+          },
+        });
+      }
+    }
   });
-  console.log(`Seeded ${samples.length} sample events.`);
+  console.log(
+    `Seeded ${samples.length} sample events, ${people.riders.length} riders and ${people.horses.length} horses.`,
+  );
 } finally {
   await db.$disconnect();
 }

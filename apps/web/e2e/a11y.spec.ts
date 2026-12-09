@@ -6,6 +6,7 @@ for (const path of [
   '/calendar',
   '/events/tozeur',
   '/events/tozeur?tab=course',
+  '/events/tozeur?tab=entries',
   '/sign-in',
   '/sign-up',
   '/forgot-password',

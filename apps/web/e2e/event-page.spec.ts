@@ -50,3 +50,22 @@ test('an event that does not exist shows the not-found page', async ({ page }) =
   await expect(page.getByText('This page could not be found.')).toBeVisible();
   await expect(page.locator('meta[name="robots"][content*="noindex"]').first()).toBeAttached();
 });
+
+test('the entries tab lists bib, rider, horse and club', async ({ page }) => {
+  await page.goto('/en/events/tozeur');
+  await main(page).getByRole('link', { name: 'Entries' }).click();
+  await expect(page).toHaveURL(/\/en\/events\/tozeur\?tab=entries$/);
+  const rows = main(page).getByRole('table').getByRole('row');
+  await expect(rows.first()).toContainText('Bib');
+  await expect(rows.nth(1)).toContainText('3');
+  await expect(rows.nth(1)).toContainText('Salma Gharbi');
+  await expect(rows.nth(5)).toContainText('Yassine Ben Ammar');
+  await expect(rows.nth(5)).toContainText('Rih El Janoub');
+  await expect(rows.nth(5)).toContainText('Écurie Ben Ammar');
+  await expect(rows).toHaveCount(9);
+
+  await page.goto('/ar/events/tozeur?tab=entries');
+  await expect(main(page).getByRole('table').getByRole('row').nth(5)).toContainText(
+    'ياسين بن عمار',
+  );
+});

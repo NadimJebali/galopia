@@ -63,6 +63,7 @@ model Competition {
   presentationMinutes Int        @default(15) // from arrival to presentation to the vets
   loops               Loop[]
   gates               Gate[]
+  entries             Entry[]
 
   @@index([eventId, position])
 }
@@ -99,6 +100,74 @@ model Gate {
   loop          Loop?       @relation(fields: [loopId], references: [id], onDelete: Cascade)
 
   @@index([competitionId, distanceKm])
+}
+
+// ---- Entries (see apps/api/src/entries) ----
+// Profiles are created from organisers' entry lists. To avoid duplicates they are matched on an
+// official number when one is given, otherwise on the normalised name together with the club.
+
+/// A club or stable that riders and horses compete for.
+model Club {
+  id       String  @id @default(uuid()) @db.Uuid
+  name     Json // { en, fr, ar }
+  nameKey  String  @unique // normalised Latin name, for matching
+  isSample Boolean @default(false)
+  riders   Rider[]
+  horses   Horse[]
+  entries  Entry[]
+}
+
+model Rider {
+  id       String  @id @default(uuid()) @db.Uuid
+  name     Json // { en, fr, ar }
+  nameKey  String // normalised Latin name, for matching
+  feiId    String? @unique
+  licence  String? @unique // national federation licence, e.g. FTSE-04417
+  clubId   String? @db.Uuid // their current club
+  club     Club?   @relation(fields: [clubId], references: [id], onDelete: SetNull)
+  isSample Boolean @default(false)
+  entries  Entry[]
+
+  @@index([nameKey])
+}
+
+model Horse {
+  id       String  @id @default(uuid()) @db.Uuid
+  name     Json // { en, fr, ar }
+  nameKey  String // normalised Latin name, for matching
+  feiId    String? @unique
+  passport String? @unique // e.g. TUN-E 10472
+  clubId   String? @db.Uuid
+  club     Club?   @relation(fields: [clubId], references: [id], onDelete: SetNull)
+  isSample Boolean @default(false)
+  entries  Entry[]
+
+  @@index([nameKey])
+}
+
+enum EntryStatus {
+  ENTERED
+  WITHDRAWN
+}
+
+/// A rider–horse pair in one competition. A withdrawn entry keeps its bib.
+model Entry {
+  id            String      @id @default(uuid()) @db.Uuid
+  competitionId String      @db.Uuid
+  competition   Competition @relation(fields: [competitionId], references: [id], onDelete: Cascade)
+  bib           Int? // assigned by the organiser; unique within the competition
+  riderId       String      @db.Uuid
+  rider         Rider       @relation(fields: [riderId], references: [id], onDelete: Restrict)
+  horseId       String      @db.Uuid
+  horse         Horse       @relation(fields: [horseId], references: [id], onDelete: Restrict)
+  clubId        String?     @db.Uuid // the club named on the entry
+  club          Club?       @relation(fields: [clubId], references: [id], onDelete: SetNull)
+  status        EntryStatus @default(ENTERED)
+  createdAt     DateTime    @default(now()) @db.Timestamptz
+
+  @@unique([competitionId, bib])
+  @@unique([competitionId, riderId])
+  @@unique([competitionId, horseId])
 }
 
 // ---- Sign-in (Better Auth's tables; see apps/api/src/auth) ----

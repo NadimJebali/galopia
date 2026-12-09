@@ -67,6 +67,10 @@ Settled with the product owner on 7 Dec 2026, before any feature code. Change a 
 ## Data
 
 - Profiles are created from organiser CSV entry-list imports and matched on passport or FEI number to avoid duplicates. Riders and owners claim them in v2.
+- Matching: a rider is found by FEI ID or federation licence, a horse by FEI ID or passport. Without a match by number, the same normalised name (accents, case and punctuation ignored) in the same club is the same rider or horse. A row whose numbers point to two different profiles, or to a profile holding a different number, is rejected. A matched profile gains any number it lacked and moves to the row's club.
+- Entry list import (CSV, UTF-8; commas, semicolons or tabs; up to 500 rows): checking lists every row's problems and saves nothing. Importing is all or nothing, in one transaction, and only once no row has a problem; the organiser fixes the file and checks it again. Rows are added to the entries already there.
+- Within a competition, bibs, riders and horses are each unique. Bibs are optional, so they can be drawn after the list is in. A withdrawn entry keeps its bib and stays listed. To change an entry's rider or horse, withdraw it and add a new one: editing names there would silently create or rename profiles (profile corrections are ticket 18).
+- Sample riders, horses and clubs are seeded with fixed ids and updated in place, because organisers' imports can match them.
 - History shows results recorded on Galopia, plus an optional CSV import of past results.
 - The organiser area in v1: create an event with competitions, loops and gates; import the entry list; invite officials by phone and assign them to gates; correct entries (logged with who changed what).
 - Seed data reuses the prototype's sample set (the Tozeur ride, 17 riders, 20 horses, the La Soukra show-jumping class, the Ksar Saïd race), labelled as sample data.

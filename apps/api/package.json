@@ -30,6 +30,7 @@
     "@nestjs/swagger": "^12.1.3",
     "@thallesp/nestjs-better-auth": "^2.8.0",
     "better-auth": "^1.7.30",
+    "csv-parse": "^7.0.3",
     "nodemailer": "^10.6.4",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.1",

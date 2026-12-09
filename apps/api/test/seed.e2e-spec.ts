@@ -88,4 +88,39 @@ describe('pnpm --filter @galopia/db seed', () => {
       expect(course.loops.at(-1).toKm, slug).toBe(event.competitions[0].distanceKm);
     }
   });
+
+  it('enters the prototype’s riders and horses in the Tozeur ride, and re-seeding keeps their profiles', async () => {
+    seed();
+    const entriesOf = async () =>
+      (await request(app.getHttpServer()).get('/events/tozeur').expect(200)).body.competitions[0]
+        .entries as {
+        bib: number;
+        rider: { id: string; name: { en: string; ar: string } };
+        horse: { id: string; name: { en: string } };
+        club: { en: string; ar: string } | null;
+      }[];
+    const entries = await entriesOf();
+    expect(entries.map((e) => [e.bib, e.rider.name.en, e.horse.name.en])).toEqual([
+      [3, 'Salma Gharbi', 'Layla Tozeur'],
+      [7, 'Mariem Trabelsi', 'Zahrat El Jerid'],
+      [9, 'Oussama Dridi', 'Faris Nefta'],
+      [11, 'Rania Mejri', 'Ghazal'],
+      [14, 'Yassine Ben Ammar', 'Rih El Janoub'],
+      [18, 'Anis Belhaj', 'Sultan El Kef'],
+      [22, 'Hichem Jaziri', 'Barq'],
+      [25, 'Nour Chaabane', 'Nasim Douz'],
+    ]);
+    expect(entries[4]!.rider.name.ar).toBe('ياسين بن عمار');
+    expect(entries[4]!.club).toEqual({
+      en: 'Écurie Ben Ammar',
+      fr: 'Écurie Ben Ammar',
+      ar: 'إسطبل بن عمار',
+    });
+
+    seed();
+    const again = await entriesOf();
+    expect(again.map((e) => [e.rider.id, e.horse.id])).toEqual(
+      entries.map((e) => [e.rider.id, e.horse.id]),
+    );
+  });
 });
