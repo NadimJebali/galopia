@@ -618,6 +618,206 @@
         ]
       }
     },
+    "/horses": {
+      "get": {
+        "operationId": "HorsesController_list",
+        "parameters": [
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "maxLength": 100
+            }
+          },
+          {
+            "name": "discipline",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "ENDURANCE",
+                "SHOW_JUMPING",
+                "RACING"
+              ]
+            }
+          },
+          {
+            "name": "age",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "4-7",
+                "8-11",
+                "12-plus"
+              ]
+            }
+          },
+          {
+            "name": "governorate",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/Governorate"
+                }
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/HorseSummary"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Horses"
+        ]
+      }
+    },
+    "/horses/{id}": {
+      "get": {
+        "operationId": "HorsesController_get",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HorseProfile"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Horses"
+        ]
+      }
+    },
+    "/riders": {
+      "get": {
+        "operationId": "RidersController_list",
+        "parameters": [
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "maxLength": 100
+            }
+          },
+          {
+            "name": "club",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/RiderSummary"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Riders"
+        ]
+      }
+    },
+    "/riders/{id}": {
+      "get": {
+        "operationId": "RidersController_get",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RiderProfile"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Riders"
+        ]
+      }
+    },
+    "/clubs": {
+      "get": {
+        "operationId": "RidersController_clubs",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Club"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Riders"
+        ]
+      }
+    },
     "/admin/users": {
       "get": {
         "operationId": "AdminController_search",
@@ -1846,6 +2046,593 @@
             ]
           }
         }
+      },
+      "HorseSummary": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "name": {
+            "$ref": "#/components/schemas/LocalizedText"
+          },
+          "discipline": {
+            "nullable": true,
+            "type": "string",
+            "enum": [
+              "ENDURANCE",
+              "SHOW_JUMPING",
+              "RACING"
+            ]
+          },
+          "breed": {
+            "nullable": true,
+            "type": "string",
+            "enum": [
+              "PUREBRED_ARABIAN",
+              "ANGLO_ARAB",
+              "ARAB_BARB",
+              "BARB",
+              "SELLE_FRANCAIS",
+              "KWPN"
+            ]
+          },
+          "sex": {
+            "nullable": true,
+            "type": "string",
+            "enum": [
+              "MARE",
+              "GELDING",
+              "STALLION"
+            ]
+          },
+          "colour": {
+            "nullable": true,
+            "type": "string",
+            "enum": [
+              "GREY",
+              "BAY",
+              "DARK_BAY",
+              "CHESTNUT",
+              "BLACK"
+            ]
+          },
+          "bornYear": {
+            "nullable": true,
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "age": {
+            "nullable": true,
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "governorate": {
+            "nullable": true,
+            "type": "string"
+          },
+          "rider": {
+            "nullable": true,
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "name": {
+                "$ref": "#/components/schemas/LocalizedText"
+              }
+            },
+            "required": [
+              "id",
+              "name"
+            ],
+            "additionalProperties": false
+          },
+          "club": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LocalizedText"
+              }
+            ]
+          },
+          "entries": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "isSample": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "discipline",
+          "breed",
+          "sex",
+          "colour",
+          "bornYear",
+          "age",
+          "governorate",
+          "rider",
+          "club",
+          "entries",
+          "isSample"
+        ],
+        "additionalProperties": false
+      },
+      "HorseProfile": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "name": {
+            "$ref": "#/components/schemas/LocalizedText"
+          },
+          "discipline": {
+            "nullable": true,
+            "type": "string",
+            "enum": [
+              "ENDURANCE",
+              "SHOW_JUMPING",
+              "RACING"
+            ]
+          },
+          "breed": {
+            "nullable": true,
+            "type": "string",
+            "enum": [
+              "PUREBRED_ARABIAN",
+              "ANGLO_ARAB",
+              "ARAB_BARB",
+              "BARB",
+              "SELLE_FRANCAIS",
+              "KWPN"
+            ]
+          },
+          "sex": {
+            "nullable": true,
+            "type": "string",
+            "enum": [
+              "MARE",
+              "GELDING",
+              "STALLION"
+            ]
+          },
+          "colour": {
+            "nullable": true,
+            "type": "string",
+            "enum": [
+              "GREY",
+              "BAY",
+              "DARK_BAY",
+              "CHESTNUT",
+              "BLACK"
+            ]
+          },
+          "bornYear": {
+            "nullable": true,
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "age": {
+            "nullable": true,
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "governorate": {
+            "nullable": true,
+            "type": "string"
+          },
+          "rider": {
+            "nullable": true,
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "name": {
+                "$ref": "#/components/schemas/LocalizedText"
+              }
+            },
+            "required": [
+              "id",
+              "name"
+            ],
+            "additionalProperties": false
+          },
+          "club": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LocalizedText"
+              }
+            ]
+          },
+          "entries": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "isSample": {
+            "type": "boolean"
+          },
+          "owner": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LocalizedText"
+              }
+            ]
+          },
+          "feiId": {
+            "nullable": true,
+            "type": "string"
+          },
+          "passport": {
+            "nullable": true,
+            "type": "string"
+          },
+          "history": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HistoryItem"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "discipline",
+          "breed",
+          "sex",
+          "colour",
+          "bornYear",
+          "age",
+          "governorate",
+          "rider",
+          "club",
+          "entries",
+          "isSample",
+          "owner",
+          "feiId",
+          "passport",
+          "history"
+        ],
+        "additionalProperties": false
+      },
+      "HistoryItem": {
+        "type": "object",
+        "properties": {
+          "entryId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "event": {
+            "type": "object",
+            "properties": {
+              "slug": {
+                "type": "string"
+              },
+              "name": {
+                "$ref": "#/components/schemas/LocalizedText"
+              },
+              "isSample": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "slug",
+              "name",
+              "isSample"
+            ],
+            "additionalProperties": false
+          },
+          "competition": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "discipline": {
+                "type": "string",
+                "enum": [
+                  "ENDURANCE",
+                  "SHOW_JUMPING",
+                  "RACING"
+                ]
+              },
+              "class": {
+                "type": "string"
+              },
+              "distanceKm": {
+                "nullable": true,
+                "type": "number"
+              },
+              "startsAt": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+              }
+            },
+            "required": [
+              "id",
+              "discipline",
+              "class",
+              "distanceKm",
+              "startsAt"
+            ],
+            "additionalProperties": false
+          },
+          "rider": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "name": {
+                "$ref": "#/components/schemas/LocalizedText"
+              }
+            },
+            "required": [
+              "id",
+              "name"
+            ],
+            "additionalProperties": false
+          },
+          "horse": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "name": {
+                "$ref": "#/components/schemas/LocalizedText"
+              }
+            },
+            "required": [
+              "id",
+              "name"
+            ],
+            "additionalProperties": false
+          },
+          "bib": {
+            "nullable": true,
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ENTERED",
+              "WITHDRAWN"
+            ]
+          }
+        },
+        "required": [
+          "entryId",
+          "event",
+          "competition",
+          "rider",
+          "horse",
+          "bib",
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      "RiderSummary": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "name": {
+            "$ref": "#/components/schemas/LocalizedText"
+          },
+          "club": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Club"
+              }
+            ]
+          },
+          "governorate": {
+            "nullable": true,
+            "type": "string"
+          },
+          "disciplines": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "ENDURANCE",
+                "SHOW_JUMPING",
+                "RACING"
+              ]
+            }
+          },
+          "entries": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "isSample": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "club",
+          "governorate",
+          "disciplines",
+          "entries",
+          "isSample"
+        ],
+        "additionalProperties": false
+      },
+      "Club": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "name": {
+            "$ref": "#/components/schemas/LocalizedText"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "additionalProperties": false
+      },
+      "RiderProfile": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "name": {
+            "$ref": "#/components/schemas/LocalizedText"
+          },
+          "club": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Club"
+              }
+            ]
+          },
+          "governorate": {
+            "nullable": true,
+            "type": "string"
+          },
+          "disciplines": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "ENDURANCE",
+                "SHOW_JUMPING",
+                "RACING"
+              ]
+            }
+          },
+          "entries": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "isSample": {
+            "type": "boolean"
+          },
+          "licence": {
+            "nullable": true,
+            "type": "string"
+          },
+          "feiId": {
+            "nullable": true,
+            "type": "string"
+          },
+          "bornYear": {
+            "nullable": true,
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "horses": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "name": {
+                  "$ref": "#/components/schemas/LocalizedText"
+                },
+                "breed": {
+                  "nullable": true,
+                  "type": "string",
+                  "enum": [
+                    "PUREBRED_ARABIAN",
+                    "ANGLO_ARAB",
+                    "ARAB_BARB",
+                    "BARB",
+                    "SELLE_FRANCAIS",
+                    "KWPN"
+                  ]
+                },
+                "age": {
+                  "nullable": true,
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "breed",
+                "age"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "history": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HistoryItem"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "club",
+          "governorate",
+          "disciplines",
+          "entries",
+          "isSample",
+          "licence",
+          "feiId",
+          "bornYear",
+          "horses",
+          "history"
+        ],
+        "additionalProperties": false
       },
       "AdminUser": {
         "type": "object",

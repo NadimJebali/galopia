@@ -28,3 +28,6 @@ export function addDays(day: string, days: number) {
   d.setUTCDate(d.getUTCDate() + days);
   return d.toISOString().slice(0, 10);
 }
+
+/** Whether a moment has passed: competitions that started are no longer "entered next". */
+export const hasStarted = (instant: string) => Date.parse(instant) <= Date.now();

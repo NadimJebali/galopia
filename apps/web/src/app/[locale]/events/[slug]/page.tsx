@@ -231,9 +231,12 @@ async function Entries({ competitions, locale }: { competitions: Competition[]; 
                           {entry.bib ?? '—'}
                         </td>
                         <td className={cn(td, 'font-semibold')}>
-                          <bdi className={cn(withdrawn && 'line-through')}>
+                          <Link
+                            href={`/riders/${entry.rider.id}`}
+                            className={cn('hover:underline', withdrawn && 'line-through')}
+                          >
                             {entry.rider.name[locale]}
-                          </bdi>
+                          </Link>
                           {withdrawn && (
                             <span className="ms-2 rounded-sm border px-1.5 py-0.5 text-[12px] font-bold no-underline">
                               {t('withdrawn')}
@@ -241,7 +244,9 @@ async function Entries({ competitions, locale }: { competitions: Competition[]; 
                           )}
                         </td>
                         <td className={td}>
-                          <bdi>{entry.horse.name[locale]}</bdi>
+                          <Link href={`/horses/${entry.horse.id}`} className="hover:underline">
+                            {entry.horse.name[locale]}
+                          </Link>
                         </td>
                         <td className={td}>{entry.club ? <bdi>{entry.club[locale]}</bdi> : '—'}</td>
                       </tr>

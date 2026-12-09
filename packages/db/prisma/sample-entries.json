@@ -9,7 +9,9 @@
         "ar": "ياسين بن عمار"
       },
       "licence": "FTSE-04417",
-      "club": "Écurie Ben Ammar"
+      "club": "Écurie Ben Ammar",
+      "governorate": "tozeur",
+      "bornYear": 1991
     },
     {
       "key": "mariem",
@@ -20,7 +22,9 @@
         "ar": "مريم الطرابلسي"
       },
       "licence": "FTSE-05120",
-      "club": "Haras du Jérid"
+      "club": "Haras du Jérid",
+      "governorate": "tozeur",
+      "bornYear": 1996
     },
     {
       "key": "hichem",
@@ -31,7 +35,9 @@
         "ar": "هشام الجزيري"
       },
       "licence": "FTSE-02981",
-      "club": "Écurie de Douz"
+      "club": "Écurie de Douz",
+      "governorate": "kebili",
+      "bornYear": 1987
     },
     {
       "key": "salma",
@@ -42,7 +48,9 @@
         "ar": "سلمى الغربي"
       },
       "licence": "FTSE-06033",
-      "club": "Club équestre de Tozeur"
+      "club": "Club équestre de Tozeur",
+      "governorate": "tozeur",
+      "bornYear": 1999
     },
     {
       "key": "anis",
@@ -53,7 +61,9 @@
         "ar": "أنيس بالحاج"
       },
       "licence": "FTSE-01876",
-      "club": "Écurie El Kef"
+      "club": "Écurie El Kef",
+      "governorate": "kef",
+      "bornYear": 1985
     },
     {
       "key": "rania",
@@ -64,7 +74,9 @@
         "ar": "رانية المجري"
       },
       "licence": "FTSE-04952",
-      "club": "Écurie Mejri"
+      "club": "Écurie Mejri",
+      "governorate": "gafsa",
+      "bornYear": 1994
     },
     {
       "key": "oussama",
@@ -75,7 +87,9 @@
         "ar": "أسامة الدريدي"
       },
       "licence": "FTSE-06210",
-      "club": "Écurie de Nefta"
+      "club": "Écurie de Nefta",
+      "governorate": "tozeur",
+      "bornYear": 1998
     },
     {
       "key": "nour",
@@ -86,7 +100,9 @@
         "ar": "نور شعبان"
       },
       "licence": "FTSE-06688",
-      "club": "Écurie de Douz"
+      "club": "Écurie de Douz",
+      "governorate": "kebili",
+      "bornYear": 2001
     },
     {
       "key": "karim",
@@ -97,7 +113,9 @@
         "ar": "كريم الحداد"
       },
       "licence": "FTSE-03390",
-      "club": "Club hippique de La Soukra"
+      "club": "Club hippique de La Soukra",
+      "governorate": "ariana",
+      "bornYear": 1990
     },
     {
       "key": "ines",
@@ -108,7 +126,9 @@
         "ar": "إيناس بن سالم"
       },
       "licence": "FTSE-05561",
-      "club": "Étrier de Tunis"
+      "club": "Étrier de Tunis",
+      "governorate": "tunis",
+      "bornYear": 1997
     },
     {
       "key": "mehdi",
@@ -119,7 +139,9 @@
         "ar": "مهدي القمّون"
       },
       "licence": "FTSE-04102",
-      "club": "Sfax riding club"
+      "club": "Sfax riding club",
+      "governorate": "sfax",
+      "bornYear": 1993
     },
     {
       "key": "leila",
@@ -130,7 +152,9 @@
         "ar": "ليلى بوعزيز"
       },
       "licence": "FTSE-06402",
-      "club": "Sousse riding club"
+      "club": "Sousse riding club",
+      "governorate": "sousse",
+      "bornYear": 2000
     },
     {
       "key": "walid",
@@ -141,7 +165,9 @@
         "ar": "وليد السّاسي"
       },
       "licence": "FTSE-02744",
-      "club": "Hammamet equestrian centre"
+      "club": "Hammamet equestrian centre",
+      "governorate": "nabeul",
+      "bornYear": 1988
     },
     {
       "key": "amira",
@@ -152,7 +178,9 @@
         "ar": "أميرة الشابي"
       },
       "licence": "FTSE-07015",
-      "club": "Monastir equestrian arena"
+      "club": "Monastir equestrian arena",
+      "governorate": "monastir",
+      "bornYear": 2002
     },
     {
       "key": "fares",
@@ -163,7 +191,9 @@
         "ar": "فارس الحامدي"
       },
       "licence": "FTSE-J0912",
-      "club": "Jockey · Ksar Saïd"
+      "club": "Jockey · Ksar Saïd",
+      "governorate": "manouba",
+      "bornYear": 1995
     },
     {
       "key": "bilel",
@@ -174,7 +204,9 @@
         "ar": "بلال العرفاوي"
       },
       "licence": "FTSE-J1104",
-      "club": "Jockey · Ksar Saïd"
+      "club": "Jockey · Ksar Saïd",
+      "governorate": "manouba",
+      "bornYear": 1999
     },
     {
       "key": "moez",
@@ -185,7 +217,9 @@
         "ar": "معز الجلاصي"
       },
       "licence": "FTSE-J0688",
-      "club": "Jockey · Ksar Saïd"
+      "club": "Jockey · Ksar Saïd",
+      "governorate": "tunis",
+      "bornYear": 1990
     }
   ],
   "horses": [
@@ -198,7 +232,18 @@
         "ar": "ريح الجنوب"
       },
       "passport": "TUN-E 10472",
-      "club": "Écurie Ben Ammar"
+      "club": "Écurie Ben Ammar",
+      "discipline": "ENDURANCE",
+      "breed": "PUREBRED_ARABIAN",
+      "sex": "GELDING",
+      "colour": "GREY",
+      "bornYear": 2015,
+      "governorate": "tozeur",
+      "owner": {
+        "en": "Écurie Ben Ammar",
+        "fr": "Écurie Ben Ammar",
+        "ar": "إسطبل بن عمار"
+      }
     },
     {
       "key": "zahra",
@@ -208,7 +253,18 @@
         "fr": "Zahrat El Jerid",
         "ar": "زهرة الجريد"
       },
-      "club": "Haras du Jérid"
+      "club": "Haras du Jérid",
+      "discipline": "ENDURANCE",
+      "breed": "PUREBRED_ARABIAN",
+      "sex": "MARE",
+      "colour": "BAY",
+      "bornYear": 2016,
+      "governorate": "tozeur",
+      "owner": {
+        "en": "Haras du Jérid",
+        "fr": "Haras du Jérid",
+        "ar": "مربط الجريد"
+      }
     },
     {
       "key": "barq",
@@ -218,7 +274,18 @@
         "fr": "Barq",
         "ar": "برق"
       },
-      "club": "Écurie de Douz"
+      "club": "Écurie de Douz",
+      "discipline": "ENDURANCE",
+      "breed": "PUREBRED_ARABIAN",
+      "sex": "GELDING",
+      "colour": "CHESTNUT",
+      "bornYear": 2014,
+      "governorate": "kebili",
+      "owner": {
+        "en": "Écurie de Douz",
+        "fr": "Écurie de Douz",
+        "ar": "إسطبل دوز"
+      }
     },
     {
       "key": "layla",
@@ -228,7 +295,18 @@
         "fr": "Layla Tozeur",
         "ar": "ليلى توزر"
       },
-      "club": "Club équestre de Tozeur"
+      "club": "Club équestre de Tozeur",
+      "discipline": "ENDURANCE",
+      "breed": "ANGLO_ARAB",
+      "sex": "MARE",
+      "colour": "GREY",
+      "bornYear": 2017,
+      "governorate": "tozeur",
+      "owner": {
+        "en": "Club équestre de Tozeur",
+        "fr": "Club équestre de Tozeur",
+        "ar": "نادي الفروسية بتوزر"
+      }
     },
     {
       "key": "sultan",
@@ -238,7 +316,18 @@
         "fr": "Sultan El Kef",
         "ar": "سلطان الكاف"
       },
-      "club": "Écurie El Kef"
+      "club": "Écurie El Kef",
+      "discipline": "ENDURANCE",
+      "breed": "ARAB_BARB",
+      "sex": "GELDING",
+      "colour": "BAY",
+      "bornYear": 2013,
+      "governorate": "kef",
+      "owner": {
+        "en": "Écurie El Kef",
+        "fr": "Écurie El Kef",
+        "ar": "إسطبل الكاف"
+      }
     },
     {
       "key": "ghazal",
@@ -248,7 +337,18 @@
         "fr": "Ghazal",
         "ar": "غزال"
       },
-      "club": "Écurie Mejri"
+      "club": "Écurie Mejri",
+      "discipline": "ENDURANCE",
+      "breed": "PUREBRED_ARABIAN",
+      "sex": "MARE",
+      "colour": "CHESTNUT",
+      "bornYear": 2017,
+      "governorate": "gafsa",
+      "owner": {
+        "en": "Écurie Mejri",
+        "fr": "Écurie Mejri",
+        "ar": "إسطبل المجري"
+      }
     },
     {
       "key": "faris",
@@ -258,7 +358,18 @@
         "fr": "Faris Nefta",
         "ar": "فارس نفطة"
       },
-      "club": "Écurie de Nefta"
+      "club": "Écurie de Nefta",
+      "discipline": "ENDURANCE",
+      "breed": "PUREBRED_ARABIAN",
+      "sex": "STALLION",
+      "colour": "BLACK",
+      "bornYear": 2016,
+      "governorate": "tozeur",
+      "owner": {
+        "en": "Écurie de Nefta",
+        "fr": "Écurie de Nefta",
+        "ar": "إسطبل نفطة"
+      }
     },
     {
       "key": "nasim",
@@ -268,7 +379,18 @@
         "fr": "Nasim Douz",
         "ar": "نسيم دوز"
       },
-      "club": "Écurie de Douz"
+      "club": "Écurie de Douz",
+      "discipline": "ENDURANCE",
+      "breed": "ARAB_BARB",
+      "sex": "GELDING",
+      "colour": "GREY",
+      "bornYear": 2018,
+      "governorate": "kebili",
+      "owner": {
+        "en": "Écurie de Douz",
+        "fr": "Écurie de Douz",
+        "ar": "إسطبل دوز"
+      }
     },
     {
       "key": "zitouna",
@@ -278,7 +400,18 @@
         "fr": "Zitouna",
         "ar": "زيتونة"
       },
-      "club": "Club hippique de La Soukra"
+      "club": "Club hippique de La Soukra",
+      "discipline": "SHOW_JUMPING",
+      "breed": "SELLE_FRANCAIS",
+      "sex": "MARE",
+      "colour": "DARK_BAY",
+      "bornYear": 2014,
+      "governorate": "ariana",
+      "owner": {
+        "en": "Haras de Sidi Thabet",
+        "fr": "Haras de Sidi Thabet",
+        "ar": "مربط سيدي ثابت"
+      }
     },
     {
       "key": "elissa",
@@ -288,7 +421,18 @@
         "fr": "Elissa",
         "ar": "عليسة"
       },
-      "club": "Étrier de Tunis"
+      "club": "Étrier de Tunis",
+      "discipline": "SHOW_JUMPING",
+      "breed": "KWPN",
+      "sex": "MARE",
+      "colour": "BAY",
+      "bornYear": 2015,
+      "governorate": "tunis",
+      "owner": {
+        "en": "Étrier de Tunis",
+        "fr": "Étrier de Tunis",
+        "ar": "ركاب تونس"
+      }
     },
     {
       "key": "jugurtha",
@@ -298,7 +442,18 @@
         "fr": "Jugurtha",
         "ar": "يوغرطة"
       },
-      "club": "Sfax riding club"
+      "club": "Sfax riding club",
+      "discipline": "SHOW_JUMPING",
+      "breed": "SELLE_FRANCAIS",
+      "sex": "GELDING",
+      "colour": "CHESTNUT",
+      "bornYear": 2013,
+      "governorate": "sfax",
+      "owner": {
+        "en": "Écurie Kammoun",
+        "fr": "Écurie Kammoun",
+        "ar": "إسطبل القمّون"
+      }
     },
     {
       "key": "nejma",
@@ -308,7 +463,18 @@
         "fr": "Nejma",
         "ar": "نجمة"
       },
-      "club": "Sousse riding club"
+      "club": "Sousse riding club",
+      "discipline": "SHOW_JUMPING",
+      "breed": "ANGLO_ARAB",
+      "sex": "MARE",
+      "colour": "GREY",
+      "bornYear": 2016,
+      "governorate": "sousse",
+      "owner": {
+        "en": "Sousse riding club",
+        "fr": "Club hippique de Sousse",
+        "ar": "نادي الفروسية بسوسة"
+      }
     },
     {
       "key": "kahena",
@@ -318,7 +484,18 @@
         "fr": "Kahena",
         "ar": "الكاهنة"
       },
-      "club": "Hammamet equestrian centre"
+      "club": "Hammamet equestrian centre",
+      "discipline": "SHOW_JUMPING",
+      "breed": "KWPN",
+      "sex": "MARE",
+      "colour": "BLACK",
+      "bornYear": 2012,
+      "governorate": "nabeul",
+      "owner": {
+        "en": "Écurie Sassi",
+        "fr": "Écurie Sassi",
+        "ar": "إسطبل السّاسي"
+      }
     },
     {
       "key": "hannibal",
@@ -328,7 +505,18 @@
         "fr": "Hannibal",
         "ar": "حنبعل"
       },
-      "club": "Club hippique de La Soukra"
+      "club": "Club hippique de La Soukra",
+      "discipline": "SHOW_JUMPING",
+      "breed": "SELLE_FRANCAIS",
+      "sex": "STALLION",
+      "colour": "BAY",
+      "bornYear": 2017,
+      "governorate": "ariana",
+      "owner": {
+        "en": "Haras de Sidi Thabet",
+        "fr": "Haras de Sidi Thabet",
+        "ar": "مربط سيدي ثابت"
+      }
     },
     {
       "key": "sahbi",
@@ -338,7 +526,18 @@
         "fr": "Sahbi",
         "ar": "صاحبي"
       },
-      "club": "Monastir equestrian arena"
+      "club": "Monastir equestrian arena",
+      "discipline": "SHOW_JUMPING",
+      "breed": "BARB",
+      "sex": "GELDING",
+      "colour": "GREY",
+      "bornYear": 2015,
+      "governorate": "monastir",
+      "owner": {
+        "en": "Monastir equestrian arena",
+        "fr": "Manège de Monastir",
+        "ar": "قاعة الفروسية بالمنستير"
+      }
     },
     {
       "key": "antar",
@@ -348,7 +547,18 @@
         "fr": "Antar",
         "ar": "عنتر"
       },
-      "club": "Jockey · Ksar Saïd"
+      "club": "Jockey · Ksar Saïd",
+      "discipline": "RACING",
+      "breed": "PUREBRED_ARABIAN",
+      "sex": "STALLION",
+      "colour": "CHESTNUT",
+      "bornYear": 2022,
+      "governorate": "manouba",
+      "owner": {
+        "en": "Haras El Bey",
+        "fr": "Haras El Bey",
+        "ar": "مربط الباي"
+      }
     },
     {
       "key": "saqr",
@@ -358,7 +568,18 @@
         "fr": "Saqr",
         "ar": "صقر"
       },
-      "club": "Jockey · Ksar Saïd"
+      "club": "Jockey · Ksar Saïd",
+      "discipline": "RACING",
+      "breed": "PUREBRED_ARABIAN",
+      "sex": "STALLION",
+      "colour": "GREY",
+      "bornYear": 2022,
+      "governorate": "bizerte",
+      "owner": {
+        "en": "Écurie Ben Romdhane",
+        "fr": "Écurie Ben Romdhane",
+        "ar": "إسطبل بن رمضان"
+      }
     },
     {
       "key": "shams",
@@ -368,7 +589,18 @@
         "fr": "Shams",
         "ar": "شمس"
       },
-      "club": "Jockey · Ksar Saïd"
+      "club": "Jockey · Ksar Saïd",
+      "discipline": "RACING",
+      "breed": "PUREBRED_ARABIAN",
+      "sex": "MARE",
+      "colour": "BAY",
+      "bornYear": 2022,
+      "governorate": "tunis",
+      "owner": {
+        "en": "Haras de Sidi Thabet",
+        "fr": "Haras de Sidi Thabet",
+        "ar": "مربط سيدي ثابت"
+      }
     },
     {
       "key": "barq2",
@@ -378,7 +610,18 @@
         "fr": "Sahm",
         "ar": "سهم"
       },
-      "club": "Écurie Ben Ammar"
+      "club": "Écurie Ben Ammar",
+      "discipline": "ENDURANCE",
+      "breed": "PUREBRED_ARABIAN",
+      "sex": "GELDING",
+      "colour": "GREY",
+      "bornYear": 2018,
+      "governorate": "tozeur",
+      "owner": {
+        "en": "Écurie Ben Ammar",
+        "fr": "Écurie Ben Ammar",
+        "ar": "إسطبل بن عمار"
+      }
     }
   ],
   "clubs": [

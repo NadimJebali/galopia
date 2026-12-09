@@ -18,7 +18,10 @@ const csvFile = (...lines: string[]) => ({
   buffer: Buffer.from(lines.join('\n') + '\n'),
 });
 
-/** An organiser's event with an 80 km ride, made through the API, open on its entries page. */
+/**
+ * An organiser's event with an 80 km ride, made through the API, open on its entries page.
+ * The riders and horses here are not the seeded samples, which other tests describe.
+ */
 async function entriesPage(page: Page) {
   await signUpAs(page.request, 'Karim Organiser', 'fan,organiser');
   const name = `Nefta Ride ${Date.now()}`;
@@ -51,9 +54,9 @@ test('an organiser checks an entry list, fixes it, and imports it', async ({ pag
   await upload.setInputFiles(
     csvFile(
       'bib;rider;horse;club',
-      '14;Yassine Ben Ammar;Rih El Janoub;Écurie Ben Ammar',
-      '14;Mariem Trabelsi;Zahrat El Jerid;Haras du Jérid',
-      ';Hichem Jaziri;;Écurie de Douz',
+      '14;Amine Ferchichi;Najm El Sahel;Écurie Ferchichi',
+      '14;Sonia Mabrouk;Warda;Haras de Nefta',
+      ';Walid Chebbi;;Écurie de Kebili',
     ),
   );
   await main(page).getByRole('button', { name: 'Check the file' }).click();
@@ -68,9 +71,9 @@ test('an organiser checks an entry list, fixes it, and imports it', async ({ pag
   await upload.setInputFiles(
     csvFile(
       'bib;rider;horse;club',
-      '14;Yassine Ben Ammar;Rih El Janoub;Écurie Ben Ammar',
-      '7;Mariem Trabelsi;Zahrat El Jerid;Haras du Jérid',
-      ';Hichem Jaziri;Barq;Écurie de Douz',
+      '14;Amine Ferchichi;Najm El Sahel;Écurie Ferchichi',
+      '7;Sonia Mabrouk;Warda;Haras de Nefta',
+      ';Walid Chebbi;Rihana;Écurie de Kebili',
     ),
   );
   await main(page).getByRole('button', { name: 'Check the file' }).click();
@@ -79,41 +82,41 @@ test('an organiser checks an entry list, fixes it, and imports it', async ({ pag
 
   const entries = main(page).getByRole('table', { name: 'Entries' }).getByRole('row');
   await expect(entries).toHaveCount(4);
-  await expect(entries.nth(1)).toContainText('Mariem Trabelsi');
-  await expect(entries.nth(3)).toContainText('Hichem Jaziri');
+  await expect(entries.nth(1)).toContainText('Sonia Mabrouk');
+  await expect(entries.nth(3)).toContainText('Walid Chebbi');
   await expect(main(page)).not.toContainText('No entries yet');
 });
 
 test('an organiser assigns bibs, withdraws an entry and adds one by hand', async ({ page }) => {
   const { event, name } = await entriesPage(page);
   await field(main(page), 'Entry list (CSV)').setInputFiles(
-    csvFile('bib,rider,horse', '7,Mariem Trabelsi,Zahrat El Jerid', ',Hichem Jaziri,Barq'),
+    csvFile('bib,rider,horse', '7,Sonia Mabrouk,Warda', ',Walid Chebbi,Rihana'),
   );
   await main(page).getByRole('button', { name: 'Check the file' }).click();
   await main(page).getByRole('button', { name: 'Import 2 entries' }).click();
   const entries = main(page).getByRole('table', { name: 'Entries' });
 
   // A bib that is taken is refused; a free one is saved.
-  await field(entries, 'Bib for Hichem Jaziri').fill('7');
-  await entries.getByRole('button', { name: 'Save bib for Hichem Jaziri' }).click();
+  await field(entries, 'Bib for Walid Chebbi').fill('7');
+  await entries.getByRole('button', { name: 'Save bib for Walid Chebbi' }).click();
   await expect(main(page).getByRole('alert')).toContainText('Bib 7 is already taken.');
-  await field(entries, 'Bib for Hichem Jaziri').fill('22');
-  await entries.getByRole('button', { name: 'Save bib for Hichem Jaziri' }).click();
-  await expect(entries.getByRole('row').nth(2)).toContainText('Hichem Jaziri');
-  await expect(field(entries, 'Bib for Hichem Jaziri')).toHaveValue('22');
+  await field(entries, 'Bib for Walid Chebbi').fill('22');
+  await entries.getByRole('button', { name: 'Save bib for Walid Chebbi' }).click();
+  await expect(entries.getByRole('row').nth(2)).toContainText('Walid Chebbi');
+  await expect(field(entries, 'Bib for Walid Chebbi')).toHaveValue('22');
 
-  await entries.getByRole('button', { name: 'Withdraw Mariem Trabelsi' }).click();
+  await entries.getByRole('button', { name: 'Withdraw Sonia Mabrouk' }).click();
   await expect(entries.getByRole('row').nth(1)).toContainText('Withdrawn');
-  await expect(entries.getByRole('button', { name: 'Reinstate Mariem Trabelsi' })).toBeVisible();
+  await expect(entries.getByRole('button', { name: 'Reinstate Sonia Mabrouk' })).toBeVisible();
 
   const add = main(page).getByRole('region', { name: 'Add an entry' });
-  await field(add.getByRole('group', { name: 'Rider' }), 'Name').fill('Salma Gharbi');
-  await field(add.getByRole('group', { name: 'Rider' }), 'Name in Arabic').fill('سلمى الغربي');
-  await field(add.getByRole('group', { name: 'Horse' }), 'Name').fill('Layla Tozeur');
-  await field(add.getByRole('group', { name: 'Club' }), 'Name').fill('Club équestre de Tozeur');
+  await field(add.getByRole('group', { name: 'Rider' }), 'Name').fill('Leila Abidi');
+  await field(add.getByRole('group', { name: 'Rider' }), 'Name in Arabic').fill('ليلى العبيدي');
+  await field(add.getByRole('group', { name: 'Horse' }), 'Name').fill('Sirocco');
+  await field(add.getByRole('group', { name: 'Club' }), 'Name').fill('Club équestre de Nefta');
   await field(add, 'Bib').fill('3');
   await add.getByRole('button', { name: 'Add the entry' }).click();
-  await expect(entries.getByRole('row').nth(1)).toContainText('Salma Gharbi');
+  await expect(entries.getByRole('row').nth(1)).toContainText('Leila Abidi');
   expect(await axe(page)).toEqual([]);
 
   // The public page shows the list, withdrawn entry included.
@@ -121,6 +124,6 @@ test('an organiser assigns bibs, withdraws an entry and adds one by hand', async
   await expect(main(page).getByRole('heading', { level: 1 })).toHaveText(name);
   const rows = main(page).getByRole('table').getByRole('row');
   await expect(rows).toHaveCount(4);
-  await expect(rows.nth(1)).toContainText('Salma Gharbi');
+  await expect(rows.nth(1)).toContainText('Leila Abidi');
   await expect(rows.nth(2)).toContainText('Withdrawn');
 });

@@ -72,6 +72,8 @@ Settled with the product owner on 7 Dec 2026, before any feature code. Change a 
 - Within a competition, bibs, riders and horses are each unique. Bibs are optional, so they can be drawn after the list is in. A withdrawn entry keeps its bib and stays listed. To change an entry's rider or horse, withdraw it and add a new one: editing names there would silently create or rename profiles (profile corrections are ticket 18).
 - Sample riders, horses and clubs are seeded with fixed ids and updated in place, because organisers' imports can match them.
 - History shows results recorded on Galopia, plus an optional CSV import of past results.
+- Rider and horse profiles (v1) are public pages built from entries. A horse's rider is the rider of its latest entry, and its discipline is set by its first entry. Breed, sex, colour, foaling year, owner and region come from the seed only for now: the entry list CSV does not carry them yet. Results, statistics and charts on profiles wait for the timing work. "For sale" and following a rider or horse are deferred to the marketplace and notification work.
+- The horses and riders lists keep their filters in the address, so a filtered list can be shared. Names are sorted as they read in the page's language. The horse age bands (4–7, 8–11, 12 and over) count from the foaling year.
 - The organiser area in v1: create an event with competitions, loops and gates; import the entry list; invite officials by phone and assign them to gates; correct entries (logged with who changed what).
 - Seed data reuses the prototype's sample set (the Tozeur ride, 17 riders, 20 horses, the La Soukra show-jumping class, the Ksar Saïd race), labelled as sample data.
 

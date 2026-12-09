@@ -1,0 +1,41 @@
+import type { LocalizedText, Prisma } from '@galopia/db';
+import type { HistoryItem } from './profiles.schemas.js';
+
+/** Entries as a profile's history: most recent competition first. */
+export const history = {
+  orderBy: { competition: { startsAt: 'desc' } },
+  include: {
+    rider: { select: { id: true, name: true } },
+    horse: { select: { id: true, name: true } },
+    competition: {
+      select: {
+        id: true,
+        discipline: true,
+        class: true,
+        distanceKm: true,
+        startsAt: true,
+        event: { select: { slug: true, name: true, isSample: true } },
+      },
+    },
+  },
+} satisfies Prisma.Horse$entriesArgs;
+
+type Row = Prisma.EntryGetPayload<{ include: typeof history.include }>;
+
+export function toHistoryItem({ competition: c, ...entry }: Row): HistoryItem {
+  return {
+    entryId: entry.id,
+    event: { slug: c.event.slug, name: c.event.name as LocalizedText, isSample: c.event.isSample },
+    competition: {
+      id: c.id,
+      discipline: c.discipline,
+      class: c.class,
+      distanceKm: c.distanceKm,
+      startsAt: c.startsAt.toISOString(),
+    },
+    rider: { id: entry.rider.id, name: entry.rider.name as LocalizedText },
+    horse: { id: entry.horse.id, name: entry.horse.name as LocalizedText },
+    bib: entry.bib,
+    status: entry.status,
+  };
+}

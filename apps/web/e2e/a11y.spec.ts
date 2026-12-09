@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
+import { sampleHorse, sampleRider } from './support/samples';
 
 for (const path of [
   '',
@@ -7,6 +8,11 @@ for (const path of [
   '/events/tozeur',
   '/events/tozeur?tab=course',
   '/events/tozeur?tab=entries',
+  '/horses',
+  '/horses?q=nothing-like-it',
+  `/horses/${sampleHorse('rih')}`,
+  '/riders',
+  `/riders/${sampleRider('yassine')}`,
   '/sign-in',
   '/sign-up',
   '/forgot-password',
