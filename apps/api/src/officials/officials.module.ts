@@ -11,5 +11,6 @@ import { OfficialsService } from './officials.service.js';
   imports: [SmsModule],
   controllers: [OrganiserOfficialsController, MyAssignmentsController, OfficialGateController],
   providers: [OfficialsService],
+  exports: [OfficialsService],
 })
 export class OfficialsModule {}

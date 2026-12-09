@@ -1,7 +1,7 @@
 'use server';
 
 import { refresh } from 'next/cache';
-import { apiAsVisitor } from '@/lib/api/client';
+import { apiAsVisitor, type GateRecordInput, type GateRecordReceipt } from '@/lib/api/client';
 
 /** Accepts an invitation to the signed-in visitor's number. */
 export async function acceptAssignment(id: string): Promise<'failed' | null> {
@@ -12,4 +12,20 @@ export async function acceptAssignment(id: string): Promise<'failed' | null> {
   if (!response.ok) return 'failed';
   refresh();
   return null;
+}
+
+/** Sends records made at the official's gate; each comes back stored, duplicate or rejected. */
+export async function recordAtGate(
+  competitionId: string,
+  gateId: string,
+  records: GateRecordInput[],
+): Promise<GateRecordReceipt['results'] | 'failed'> {
+  const api = await apiAsVisitor();
+  const { data } = await api.POST('/official/competitions/{competitionId}/gates/{gateId}/records', {
+    params: { path: { competitionId, gateId } },
+    body: { records },
+  });
+  if (!data) return 'failed';
+  refresh();
+  return data.results;
 }

@@ -46,6 +46,15 @@ function toPlace({ gate, competition }: Place) {
 
 const toAssignment = (a: Place): Assignment => ({ id: a.id, status: a.status, ...toPlace(a) });
 
+/** An official's way into a gate: their accepted assignment to it. */
+const assignedTo = (userId: string, competitionId: string, gateId: string) =>
+  ({
+    userId,
+    competitionId,
+    gateId,
+    status: 'ACCEPTED',
+  }) satisfies Prisma.OfficialAssignmentWhereInput;
+
 const GATE_NAMES = { CHECKPOINT: 'the checkpoint', VET_GATE: 'the vet gate', FINISH: 'the finish' };
 
 /**
@@ -161,7 +170,7 @@ export class OfficialsService {
    */
   async gate(userId: string, competitionId: string, gateId: string): Promise<OfficialGate> {
     const assignment = await this.db.client.officialAssignment.findFirst({
-      where: { userId, competitionId, gateId, status: 'ACCEPTED' },
+      where: assignedTo(userId, competitionId, gateId),
       include: {
         gate: true,
         competition: { include: { event: { select: { slug: true, name: true } }, ...withEntries } },
@@ -169,6 +178,16 @@ export class OfficialsService {
     });
     if (!assignment) throw new NotFoundException('You are not assigned to this gate');
     return { ...toPlace(assignment), entries: assignment.competition.entries.map(toEntry) };
+  }
+
+  /** The gate this user may record at, through their accepted assignment (404 otherwise). */
+  async assignedGate(userId: string, competitionId: string, gateId: string) {
+    const assignment = await this.db.client.officialAssignment.findFirst({
+      where: assignedTo(userId, competitionId, gateId),
+      include: { gate: true },
+    });
+    if (!assignment) throw new NotFoundException('You are not assigned to this gate');
+    return assignment.gate;
   }
 
   /** The user's assignments, and invitations to their verified number. */

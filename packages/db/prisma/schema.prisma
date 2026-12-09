@@ -65,6 +65,7 @@ model Competition {
   gates               Gate[]
   entries             Entry[]
   officials           OfficialAssignment[]
+  records             GateRecord[]
 
   @@index([eventId, position])
 }
@@ -100,6 +101,7 @@ model Gate {
   loopId        String?              @unique @db.Uuid
   loop          Loop?                @relation(fields: [loopId], references: [id], onDelete: Cascade)
   officials     OfficialAssignment[]
+  records       GateRecord[]
 
   @@index([competitionId, distanceKm])
 }
@@ -187,18 +189,19 @@ enum EntryStatus {
 
 /// A rider–horse pair in one competition. A withdrawn entry keeps its bib.
 model Entry {
-  id            String      @id @default(uuid()) @db.Uuid
-  competitionId String      @db.Uuid
-  competition   Competition @relation(fields: [competitionId], references: [id], onDelete: Cascade)
+  id            String       @id @default(uuid()) @db.Uuid
+  competitionId String       @db.Uuid
+  competition   Competition  @relation(fields: [competitionId], references: [id], onDelete: Cascade)
   bib           Int? // assigned by the organiser; unique within the competition
-  riderId       String      @db.Uuid
-  rider         Rider       @relation(fields: [riderId], references: [id], onDelete: Restrict)
-  horseId       String      @db.Uuid
-  horse         Horse       @relation(fields: [horseId], references: [id], onDelete: Restrict)
-  clubId        String?     @db.Uuid // the club named on the entry
-  club          Club?       @relation(fields: [clubId], references: [id], onDelete: SetNull)
-  status        EntryStatus @default(ENTERED)
-  createdAt     DateTime    @default(now()) @db.Timestamptz
+  riderId       String       @db.Uuid
+  rider         Rider        @relation(fields: [riderId], references: [id], onDelete: Restrict)
+  horseId       String       @db.Uuid
+  horse         Horse        @relation(fields: [horseId], references: [id], onDelete: Restrict)
+  clubId        String?      @db.Uuid // the club named on the entry
+  club          Club?        @relation(fields: [clubId], references: [id], onDelete: SetNull)
+  status        EntryStatus  @default(ENTERED)
+  createdAt     DateTime     @default(now()) @db.Timestamptz
+  records       GateRecord[]
 
   @@unique([competitionId, bib])
   @@unique([competitionId, riderId])
@@ -224,6 +227,7 @@ model User {
   accounts            Account[]
   events              Event[]
   assignments         OfficialAssignment[]
+  gateRecords         GateRecord[]
 }
 
 /// One row per sign-in code requested: the API counts recent rows to limit codes per number
@@ -311,4 +315,58 @@ model OfficialAssignment {
   @@index([phoneNumber])
   @@index([userId])
   @@index([gateId])
+}
+
+// ---- Timing (see apps/api/src/timing) ----
+
+enum GateRecordKind {
+  ARRIVAL
+  PRESENTATION // to the vets
+  HEART_RATE
+  RESULT
+  DEPARTURE
+}
+
+enum GateResult {
+  PASS
+  OUT
+}
+
+/// FEI endurance codes for a horse that is out.
+enum OutReason {
+  GA // failed to qualify: irregular gait
+  ME // failed to qualify: metabolic
+  GA_ME // both
+  RET // retired
+  FTC // failed to complete the course
+  OT // over the time limit
+  DSQ // disqualified
+}
+
+/// What an official saw at a gate: an append-only log the timing engine reads. The id is made on
+/// the official's phone, so a record sent twice is stored once. Gates and competitions with
+/// records can't be removed.
+model GateRecord {
+  id            String         @id @db.Uuid
+  competitionId String         @db.Uuid
+  competition   Competition    @relation(fields: [competitionId], references: [id], onDelete: Restrict)
+  gateId        String         @db.Uuid
+  gate          Gate           @relation(fields: [gateId], references: [id], onDelete: Restrict)
+  entryId       String         @db.Uuid
+  entry         Entry          @relation(fields: [entryId], references: [id], onDelete: Cascade)
+  kind          GateRecordKind
+  /// Official time: the phone's time corrected by its measured clock offset, or typed by hand.
+  officialTime  DateTime       @db.Timestamptz(3)
+  deviceTime    DateTime       @db.Timestamptz(3)
+  clockOffsetMs Int // official minus device
+  handTyped     Boolean        @default(false)
+  heartRate     Int? // HEART_RATE, in bpm
+  result        GateResult? // RESULT
+  reason        OutReason? // RESULT OUT
+  recordedById  String
+  recordedBy    User           @relation(fields: [recordedById], references: [id])
+  receivedAt    DateTime       @default(now()) @db.Timestamptz(3)
+
+  @@index([competitionId, officialTime])
+  @@index([entryId])
 }

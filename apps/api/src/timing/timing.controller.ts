@@ -1,0 +1,36 @@
+import { AllowAnonymous, Session, type UserSession } from '@thallesp/nestjs-better-auth';
+import { Body, Controller, Get, HttpCode, Param, ParseUUIDPipe, Post } from '@nestjs/common';
+import { ApiOkResponse } from '@nestjs/swagger';
+import { GateRecordBatch, GateRecordReceipt, Standings } from './timing.schemas.js';
+import { TimingService } from './timing.service.js';
+
+/** Where an official's phone sends what they record. */
+@Controller('official/competitions/:competitionId/gates/:gateId/records')
+export class GateRecordsController {
+  constructor(private readonly timing: TimingService) {}
+
+  /** Stores a batch of records; sending one again is harmless. */
+  @Post()
+  @HttpCode(200)
+  @ApiOkResponse({ standardSchema: GateRecordReceipt })
+  record(
+    @Session() session: UserSession,
+    @Param('competitionId', ParseUUIDPipe) competitionId: string,
+    @Param('gateId', ParseUUIDPipe) gateId: string,
+    @Body({ schema: GateRecordBatch }) batch: GateRecordBatch,
+  ) {
+    return this.timing.record(session.user.id, competitionId, gateId, batch);
+  }
+}
+
+@AllowAnonymous()
+@Controller('competitions/:id/standings')
+export class StandingsController {
+  constructor(private readonly timing: TimingService) {}
+
+  @Get()
+  @ApiOkResponse({ standardSchema: Standings })
+  standings(@Param('id', ParseUUIDPipe) id: string) {
+    return this.timing.standings(id);
+  }
+}

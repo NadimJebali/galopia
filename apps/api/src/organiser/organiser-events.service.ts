@@ -1,5 +1,5 @@
 import type { Competition, Event as EventRow, Prisma } from '@galopia/db';
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { randomBytes } from 'node:crypto';
 import { DatabaseService } from '../database/database.service.js';
 import { toTunisDate, toTunisLocal, tunisDay, tunisTime } from '../tunis-time.js';
@@ -131,6 +131,12 @@ export class OrganiserEventsService {
     const existing = await this.get(organiserId, id);
     const known = new Set(existing.competitions.map((c) => c.id));
     const kept = input.competitions.flatMap((c) => (c.id && known.has(c.id) ? [c.id] : []));
+    const recorded = await this.db.client.gateRecord.count({
+      where: { competition: { eventId: id }, competitionId: { notIn: kept } },
+    });
+    if (recorded) {
+      throw new BadRequestException('A competition with timing records can’t be removed');
+    }
 
     await this.db.client.$transaction([
       this.db.client.competition.deleteMany({ where: { eventId: id, id: { notIn: kept } } }),

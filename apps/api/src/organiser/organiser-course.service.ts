@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { checkCourse, loopEnds, toCourse, withCourse } from '../course/course.js';
 import type { Course, CourseInput } from '../course/course.schemas.js';
 import { DatabaseService } from '../database/database.service.js';
@@ -44,6 +44,13 @@ export class OrganiserCourseService {
       c.id && checkpointIds.has(c.id) ? [c.id] : [],
     );
     const ends = loopEnds(input.loops.map((l) => l.distanceKm));
+    const removed = existing.gates.filter((g) =>
+      g.loopId ? !keptLoops.includes(g.loopId) : !keptCheckpoints.includes(g.id),
+    );
+    const recorded = await this.db.client.gateRecord.count({
+      where: { gateId: { in: removed.map((g) => g.id) } },
+    });
+    if (recorded) throw new BadRequestException('A gate with timing records can’t be removed');
 
     await this.db.client.$transaction(async (tx) => {
       // Removing a loop removes its vet gate with it.

@@ -1,0 +1,195 @@
+import type { Passage, Standing } from './timing.schemas.js';
+
+type GateKind = 'CHECKPOINT' | 'VET_GATE' | 'FINISH';
+type Kind = 'ARRIVAL' | 'PRESENTATION' | 'HEART_RATE' | 'RESULT' | 'DEPARTURE';
+type Reason = NonNullable<Standing['reason']>;
+
+export type EngineGate = {
+  id: string;
+  kind: GateKind;
+  distanceKm: number;
+  /** The compulsory rest after passing this gate (vet gates only). */
+  restMinutes: number;
+};
+export type EngineEntry = { id: string; bib: number | null };
+export type EngineRecord = {
+  entryId: string;
+  gateId: string;
+  kind: Kind;
+  officialTime: Date;
+  receivedAt: Date;
+  heartRate: number | null;
+  result: 'PASS' | 'OUT' | null;
+  reason: Reason | null;
+};
+export type EngineStanding = Omit<Standing, 'entry'> & { entryId: string };
+
+type Seen = {
+  arrival?: Date;
+  presentation?: Date;
+  heartRate?: number;
+  result?: 'PASS' | 'OUT';
+  reason?: Reason | null;
+  departure?: Date;
+};
+
+const iso = (d: Date | undefined) => d?.toISOString() ?? null;
+const ms = (from: Date, to: Date) => to.getTime() - from.getTime();
+
+/**
+ * The standings of an endurance ride, from its course and the gate records so far. A pure
+ * function: the live page, results and notifications all read its output.
+ *
+ * - A horse has come as far as the last gate where it arrived. It is out from a RESULT OUT,
+ *   finished on arriving at the finish, on hold at a vet gate until it leaves, riding otherwise.
+ * - Ride time counts time on the course: from the start, or from leaving a vet gate, to the next
+ *   arrival. Holds at vet gates are left out; average speed is distance over ride time.
+ * - Horses still in the ride rank by distance, then by arrival time at their last gate. The gap
+ *   is to the leader's arrival at that same gate. Horses that are out come last, unranked.
+ * - When a record of a kind is sent again for a horse at a gate, the latest one counts.
+ */
+export function computeStandings({
+  startsAt,
+  now,
+  gates,
+  entries,
+  records,
+}: {
+  startsAt: Date;
+  now: Date;
+  gates: EngineGate[];
+  entries: EngineEntry[];
+  records: EngineRecord[];
+}): EngineStanding[] {
+  const course = gates.toSorted((a, b) => a.distanceKm - b.distanceKm);
+  const seen = new Map<string, Map<string, Seen>>(); // entry → gate → what was recorded
+  const ordered = records.toSorted(
+    (a, b) => ms(b.officialTime, a.officialTime) || ms(b.receivedAt, a.receivedAt),
+  );
+  for (const r of ordered) {
+    const byGate = seen.get(r.entryId) ?? new Map<string, Seen>();
+    seen.set(r.entryId, byGate);
+    const at = byGate.get(r.gateId) ?? {};
+    byGate.set(r.gateId, at);
+    if (r.kind === 'ARRIVAL') at.arrival = r.officialTime;
+    if (r.kind === 'PRESENTATION') at.presentation = r.officialTime;
+    if (r.kind === 'DEPARTURE') at.departure = r.officialTime;
+    if (r.kind === 'HEART_RATE' && r.heartRate !== null) at.heartRate = r.heartRate;
+    if (r.kind === 'RESULT' && r.result) [at.result, at.reason] = [r.result, r.reason];
+  }
+
+  // Each gate's arrival order, for places gained or lost between gates.
+  const arrivalOrder = new Map(
+    course.map((g) => [
+      g.id,
+      entries
+        .flatMap((e) => {
+          const arrival = seen.get(e.id)?.get(g.id)?.arrival;
+          return arrival ? [{ id: e.id, arrival }] : [];
+        })
+        .sort((a, b) => ms(b.arrival, a.arrival))
+        .map((a) => a.id),
+    ]),
+  );
+  const placeAt = (gateId: string, entryId: string) =>
+    arrivalOrder.get(gateId)!.indexOf(entryId) + 1;
+
+  const rows = entries.map((entry) => {
+    const byGate = seen.get(entry.id) ?? new Map<string, Seen>();
+    const passed = course.filter((g) => byGate.get(g.id)?.arrival);
+    const last = passed.at(-1);
+    const lastSeen = last && byGate.get(last.id)!;
+
+    let rideTimeMs = 0;
+    let cursor = startsAt;
+    for (const gate of passed) {
+      const at = byGate.get(gate.id)!;
+      rideTimeMs += ms(cursor, at.arrival!);
+      cursor = at.departure && at.departure > at.arrival! ? at.departure : at.arrival!;
+    }
+
+    const outAt = course.find((g) => byGate.get(g.id)?.result === 'OUT');
+    const finished = !outAt && last?.kind === 'FINISH';
+    const onHold = !outAt && last?.kind === 'VET_GATE' && !lastSeen!.departure;
+    const state: Standing['state'] = outAt
+      ? 'OUT'
+      : finished
+        ? 'FINISHED'
+        : now < startsAt
+          ? 'NOT_STARTED'
+          : onHold
+            ? 'ON_HOLD'
+            : 'RIDING';
+    const holdUntil =
+      onHold && lastSeen!.result === 'PASS' && lastSeen!.presentation
+        ? new Date(lastSeen!.presentation.getTime() + last!.restMinutes * 60_000)
+        : undefined;
+    const distanceKm = last?.distanceKm ?? 0;
+    const heartRates = passed.flatMap((g) => byGate.get(g.id)!.heartRate ?? []);
+    const previous = passed.at(-2);
+
+    const passages: Passage[] = course.flatMap((g) => {
+      const at = byGate.get(g.id);
+      if (!at) return [];
+      return [
+        {
+          gateId: g.id,
+          arrival: iso(at.arrival),
+          presentation: iso(at.presentation),
+          heartRate: at.heartRate ?? null,
+          recoveryMs: at.arrival && at.presentation ? ms(at.arrival, at.presentation) : null,
+          result: at.result ?? null,
+          reason: at.reason ?? null,
+          departure: iso(at.departure),
+        },
+      ];
+    });
+
+    return {
+      entry,
+      lastGateId: last?.id,
+      lastArrival: lastSeen?.arrival,
+      standing: {
+        entryId: entry.id,
+        position: null as number | null,
+        state,
+        reason: outAt ? (byGate.get(outAt.id)!.reason ?? null) : null,
+        outAtGateId: outAt?.id ?? null,
+        distanceKm,
+        rideTimeMs: last ? rideTimeMs : null,
+        averageSpeedKmh: last && rideTimeMs > 0 ? distanceKm / (rideTimeMs / 3_600_000) : null,
+        gapMs: null as number | null,
+        lastHeartRate: heartRates.at(-1) ?? null,
+        positionChange:
+          !outAt && last && previous
+            ? placeAt(previous.id, entry.id) - placeAt(last.id, entry.id)
+            : null,
+        holdUntil: iso(holdUntil),
+        gates: passages,
+      },
+    };
+  });
+
+  const byBib = (a: (typeof rows)[number], b: (typeof rows)[number]) =>
+    (a.entry.bib ?? Infinity) - (b.entry.bib ?? Infinity);
+  const ranked = rows
+    .filter((r) => r.standing.state !== 'OUT' && r.lastArrival)
+    .sort(
+      (a, b) =>
+        b.standing.distanceKm - a.standing.distanceKm ||
+        ms(b.lastArrival!, a.lastArrival!) ||
+        byBib(a, b),
+    );
+  const waiting = rows.filter((r) => r.standing.state !== 'OUT' && !r.lastArrival).sort(byBib);
+  const out = rows
+    .filter((r) => r.standing.state === 'OUT')
+    .sort((a, b) => b.standing.distanceKm - a.standing.distanceKm || byBib(a, b));
+
+  const leader = ranked[0];
+  ranked.forEach((r, i) => {
+    r.standing.position = i + 1;
+    const leaderThere = leader && seen.get(leader.entry.id)?.get(r.lastGateId!)?.arrival;
+    r.standing.gapMs = leaderThere ? ms(leaderThere, r.lastArrival!) : null;
+  });
+  return [...ranked, ...waiting, ...out].map((r) => r.standing);
+}
