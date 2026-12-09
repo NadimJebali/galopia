@@ -1,4 +1,4 @@
-import { nameKey, Prisma, type LocalizedText } from '@galopia/db';
+import { nameKey, Prisma, type Discipline, type LocalizedText } from '@galopia/db';
 import {
   BadRequestException,
   ConflictException,
@@ -30,9 +30,13 @@ const KINDS = {
   },
 } as const;
 type Kind = keyof typeof KINDS;
-type Profile = { id: string; name: unknown; nameKey: string; clubId: string | null } & Partial<
-  Record<'feiId' | 'licence' | 'passport', string | null>
->;
+type Profile = {
+  id: string;
+  name: unknown;
+  nameKey: string;
+  clubId: string | null;
+  discipline?: Discipline | null;
+} & Partial<Record<'feiId' | 'licence' | 'passport', string | null>>;
 
 /** A person or horse as a row describes them, and the profile they matched, if any. */
 type Party = {
@@ -71,7 +75,7 @@ export class EntriesService {
   private async competition(organiserId: string, eventId: string, competitionId: string) {
     const competition = await this.db.client.competition.findFirst({
       where: { id: competitionId, eventId, event: { organiserId } },
-      select: { id: true },
+      select: { id: true, discipline: true },
     });
     if (!competition) throw new NotFoundException('No such competition among your events');
     return competition;
@@ -90,9 +94,9 @@ export class EntriesService {
 
   /** Imports the whole entry list in one transaction, or nothing if any row has a problem. */
   async import(organiserId: string, eventId: string, competitionId: string, csv: string) {
-    await this.competition(organiserId, eventId, competitionId);
+    const competition = await this.competition(organiserId, eventId, competitionId);
     const { rows, fileProblems } = readEntryList(csv);
-    await this.save(competitionId, async (tx) => {
+    await this.save(competition, async (tx) => {
       const plans = await plan(tx, competitionId, rows);
       if (!report(fileProblems, plans).canImport)
         throw new BadRequestException('The entry list has problems: check it first');
@@ -103,7 +107,7 @@ export class EntriesService {
 
   /** Adds one entry, matched like a row of the entry list. */
   async add(organiserId: string, eventId: string, competitionId: string, input: EntryInput) {
-    await this.competition(organiserId, eventId, competitionId);
+    const competition = await this.competition(organiserId, eventId, competitionId);
     const row: EntryRow = {
       line: 1,
       bib: input.bib === null ? '' : String(input.bib),
@@ -118,7 +122,7 @@ export class EntriesService {
       club: input.club?.name ?? '',
       club_ar: input.club?.nameAr ?? '',
     };
-    const [created] = await this.save(competitionId, async (tx) => {
+    const [created] = await this.save(competition, async (tx) => {
       const plans = await plan(tx, competitionId, [row]);
       const problems = plans[0]!.problems;
       if (problems.length)
@@ -156,11 +160,14 @@ export class EntriesService {
   }
 
   /** Plans inside a transaction (so the checks see what is saved), then saves every row. */
-  private async save(competitionId: string, planned: (tx: Db) => Promise<Plan[]>) {
+  private async save(
+    competition: { id: string; discipline: Discipline },
+    planned: (tx: Db) => Promise<Plan[]>,
+  ) {
     try {
       return await this.db.client.$transaction(async (tx) => {
         const ids: string[] = [];
-        for (const row of await planned(tx)) ids.push(await saveRow(tx, competitionId, row));
+        for (const row of await planned(tx)) ids.push(await saveRow(tx, competition, row));
         return ids;
       });
     } catch (error) {
@@ -348,7 +355,11 @@ function identityOf(p: Party, clubKey: string | null) {
 }
 
 /** Saves one planned row: its club, rider and horse profiles (new or updated), and the entry. */
-async function saveRow(tx: Db, competitionId: string, row: Plan): Promise<string> {
+async function saveRow(
+  tx: Db,
+  { id: competitionId, discipline }: { id: string; discipline: Discipline },
+  row: Plan,
+): Promise<string> {
   const club = row.club
     ? await tx.club.upsert({
         where: { nameKey: row.club.key },
@@ -376,9 +387,13 @@ async function saveRow(tx: Db, competitionId: string, row: Plan): Promise<string
   const rider = row.rider.match
     ? await tx.rider.update({ where: { id: row.rider.match.id }, data: r.data })
     : await tx.rider.create({ data: r.create });
+  // A horse competes in the discipline of its first competition.
   const horse = row.horse.match
-    ? await tx.horse.update({ where: { id: row.horse.match.id }, data: h.data })
-    : await tx.horse.create({ data: h.create });
+    ? await tx.horse.update({
+        where: { id: row.horse.match.id },
+        data: { ...h.data, ...(row.horse.match.discipline ? {} : { discipline }) },
+      })
+    : await tx.horse.create({ data: { ...h.create, discipline } });
   const entry = await tx.entry.create({
     data: {
       competitionId,

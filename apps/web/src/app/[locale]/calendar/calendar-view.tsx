@@ -2,13 +2,13 @@ import { MapPin, X } from 'lucide-react';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { connection } from 'next/server';
 import { DisciplineTag, DISCIPLINE_COLOUR, StatusChip } from '@/components/event-labels';
+import { QuerySelect } from '@/components/query-select';
 import { Link } from '@/i18n/navigation';
 import { api, type ApiEvent } from '@/lib/api/client';
 import { addDays, formatDate, tunisDay } from '@/lib/dates';
 import { GOVERNORATES } from '@/lib/governorates';
 import { cn } from '@/lib/utils';
 import { DISCIPLINES, filtersQuery, parseFilters, STATUSES, type Filters } from './filters';
-import { GovernorateSelect } from './governorate-select';
 import { MonthGrid } from './month-grid';
 
 type Locale = keyof ApiEvent['name'];
@@ -148,8 +148,8 @@ async function FilterRail({ filters }: { filters: Filters }) {
       {label}
     </Link>
   );
-  const governorates = GOVERNORATES.map((code) => ({ code, name: g(code) })).sort((a, b) =>
-    a.name.localeCompare(b.name),
+  const governorates = GOVERNORATES.map((code) => ({ value: code, label: g(code) })).sort((a, b) =>
+    a.label.localeCompare(b.label),
   );
 
   return (
@@ -181,11 +181,15 @@ async function FilterRail({ filters }: { filters: Filters }) {
           )}
         </div>
       </fieldset>
-      <GovernorateSelect
-        filters={filters}
-        options={governorates}
+      <QuerySelect
+        pathname="/calendar"
+        query={filtersQuery({ ...filters, governorate: undefined })}
+        name="governorate"
+        value={filters.governorate}
         label={t('governorate')}
         allLabel={t('allGovernorates')}
+        options={governorates}
+        icon={<MapPin aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />}
       />
       {filters.tab === 'upcoming' && (
         <fieldset className="grid gap-2">

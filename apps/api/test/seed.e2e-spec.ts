@@ -123,4 +123,37 @@ describe('pnpm --filter @galopia/db seed', () => {
       entries.map((e) => [e.rider.id, e.horse.id]),
     );
   });
+
+  it('gives the sample horses and riders the prototype’s facts', async () => {
+    seed();
+    const server = request(app.getHttpServer());
+    const { body: horses } = await server.get('/horses').expect(200);
+    expect(horses).toHaveLength(19);
+    const rih = horses.find((h: { name: { en: string } }) => h.name.en === 'Rih El Janoub');
+    const { body: profile } = await server.get(`/horses/${rih.id}`).expect(200);
+    expect(profile).toMatchObject({
+      discipline: 'ENDURANCE',
+      breed: 'PUREBRED_ARABIAN',
+      sex: 'GELDING',
+      colour: 'GREY',
+      bornYear: 2015,
+      governorate: 'tozeur',
+      owner: { en: 'Écurie Ben Ammar', ar: 'إسطبل بن عمار' },
+      passport: 'TUN-E 10472',
+      rider: { name: { en: 'Yassine Ben Ammar' } },
+      isSample: true,
+    });
+    expect(profile.history[0].event.slug).toBe('tozeur');
+
+    const { body: jumpers } = await server.get('/horses').query({ discipline: 'SHOW_JUMPING' });
+    expect(jumpers).toHaveLength(7);
+    const { body: riders } = await server.get('/riders').expect(200);
+    expect(riders).toHaveLength(17);
+    const yassine = riders.find((r: { name: { en: string } }) => r.name.en === 'Yassine Ben Ammar');
+    expect((await server.get(`/riders/${yassine.id}`)).body).toMatchObject({
+      licence: 'FTSE-04417',
+      governorate: 'tozeur',
+      bornYear: 1991,
+    });
+  });
 });

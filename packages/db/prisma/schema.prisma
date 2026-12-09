@@ -118,31 +118,64 @@ model Club {
 }
 
 model Rider {
-  id       String  @id @default(uuid()) @db.Uuid
-  name     Json // { en, fr, ar }
-  nameKey  String // normalised Latin name, for matching
-  feiId    String? @unique
-  licence  String? @unique // national federation licence, e.g. FTSE-04417
-  clubId   String? @db.Uuid // their current club
-  club     Club?   @relation(fields: [clubId], references: [id], onDelete: SetNull)
-  isSample Boolean @default(false)
-  entries  Entry[]
+  id          String  @id @default(uuid()) @db.Uuid
+  name        Json // { en, fr, ar }
+  nameKey     String // normalised Latin name, for matching
+  feiId       String? @unique
+  licence     String? @unique // national federation licence, e.g. FTSE-04417
+  governorate String? // code, e.g. "tozeur"
+  bornYear    Int?
+  clubId      String? @db.Uuid // their current club
+  club        Club?   @relation(fields: [clubId], references: [id], onDelete: SetNull)
+  isSample    Boolean @default(false)
+  entries     Entry[]
 
   @@index([nameKey])
 }
 
 model Horse {
-  id       String  @id @default(uuid()) @db.Uuid
-  name     Json // { en, fr, ar }
-  nameKey  String // normalised Latin name, for matching
-  feiId    String? @unique
-  passport String? @unique // e.g. TUN-E 10472
-  clubId   String? @db.Uuid
-  club     Club?   @relation(fields: [clubId], references: [id], onDelete: SetNull)
-  isSample Boolean @default(false)
-  entries  Entry[]
+  id          String       @id @default(uuid()) @db.Uuid
+  name        Json // { en, fr, ar }
+  nameKey     String // normalised Latin name, for matching
+  feiId       String?      @unique
+  passport    String?      @unique // e.g. TUN-E 10472
+  /// The discipline it competes in, set from its first entry.
+  discipline  Discipline?
+  breed       HorseBreed?
+  sex         HorseSex?
+  colour      HorseColour?
+  bornYear    Int? // a horse ages on 1 January
+  owner       Json? // { en, fr, ar }
+  governorate String? // code, where it is kept
+  clubId      String?      @db.Uuid
+  club        Club?        @relation(fields: [clubId], references: [id], onDelete: SetNull)
+  isSample    Boolean      @default(false)
+  entries     Entry[]
 
   @@index([nameKey])
+}
+
+enum HorseBreed {
+  PUREBRED_ARABIAN
+  ANGLO_ARAB
+  ARAB_BARB
+  BARB
+  SELLE_FRANCAIS
+  KWPN
+}
+
+enum HorseSex {
+  MARE
+  GELDING
+  STALLION
+}
+
+enum HorseColour {
+  GREY
+  BAY
+  DARK_BAY
+  CHESTNUT
+  BLACK
 }
 
 enum EntryStatus {

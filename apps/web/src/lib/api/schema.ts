@@ -164,6 +164,86 @@ export interface paths {
         patch: operations["EntriesController_change"];
         trace?: never;
     };
+    "/horses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["HorsesController_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/horses/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["HorsesController_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/riders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["RidersController_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/riders/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["RidersController_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/clubs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["RidersController_clubs"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/users": {
         parameters: {
             query?: never;
@@ -439,6 +519,127 @@ export interface components {
             bib?: number | null;
             /** @enum {string} */
             status?: "ENTERED" | "WITHDRAWN";
+        };
+        HorseSummary: {
+            /** Format: uuid */
+            id: string;
+            name: components["schemas"]["LocalizedText"];
+            /** @enum {string|null} */
+            discipline: "ENDURANCE" | "SHOW_JUMPING" | "RACING" | null;
+            /** @enum {string|null} */
+            breed: "PUREBRED_ARABIAN" | "ANGLO_ARAB" | "ARAB_BARB" | "BARB" | "SELLE_FRANCAIS" | "KWPN" | null;
+            /** @enum {string|null} */
+            sex: "MARE" | "GELDING" | "STALLION" | null;
+            /** @enum {string|null} */
+            colour: "GREY" | "BAY" | "DARK_BAY" | "CHESTNUT" | "BLACK" | null;
+            bornYear: number | null;
+            age: number | null;
+            governorate: string | null;
+            rider: {
+                /** Format: uuid */
+                id: string;
+                name: components["schemas"]["LocalizedText"];
+            } | null;
+            club: components["schemas"]["LocalizedText"] | null;
+            entries: number;
+            isSample: boolean;
+        };
+        HorseProfile: {
+            /** Format: uuid */
+            id: string;
+            name: components["schemas"]["LocalizedText"];
+            /** @enum {string|null} */
+            discipline: "ENDURANCE" | "SHOW_JUMPING" | "RACING" | null;
+            /** @enum {string|null} */
+            breed: "PUREBRED_ARABIAN" | "ANGLO_ARAB" | "ARAB_BARB" | "BARB" | "SELLE_FRANCAIS" | "KWPN" | null;
+            /** @enum {string|null} */
+            sex: "MARE" | "GELDING" | "STALLION" | null;
+            /** @enum {string|null} */
+            colour: "GREY" | "BAY" | "DARK_BAY" | "CHESTNUT" | "BLACK" | null;
+            bornYear: number | null;
+            age: number | null;
+            governorate: string | null;
+            rider: {
+                /** Format: uuid */
+                id: string;
+                name: components["schemas"]["LocalizedText"];
+            } | null;
+            club: components["schemas"]["LocalizedText"] | null;
+            entries: number;
+            isSample: boolean;
+            owner: components["schemas"]["LocalizedText"] | null;
+            feiId: string | null;
+            passport: string | null;
+            history: components["schemas"]["HistoryItem"][];
+        };
+        HistoryItem: {
+            /** Format: uuid */
+            entryId: string;
+            event: {
+                slug: string;
+                name: components["schemas"]["LocalizedText"];
+                isSample: boolean;
+            };
+            competition: {
+                /** Format: uuid */
+                id: string;
+                /** @enum {string} */
+                discipline: "ENDURANCE" | "SHOW_JUMPING" | "RACING";
+                class: string;
+                distanceKm: number | null;
+                /** Format: date-time */
+                startsAt: string;
+            };
+            rider: {
+                /** Format: uuid */
+                id: string;
+                name: components["schemas"]["LocalizedText"];
+            };
+            horse: {
+                /** Format: uuid */
+                id: string;
+                name: components["schemas"]["LocalizedText"];
+            };
+            bib: number | null;
+            /** @enum {string} */
+            status: "ENTERED" | "WITHDRAWN";
+        };
+        RiderSummary: {
+            /** Format: uuid */
+            id: string;
+            name: components["schemas"]["LocalizedText"];
+            club: components["schemas"]["Club"] | null;
+            governorate: string | null;
+            disciplines: ("ENDURANCE" | "SHOW_JUMPING" | "RACING")[];
+            entries: number;
+            isSample: boolean;
+        };
+        Club: {
+            /** Format: uuid */
+            id: string;
+            name: components["schemas"]["LocalizedText"];
+        };
+        RiderProfile: {
+            /** Format: uuid */
+            id: string;
+            name: components["schemas"]["LocalizedText"];
+            club: components["schemas"]["Club"] | null;
+            governorate: string | null;
+            disciplines: ("ENDURANCE" | "SHOW_JUMPING" | "RACING")[];
+            entries: number;
+            isSample: boolean;
+            licence: string | null;
+            feiId: string | null;
+            bornYear: number | null;
+            horses: {
+                /** Format: uuid */
+                id: string;
+                name: components["schemas"]["LocalizedText"];
+                /** @enum {string|null} */
+                breed: "PUREBRED_ARABIAN" | "ANGLO_ARAB" | "ARAB_BARB" | "BARB" | "SELLE_FRANCAIS" | "KWPN" | null;
+                age: number | null;
+            }[];
+            history: components["schemas"]["HistoryItem"][];
         };
         AdminUser: {
             id: string;
@@ -782,6 +983,113 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Entry"];
+                };
+            };
+        };
+    };
+    HorsesController_list: {
+        parameters: {
+            query?: {
+                q?: string;
+                discipline?: "ENDURANCE" | "SHOW_JUMPING" | "RACING";
+                age?: "4-7" | "8-11" | "12-plus";
+                governorate?: components["schemas"]["Governorate"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HorseSummary"][];
+                };
+            };
+        };
+    };
+    HorsesController_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HorseProfile"];
+                };
+            };
+        };
+    };
+    RidersController_list: {
+        parameters: {
+            query?: {
+                q?: string;
+                club?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RiderSummary"][];
+                };
+            };
+        };
+    };
+    RidersController_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RiderProfile"];
+                };
+            };
+        };
+    };
+    RidersController_clubs: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Club"][];
                 };
             };
         };

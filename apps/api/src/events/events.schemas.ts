@@ -5,7 +5,7 @@ import { Entry } from '../entries/entries.schemas.js';
 
 const isoDate = z.iso.date(); // YYYY-MM-DD, a day in Tunisia
 
-const Discipline = z.enum(['ENDURANCE', 'SHOW_JUMPING', 'RACING']);
+export const Discipline = z.enum(['ENDURANCE', 'SHOW_JUMPING', 'RACING']);
 const EventStatus = z.enum(['ENTRIES_OPEN', 'START_LISTS_OUT', 'LIVE', 'FINISHED']);
 
 export const EventsQuery = z.object({

@@ -9,6 +9,9 @@ import {
   nameKey,
   type Discipline,
   type EventStatus,
+  type HorseBreed,
+  type HorseColour,
+  type HorseSex,
   type LocalizedText,
 } from '../dist/src/index.js';
 
@@ -34,8 +37,17 @@ const samples: SampleEvent[] = JSON.parse(
 type Profile = { key: string; id: string; name: LocalizedText; club: string };
 type SamplePeople = {
   clubs: LocalizedText[];
-  riders: (Profile & { licence: string })[];
-  horses: (Profile & { passport?: string })[];
+  riders: (Profile & { licence: string; governorate: string; bornYear: number })[];
+  horses: (Profile & {
+    passport?: string;
+    discipline: Discipline;
+    breed: HorseBreed;
+    sex: HorseSex;
+    colour: HorseColour;
+    bornYear: number;
+    owner: LocalizedText;
+    governorate: string;
+  })[];
   /** By event slug: [bib, rider key, horse key] for its first competition. */
   entries: Record<string, [number, string, string][]>;
 };
