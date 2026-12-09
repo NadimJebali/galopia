@@ -1,7 +1,15 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
-for (const path of ['', '/calendar', '/sign-in', '/sign-up', '/forgot-password']) {
+for (const path of [
+  '',
+  '/calendar',
+  '/events/tozeur',
+  '/events/tozeur?tab=course',
+  '/sign-in',
+  '/sign-up',
+  '/forgot-password',
+]) {
   for (const theme of ['dark', 'light'] as const) {
     for (const locale of ['en', 'fr', 'ar'] as const) {
       test(`/${locale}${path} has no accessibility violations (${theme})`, async ({ page }) => {

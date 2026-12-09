@@ -25,7 +25,17 @@
     },
     "day": 0,
     "time": "07:00",
-    "status": "LIVE"
+    "status": "LIVE",
+    "course": {
+      "class": "CEI 2*",
+      "distanceKm": 120,
+      "loops": [
+        [40, 40],
+        [30, 40],
+        [30, 30],
+        [20, 0]
+      ]
+    }
   },
   {
     "slug": "hammamet",
@@ -165,7 +175,19 @@
     },
     "day": 19,
     "time": "06:00",
-    "status": "ENTRIES_OPEN"
+    "status": "ENTRIES_OPEN",
+    "course": {
+      "class": "CEI 3*",
+      "distanceKm": 160,
+      "loops": [
+        [40, 40],
+        [35, 40],
+        [30, 40],
+        [25, 40],
+        [20, 30],
+        [10, 0]
+      ]
+    }
   },
   {
     "slug": "kairouan",
@@ -193,7 +215,16 @@
     },
     "day": 33,
     "time": "07:30",
-    "status": "ENTRIES_OPEN"
+    "status": "ENTRIES_OPEN",
+    "course": {
+      "class": "CEN",
+      "distanceKm": 80,
+      "loops": [
+        [30, 40],
+        [30, 40],
+        [20, 0]
+      ]
+    }
   },
   {
     "slug": "monastir",
@@ -333,6 +364,15 @@
     },
     "day": -22,
     "time": "07:30",
-    "status": "FINISHED"
+    "status": "FINISHED",
+    "course": {
+      "class": "CEN",
+      "distanceKm": 80,
+      "loops": [
+        [30, 40],
+        [30, 40],
+        [20, 0]
+      ]
+    }
   }
 ]

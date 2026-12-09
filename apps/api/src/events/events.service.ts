@@ -1,8 +1,9 @@
 import type { Event as EventRow } from '@galopia/db';
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { toCourse, withCourse } from '../course/course.js';
 import { DatabaseService } from '../database/database.service.js';
 import { nextTunisDay, tunisDay } from '../tunis-time.js';
-import type { Event, EventsQuery } from './events.schemas.js';
+import type { Event, EventDetail, EventsQuery } from './events.schemas.js';
 
 @Injectable()
 export class EventsService {
@@ -31,7 +32,30 @@ export class EventsService {
     });
     return rows.map(toEvent);
   }
+
+  /** One event by its address name, with its programme and courses; 404 if there is none. */
+  async get(slug: string): Promise<EventDetail> {
+    const row = await this.db.client.event.findUnique({
+      where: { slug },
+      include: { competitions: { orderBy: { position: 'asc' }, include: withCourse } },
+    });
+    if (!row) throw new NotFoundException('No such event');
+    return {
+      ...toEvent(row),
+      description: (row.description as EventDetail['description'] | null) ?? NO_TEXT,
+      competitions: row.competitions.map((c) => ({
+        id: c.id,
+        discipline: c.discipline,
+        class: c.class,
+        distanceKm: c.distanceKm,
+        startsAt: c.startsAt.toISOString(),
+        course: c.discipline === 'ENDURANCE' ? toCourse(c) : null,
+      })),
+    };
+  }
 }
+
+const NO_TEXT = { en: '', fr: '', ar: '' };
 
 function toEvent(row: EventRow): Event {
   return {

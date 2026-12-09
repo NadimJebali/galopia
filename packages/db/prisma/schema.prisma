@@ -49,16 +49,56 @@ model Event {
 
 /// One class run at an event, such as the 120 km CEI 2* ride or a 1.20 m jumping class.
 model Competition {
-  id         String     @id @default(uuid()) @db.Uuid
-  eventId    String     @db.Uuid
-  event      Event      @relation(fields: [eventId], references: [id], onDelete: Cascade)
-  position   Int // order in the event's programme
-  discipline Discipline
-  class      String // as the organiser writes it, e.g. "CEI 2*", "1.20 m", "Maiden"
-  distanceKm Float?
-  startsAt   DateTime   @db.Timestamptz
+  id                  String     @id @default(uuid()) @db.Uuid
+  eventId             String     @db.Uuid
+  event               Event      @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  position            Int // order in the event's programme
+  discipline          Discipline
+  class               String // as the organiser writes it, e.g. "CEI 2*", "1.20 m", "Maiden"
+  distanceKm          Float?
+  startsAt            DateTime   @db.Timestamptz
+  /// Endurance rules. The defaults (apps/api/src/course/course.rules.ts) still need checking
+  /// against the current FEI Endurance Rules.
+  heartRateLimit      Int        @default(64) // bpm, at every vet gate and the finish
+  presentationMinutes Int        @default(15) // from arrival to presentation to the vets
+  loops               Loop[]
+  gates               Gate[]
 
   @@index([eventId, position])
+}
+
+/// A loop of an endurance course, in order. Each ends at a vet gate (the last at the finish),
+/// followed by a compulsory rest.
+model Loop {
+  id            String      @id @default(uuid()) @db.Uuid
+  competitionId String      @db.Uuid
+  competition   Competition @relation(fields: [competitionId], references: [id], onDelete: Cascade)
+  position      Int
+  distanceKm    Float
+  restMinutes   Int // after the vet gate that ends this loop; 0 for the last loop
+  gate          Gate?
+
+  @@index([competitionId, position])
+}
+
+enum GateKind {
+  CHECKPOINT
+  VET_GATE
+  FINISH
+}
+
+/// A place on the course where officials record horses. Vet gates and the finish belong to the
+/// loop they end (and move with it); checkpoints stand alone. Officials will be assigned to gates.
+model Gate {
+  id            String      @id @default(uuid()) @db.Uuid
+  competitionId String      @db.Uuid
+  competition   Competition @relation(fields: [competitionId], references: [id], onDelete: Cascade)
+  kind          GateKind
+  distanceKm    Float // from the start
+  loopId        String?     @unique @db.Uuid
+  loop          Loop?       @relation(fields: [loopId], references: [id], onDelete: Cascade)
+
+  @@index([competitionId, distanceKm])
 }
 
 // ---- Sign-in (Better Auth's tables; see apps/api/src/auth) ----

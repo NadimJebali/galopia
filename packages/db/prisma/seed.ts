@@ -20,6 +20,8 @@ type SampleEvent = {
   day: number; // days from today
   time: string; // HH:MM in Tunis
   status: EventStatus;
+  /** Endurance rides: their one competition and its loops as [km, rest minutes after it]. */
+  course?: { class: string; distanceKm: number; loops: [number, number][] };
 };
 
 const samples: SampleEvent[] = JSON.parse(
@@ -35,16 +37,40 @@ function tunisTime(dayOffset: number, time: string) {
 
 const db = createPrismaClient();
 try {
-  await db.$transaction([
-    db.event.deleteMany({ where: { isSample: true } }),
-    db.event.createMany({
-      data: samples.map(({ day, time, ...event }) => ({
-        ...event,
-        startsAt: tunisTime(day, time),
-        isSample: true,
-      })),
-    }),
-  ]);
+  await db.$transaction(async (tx) => {
+    await tx.event.deleteMany({ where: { isSample: true } }); // their competitions and courses go too
+    for (const { day, time, course, ...sample } of samples) {
+      const event = await tx.event.create({
+        data: { ...sample, startsAt: tunisTime(day, time), isSample: true },
+      });
+      if (!course) continue;
+      const competition = await tx.competition.create({
+        data: {
+          eventId: event.id,
+          position: 0,
+          discipline: 'ENDURANCE',
+          class: course.class,
+          distanceKm: course.distanceKm,
+          startsAt: event.startsAt,
+        },
+      });
+      let km = 0;
+      for (const [position, [distanceKm, restMinutes]] of course.loops.entries()) {
+        km += distanceKm;
+        const loop = await tx.loop.create({
+          data: { competitionId: competition.id, position, distanceKm, restMinutes },
+        });
+        await tx.gate.create({
+          data: {
+            competitionId: competition.id,
+            loopId: loop.id,
+            kind: position === course.loops.length - 1 ? 'FINISH' : 'VET_GATE',
+            distanceKm: km,
+          },
+        });
+      }
+    }
+  });
   console.log(`Seeded ${samples.length} sample events.`);
 } finally {
   await db.$disconnect();

@@ -197,7 +197,8 @@
       "distance": "Les distances doivent dépasser 0 km.",
       "forbidden": "Votre compte ne peut plus organiser d’événements.",
       "generic": "L’événement n’a pas pu être enregistré. Veuillez réessayer."
-    }
+    },
+    "view": "Voir la page"
   },
   "admin": {
     "title": "Comptes",
@@ -219,5 +220,66 @@
     "makeOrganiser": "Nommer organisateur",
     "removeOrganiser": "Retirer le rôle d’organisateur",
     "failed": "Ce changement n’a pas abouti. Veuillez réessayer."
+  },
+  "eventPage": {
+    "tabs": "Sections de l’événement",
+    "programme": "Programme",
+    "course": "Parcours",
+    "noProgramme": "Le programme n’est pas encore publié.",
+    "loading": "Chargement…",
+    "competitionTitle": "{class} · {distance}",
+    "km": "{value} km",
+    "minutes": "{value} min",
+    "loop": "Boucle",
+    "loopN": "Boucle {n}",
+    "distance": "Distance",
+    "fromStart": "Depuis le départ",
+    "checkpoints": "Points de contrôle",
+    "endsAt": "Se termine à",
+    "rest": "Repos",
+    "vetGate": "Contrôle vétérinaire {n}",
+    "finish": "Arrivée",
+    "rules": "Limite cardiaque {hr} bpm, présentation aux vétérinaires dans les {minutes} minutes après l’arrivée.",
+    "noCourse": "Le parcours de cette épreuve n’est pas encore publié.",
+    "noCourses": "Aucun parcours n’est encore publié pour cet événement.",
+    "sample": "Événement d’exemple, inventé pour la démonstration.",
+    "startsAt": "Départ à {time}"
+  },
+  "course": {
+    "link": "Parcours et règles",
+    "title": "Parcours et règles",
+    "defaultsNote": "Les règles partent de valeurs par défaut qui ne sont pas encore vérifiées par rapport au règlement d’endurance FEI en vigueur. Vérifiez-les avant l’événement.",
+    "loops": "Boucles",
+    "loopsHint": "Dans l’ordre. Chaque boucle se termine par un contrôle vétérinaire ; la dernière par l’arrivée.",
+    "loop": "Boucle {n}",
+    "distance": "Distance (km)",
+    "restAfter": "Repos après (minutes)",
+    "finish": "Arrivée",
+    "addLoop": "Ajouter une boucle",
+    "total": "{total} sur {distance} km",
+    "checkpoints": "Points de contrôle",
+    "checkpointsHint": "Points entre les contrôles vétérinaires où les officiels notent les passages.",
+    "checkpoint": "Point de contrôle {n}",
+    "fromStart": "Depuis le départ (km)",
+    "addCheckpoint": "Ajouter un point de contrôle",
+    "remove": "Retirer",
+    "rules": "Règles",
+    "heartRate": "Limite cardiaque (bpm)",
+    "presentation": "Délai de présentation (minutes)",
+    "defaultValue": "Par défaut : {value}",
+    "save": "Enregistrer le parcours",
+    "cancel": "Annuler",
+    "loading": "Chargement…",
+    "errors": {
+      "title": "Vérifiez ces points avant d’enregistrer :",
+      "loopDistance": "Donnez à chaque boucle une distance supérieure à 0 km.",
+      "total": "Les boucles font {total} km, mais l’épreuve fait {distance} km.",
+      "checkpoint": "Chaque point de contrôle doit précéder l’arrivée et ne pas tomber sur un contrôle vétérinaire.",
+      "checkpointTwice": "Deux points de contrôle sont à la même distance.",
+      "rest": "Les repos doivent durer entre 0 et 120 minutes.",
+      "rules": "La limite cardiaque doit être entre 40 et 80 bpm, et le délai de présentation entre 5 et 60 minutes.",
+      "noDistance": "Donnez une distance à l’épreuve dans le formulaire de l’événement avant son parcours.",
+      "generic": "Le parcours n’a pas pu être enregistré. Veuillez réessayer."
+    }
   }
 }

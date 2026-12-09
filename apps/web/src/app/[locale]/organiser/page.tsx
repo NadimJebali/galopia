@@ -78,13 +78,22 @@ async function YourEvents() {
                   <span>{t('competitionCount', { count: event.competitions.length })}</span>
                 </span>
               </div>
-              <Link
-                href={`/organiser/events/${event.id}`}
-                className="font-semibold text-link hover:underline"
-              >
-                {t('edit')}
-                <span className="sr-only"> {event.name[locale]}</span>
-              </Link>
+              <span className="flex gap-4">
+                <Link
+                  href={`/events/${event.slug}`}
+                  className="font-semibold text-link hover:underline"
+                >
+                  {t('view')}
+                  <span className="sr-only"> {event.name[locale]}</span>
+                </Link>
+                <Link
+                  href={`/organiser/events/${event.id}`}
+                  className="font-semibold text-link hover:underline"
+                >
+                  {t('edit')}
+                  <span className="sr-only"> {event.name[locale]}</span>
+                </Link>
+              </span>
             </li>
           ))}
         </ul>

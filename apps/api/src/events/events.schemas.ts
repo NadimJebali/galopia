@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { Course } from '../course/course.schemas.js';
 
 const isoDate = z.iso.date(); // YYYY-MM-DD, a day in Tunisia
 
@@ -40,3 +41,19 @@ export const Event = z
 export type Event = z.infer<typeof Event>;
 
 export const EventList = z.array(Event);
+
+/** One event with its programme: each competition, and the course of each endurance one. */
+export const EventDetail = Event.extend({
+  description: LocalizedText,
+  competitions: z.array(
+    z.object({
+      id: z.uuid(),
+      discipline: Discipline,
+      class: z.string(),
+      distanceKm: z.number().nullable(),
+      startsAt: z.iso.datetime(),
+      course: Course.nullable(),
+    }),
+  ),
+}).meta({ id: 'EventDetail' });
+export type EventDetail = z.infer<typeof EventDetail>;

@@ -1,6 +1,8 @@
 import { Roles, Session, type UserSession } from '@thallesp/nestjs-better-auth';
 import { Body, Controller, Get, HttpCode, Param, ParseUUIDPipe, Post, Put } from '@nestjs/common';
 import { ApiCreatedResponse, ApiOkResponse } from '@nestjs/swagger';
+import { Course, CourseInput } from '../course/course.schemas.js';
+import { OrganiserCourseService } from './organiser-course.service.js';
 import { EventInput, OrganiserEvent, OrganiserEventList } from './organiser.schemas.js';
 import { OrganiserEventsService } from './organiser-events.service.js';
 
@@ -8,7 +10,10 @@ import { OrganiserEventsService } from './organiser-events.service.js';
 @Roles(['organiser'])
 @Controller('organiser/events')
 export class OrganiserEventsController {
-  constructor(private readonly events: OrganiserEventsService) {}
+  constructor(
+    private readonly events: OrganiserEventsService,
+    private readonly courses: OrganiserCourseService,
+  ) {}
 
   @Get()
   @ApiOkResponse({ standardSchema: OrganiserEventList })
@@ -38,5 +43,27 @@ export class OrganiserEventsController {
     @Body({ schema: EventInput }) input: EventInput,
   ) {
     return this.events.update(session.user.id, id, input);
+  }
+
+  /** An endurance competition's loops, gates and rules (defaults until the organiser sets them). */
+  @Get(':id/competitions/:competitionId/course')
+  @ApiOkResponse({ standardSchema: Course })
+  course(
+    @Session() session: UserSession,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Param('competitionId', ParseUUIDPipe) competitionId: string,
+  ) {
+    return this.courses.get(session.user.id, id, competitionId);
+  }
+
+  @Put(':id/competitions/:competitionId/course')
+  @ApiOkResponse({ standardSchema: Course })
+  setCourse(
+    @Session() session: UserSession,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Param('competitionId', ParseUUIDPipe) competitionId: string,
+    @Body({ schema: CourseInput }) input: CourseInput,
+  ) {
+    return this.courses.set(session.user.id, id, competitionId, input);
   }
 }
