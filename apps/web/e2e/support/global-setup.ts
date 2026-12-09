@@ -17,6 +17,8 @@ export default function setup() {
     env,
     input: [
       'DELETE FROM "PhoneCodeRequest";',
+      // Timing records hold on to their competitions, so they go first.
+      'DELETE FROM "GateRecord" WHERE "competitionId" IN (SELECT c.id FROM "Competition" c JOIN "Event" e ON e.id = c."eventId" WHERE NOT e."isSample");',
       'DELETE FROM "Event" WHERE NOT "isSample";', // with their competitions and entries
       'DELETE FROM "Horse" WHERE NOT "isSample";',
       'DELETE FROM "Rider" WHERE NOT "isSample";',

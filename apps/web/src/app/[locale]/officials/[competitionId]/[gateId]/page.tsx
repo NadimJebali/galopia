@@ -4,10 +4,10 @@ import { Suspense, type ReactNode } from 'react';
 import { useGateName } from '@/components/gate-name';
 import { Link } from '@/i18n/navigation';
 import type { Locale } from '@/i18n/routing';
-import { apiAsVisitor, type OfficialGate } from '@/lib/api/client';
+import { apiAsVisitor, type OfficialGate, type Passage } from '@/lib/api/client';
 import { requireSignIn } from '@/lib/api/session';
 import { formatDate } from '@/lib/dates';
-import { cn } from '@/lib/utils';
+import { GateRecorder } from './gate-recorder';
 
 type Props = PageProps<'/[locale]/officials/[competitionId]/[gateId]'>;
 
@@ -27,10 +27,11 @@ async function Gate({ params }: Pick<Props, 'params'>) {
   const { competitionId, gateId } = await params;
   await requireSignIn(`/officials/${competitionId}/${gateId}`, 'phone');
   const api = await apiAsVisitor();
-  const [{ data: gate }, t, locale] = await Promise.all([
+  const [{ data: gate }, { data: standings }, t, locale] = await Promise.all([
     api.GET('/official/competitions/{competitionId}/gates/{gateId}', {
       params: { path: { competitionId, gateId } },
     }),
+    api.GET('/competitions/{id}/standings', { params: { path: { id: competitionId } } }),
     getTranslations('officials.gatePage'),
     getLocale() as Promise<Locale>,
   ]);
@@ -46,14 +47,38 @@ async function Gate({ params }: Pick<Props, 'params'>) {
         {back}
       </div>
     );
-  return <GateView gate={gate} locale={locale} back={back} />;
+  // What has been recorded here so far, per horse.
+  const outEarlier = new Set(
+    (standings?.standings ?? [])
+      .filter((st) => st.state === 'OUT' && st.outAtGateId !== gateId)
+      .map((st) => st.entry.id),
+  );
+  const passages = new Map(
+    (standings?.standings ?? []).flatMap((st) => {
+      const p = st.gates.find((g) => g.gateId === gateId);
+      return p ? [[st.entry.id, p] as const] : [];
+    }),
+  );
+  return (
+    <GateView gate={gate} passages={passages} outEarlier={outEarlier} locale={locale} back={back} />
+  );
 }
 
-function GateView({ gate, locale, back }: { gate: OfficialGate; locale: Locale; back: ReactNode }) {
+function GateView({
+  gate,
+  passages,
+  outEarlier,
+  locale,
+  back,
+}: {
+  gate: OfficialGate;
+  passages: Map<string, Passage>;
+  outEarlier: Set<string>;
+  locale: Locale;
+  back: ReactNode;
+}) {
   const t = useTranslations('officials.gatePage');
   const name = useGateName()(gate.gate);
-  const th = 'px-4 py-2.5 text-start text-[12.5px] font-bold tracking-wide text-ink-soft uppercase';
-  const td = 'border-t px-4 py-3';
   return (
     <div className="grid gap-6">
       <nav className="text-[14px]">{back}</nav>
@@ -76,36 +101,21 @@ function GateView({ gate, locale, back }: { gate: OfficialGate; locale: Locale; 
         {gate.entries.length === 0 ? (
           <p className="text-muted-foreground">{t('noEntries')}</p>
         ) : (
-          <div className="overflow-x-auto rounded-[10px] border bg-card">
-            <table aria-labelledby="expected" className="w-full border-collapse text-[15px]">
-              <thead>
-                <tr>
-                  <th className={cn(th, 'text-end')}>{t('bib')}</th>
-                  <th className={th}>{t('rider')}</th>
-                  <th className={th}>{t('horse')}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {gate.entries.map((entry) => {
-                  const withdrawn = entry.status === 'WITHDRAWN';
-                  return (
-                    <tr key={entry.id} className={cn(withdrawn && 'text-muted-foreground')}>
-                      <td className={cn(td, 'text-end font-bold tabular-nums')}>
-                        {entry.bib ?? '—'}
-                      </td>
-                      <td className={td}>
-                        <span className={cn(withdrawn && 'line-through')}>
-                          {entry.rider.name[locale]}
-                        </span>
-                        {withdrawn && <span className="ms-2 text-[13px]">{t('withdrawn')}</span>}
-                      </td>
-                      <td className={td}>{entry.horse.name[locale]}</td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+          <GateRecorder
+            competitionId={gate.competition.id}
+            gateId={gate.gate.id}
+            gateKind={gate.gate.kind}
+            locale={locale}
+            rows={gate.entries.map((e) => ({
+              entryId: e.id,
+              bib: e.bib,
+              rider: e.rider.name[locale],
+              horse: e.horse.name[locale],
+              withdrawn: e.status === 'WITHDRAWN',
+              outEarlier: outEarlier.has(e.id),
+              passage: passages.get(e.id) ?? null,
+            }))}
+          />
         )}
       </section>
     </div>

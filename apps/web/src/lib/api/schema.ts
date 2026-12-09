@@ -324,6 +324,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/official/competitions/{competitionId}/gates/{gateId}/records": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["GateRecordsController_record"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/competitions/{id}/standings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["StandingsController_standings"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/users": {
         parameters: {
             query?: never;
@@ -793,6 +825,108 @@ export interface components {
                 distanceKm: number;
             };
             entries: components["schemas"]["Entry"][];
+        };
+        GateRecordBatch: {
+            records: components["schemas"]["GateRecordInput"][];
+        };
+        GateRecordInput: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            entryId: string;
+            /** @enum {string} */
+            kind: "ARRIVAL" | "PRESENTATION" | "HEART_RATE" | "RESULT" | "DEPARTURE";
+            /** Format: date-time */
+            officialTime: string;
+            /** Format: date-time */
+            deviceTime: string;
+            clockOffsetMs: number;
+            /** @default false */
+            handTyped: boolean;
+            heartRate?: number;
+            /** @enum {string} */
+            result?: "PASS" | "OUT";
+            /** @enum {string} */
+            reason?: "GA" | "ME" | "GA_ME" | "RET" | "FTC" | "OT" | "DSQ";
+        };
+        GateRecordReceipt: {
+            results: {
+                /** Format: uuid */
+                id: string;
+                /** @enum {string} */
+                status: "stored" | "duplicate" | "rejected";
+                /** @enum {string} */
+                problem?: "idTaken" | "entryUnknown" | "entryWithdrawn" | "kindNotAtGate" | "heartRateMissing" | "resultMissing" | "reasonMissing";
+            }[];
+            /** Format: date-time */
+            serverTime: string;
+        };
+        Standings: {
+            /** Format: uuid */
+            competitionId: string;
+            /** Format: date-time */
+            startsAt: string;
+            heartRateLimit: number;
+            gates: {
+                /** Format: uuid */
+                id: string;
+                /** @enum {string} */
+                kind: "CHECKPOINT" | "VET_GATE" | "FINISH";
+                distanceKm: number;
+                loop: number;
+            }[];
+            standings: components["schemas"]["Standing"][];
+            /** Format: date-time */
+            updatedAt: string | null;
+        };
+        Standing: {
+            entry: {
+                /** Format: uuid */
+                id: string;
+                bib: number | null;
+                rider: {
+                    /** Format: uuid */
+                    id: string;
+                    name: components["schemas"]["LocalizedText"];
+                };
+                horse: {
+                    /** Format: uuid */
+                    id: string;
+                    name: components["schemas"]["LocalizedText"];
+                };
+            };
+            position: number | null;
+            /** @enum {string} */
+            state: "NOT_STARTED" | "RIDING" | "ON_HOLD" | "FINISHED" | "OUT";
+            /** @enum {string|null} */
+            reason: "GA" | "ME" | "GA_ME" | "RET" | "FTC" | "OT" | "DSQ" | null;
+            /** Format: uuid */
+            outAtGateId: string | null;
+            distanceKm: number;
+            rideTimeMs: number | null;
+            averageSpeedKmh: number | null;
+            gapMs: number | null;
+            lastHeartRate: number | null;
+            positionChange: number | null;
+            /** Format: date-time */
+            holdUntil: string | null;
+            gates: components["schemas"]["Passage"][];
+        };
+        Passage: {
+            /** Format: uuid */
+            gateId: string;
+            /** Format: date-time */
+            arrival: string | null;
+            /** Format: date-time */
+            presentation: string | null;
+            heartRate: number | null;
+            recoveryMs: number | null;
+            /** @enum {string|null} */
+            result: "PASS" | "OUT" | null;
+            /** @enum {string|null} */
+            reason: "GA" | "ME" | "GA_ME" | "RET" | "FTC" | "OT" | "DSQ" | null;
+            /** Format: date-time */
+            departure: string | null;
         };
         AdminUser: {
             id: string;
@@ -1374,6 +1508,53 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["OfficialGate"];
+                };
+            };
+        };
+    };
+    GateRecordsController_record: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                competitionId: string;
+                gateId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GateRecordBatch"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GateRecordReceipt"];
+                };
+            };
+        };
+    };
+    StandingsController_standings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Standings"];
                 };
             };
         };

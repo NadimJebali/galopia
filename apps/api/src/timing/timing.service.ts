@@ -1,0 +1,176 @@
+import type { Gate, LocalizedText } from '@galopia/db';
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { toCourse, withCourse } from '../course/course.js';
+import { DatabaseService } from '../database/database.service.js';
+import { withNames } from '../entries/entries.js';
+import { OfficialsService } from '../officials/officials.service.js';
+import { computeStandings } from './engine.js';
+import type {
+  GateRecordBatch,
+  GateRecordInput,
+  GateRecordReceipt,
+  RecordProblem,
+  Standings,
+} from './timing.schemas.js';
+
+/** What each kind of gate records: checkpoints only note who passed, the finish has no departure. */
+const KINDS_AT: Record<Gate['kind'], GateRecordInput['kind'][]> = {
+  CHECKPOINT: ['ARRIVAL'],
+  VET_GATE: ['ARRIVAL', 'PRESENTATION', 'HEART_RATE', 'RESULT', 'DEPARTURE'],
+  FINISH: ['ARRIVAL', 'PRESENTATION', 'HEART_RATE', 'RESULT'],
+};
+
+/** The fields a record keeps for its kind; anything else sent with it is dropped. */
+function columns(r: GateRecordInput) {
+  return {
+    kind: r.kind,
+    officialTime: new Date(r.officialTime),
+    deviceTime: new Date(r.deviceTime),
+    clockOffsetMs: r.clockOffsetMs,
+    handTyped: r.handTyped,
+    heartRate: r.kind === 'HEART_RATE' ? (r.heartRate ?? null) : null,
+    result: r.kind === 'RESULT' ? (r.result ?? null) : null,
+    reason: r.kind === 'RESULT' && r.result === 'OUT' ? (r.reason ?? null) : null,
+  };
+}
+
+/**
+ * What makes two records the same, to tell a record sent again from another one reusing its id.
+ * The device time and offset may differ between sends; what was recorded may not.
+ */
+const fingerprint = (
+  gateId: string,
+  entryId: string,
+  r: Pick<ReturnType<typeof columns>, 'kind' | 'officialTime' | 'heartRate' | 'result' | 'reason'>,
+) =>
+  JSON.stringify([
+    gateId,
+    entryId,
+    r.kind,
+    r.officialTime.getTime(),
+    r.heartRate,
+    r.result,
+    r.reason,
+  ]);
+
+@Injectable()
+export class TimingService {
+  constructor(
+    private readonly db: DatabaseService,
+    private readonly officials: OfficialsService,
+  ) {}
+
+  /**
+   * Stores what an official recorded at their gate. Each record is stored, acknowledged as
+   * already stored, or rejected with the problem; the others in the batch are unaffected.
+   */
+  async record(
+    userId: string,
+    competitionId: string,
+    gateId: string,
+    { records }: GateRecordBatch,
+  ): Promise<GateRecordReceipt> {
+    const gate = await this.officials.assignedGate(userId, competitionId, gateId);
+    const ids = records.map((r) => r.id);
+    const [entries, stored] = await Promise.all([
+      this.db.client.entry.findMany({
+        where: { competitionId, id: { in: records.map((r) => r.entryId) } },
+        select: { id: true, status: true },
+      }),
+      this.db.client.gateRecord.findMany({ where: { id: { in: ids } } }),
+    ]);
+    const statusOf = new Map(entries.map((e) => [e.id, e.status]));
+    // Records already stored, then those earlier in this batch, by id.
+    const seen = new Map(stored.map((r) => [r.id, fingerprint(r.gateId, r.entryId, r)]));
+
+    const problem = (r: GateRecordInput): RecordProblem | undefined => {
+      const status = statusOf.get(r.entryId);
+      if (!status) return 'entryUnknown';
+      if (status === 'WITHDRAWN') return 'entryWithdrawn';
+      if (!KINDS_AT[gate.kind].includes(r.kind)) return 'kindNotAtGate';
+      if (r.kind === 'HEART_RATE' && r.heartRate === undefined) return 'heartRateMissing';
+      if (r.kind === 'RESULT' && !r.result) return 'resultMissing';
+      if (r.kind === 'RESULT' && r.result === 'OUT' && !r.reason) return 'reasonMissing';
+      return undefined;
+    };
+
+    const toStore: GateRecordInput[] = [];
+    const results = records.map((r): GateRecordReceipt['results'][number] => {
+      const print = fingerprint(gateId, r.entryId, columns(r));
+      const earlier = seen.get(r.id);
+      if (earlier)
+        return earlier === print
+          ? { id: r.id, status: 'duplicate' }
+          : { id: r.id, status: 'rejected', problem: 'idTaken' };
+      const found = problem(r);
+      if (found) return { id: r.id, status: 'rejected', problem: found };
+      toStore.push(r);
+      seen.set(r.id, print);
+      return { id: r.id, status: 'stored' };
+    });
+
+    if (toStore.length) {
+      await this.db.client.gateRecord.createMany({
+        data: toStore.map((r) => ({
+          id: r.id,
+          competitionId,
+          gateId,
+          entryId: r.entryId,
+          recordedById: userId,
+          ...columns(r),
+        })),
+        skipDuplicates: true, // the same batch sent twice at once
+      });
+    }
+    return { results, serverTime: new Date().toISOString() };
+  }
+
+  /** An endurance competition's standings, from every record so far. Public. */
+  async standings(competitionId: string): Promise<Standings> {
+    const competition = await this.db.client.competition.findFirst({
+      where: { id: competitionId, discipline: 'ENDURANCE' },
+      include: {
+        ...withCourse,
+        entries: { where: { status: 'ENTERED' }, include: withNames },
+        records: true,
+      },
+    });
+    if (!competition) throw new NotFoundException('No such endurance competition');
+    const course = toCourse(competition);
+    const entries = new Map(competition.entries.map((e) => [e.id, e]));
+
+    const standings = computeStandings({
+      startsAt: competition.startsAt,
+      now: new Date(),
+      gates: course.gates.map((g) => ({
+        ...g,
+        restMinutes: g.kind === 'VET_GATE' ? course.loops[g.loop - 1]!.restMinutes : 0,
+      })),
+      entries: competition.entries,
+      records: competition.records.filter((r) => entries.has(r.entryId)),
+    });
+    const latest = competition.records.reduce<Date | null>(
+      (max, r) => (!max || r.receivedAt > max ? r.receivedAt : max),
+      null,
+    );
+    return {
+      competitionId,
+      startsAt: competition.startsAt.toISOString(),
+      heartRateLimit: competition.heartRateLimit,
+      gates: course.gates,
+      updatedAt: latest?.toISOString() ?? null,
+      standings: standings.map(({ entryId, ...standing }) => {
+        const e = entries.get(entryId)!;
+        return {
+          entry: {
+            id: e.id,
+            bib: e.bib,
+            rider: { id: e.rider.id, name: e.rider.name as LocalizedText },
+            horse: { id: e.horse.id, name: e.horse.name as LocalizedText },
+          },
+          ...standing,
+        };
+      }),
+    };
+  }
+}

@@ -8,6 +8,7 @@ for (const path of [
   '/events/tozeur',
   '/events/tozeur?tab=course',
   '/events/tozeur?tab=entries',
+  '/events/tozeur?tab=live',
   '/horses',
   '/horses?q=nothing-like-it',
   `/horses/${sampleHorse('rih')}`,

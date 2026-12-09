@@ -5,6 +5,7 @@ import { notFound } from 'next/navigation';
 import { connection } from 'next/server';
 import { Suspense } from 'react';
 import { DisciplineTag, StatusChip } from '@/components/event-labels';
+import { LiveTiming } from '@/components/live/live-timing';
 import { Link } from '@/i18n/navigation';
 import type { Locale } from '@/i18n/routing';
 import { api, type EventDetail } from '@/lib/api/client';
@@ -13,7 +14,7 @@ import { cn } from '@/lib/utils';
 
 type Props = PageProps<'/[locale]/events/[slug]'>;
 type Competition = EventDetail['competitions'][number];
-const TABS = ['programme', 'course', 'entries'] as const;
+const TABS = ['programme', 'live', 'course', 'entries'] as const;
 
 export default function EventPage({ params, searchParams }: Props) {
   const t = useTranslations('eventPage');
@@ -37,7 +38,10 @@ async function Event({ params, searchParams }: Props) {
   ]);
   const { data: event } = await api.GET('/events/{slug}', { params: { path: { slug } } });
   if (!event) notFound();
-  const tab = TABS.find((value) => value === query.tab) ?? 'programme';
+  const endurance = event.competitions.filter((c) => c.discipline === 'ENDURANCE');
+  // Live timing is for endurance rides; other disciplines get results after the event.
+  const tabs = TABS.filter((value) => value !== 'live' || endurance.length > 0);
+  const tab = tabs.find((value) => value === query.tab) ?? 'programme';
   const day = (iso: string) =>
     formatDate(locale, iso, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
   const startDay = day(event.startsAt);
@@ -70,7 +74,7 @@ async function Event({ params, searchParams }: Props) {
       </header>
 
       <nav aria-label={t('tabs')} className="mb-5 flex w-fit gap-1 rounded-md border bg-card p-1">
-        {TABS.map((value) => (
+        {tabs.map((value) => (
           <Link
             key={value}
             href={{
@@ -89,9 +93,8 @@ async function Event({ params, searchParams }: Props) {
       </nav>
 
       {tab === 'programme' && <Programme competitions={event.competitions} locale={locale} />}
-      {tab === 'course' && (
-        <Courses competitions={event.competitions.filter((c) => c.discipline === 'ENDURANCE')} />
-      )}
+      {tab === 'live' && <Live competitions={endurance} locale={locale} />}
+      {tab === 'course' && <Courses competitions={endurance} />}
       {tab === 'entries' && <Entries competitions={event.competitions} locale={locale} />}
     </>
   );
@@ -190,6 +193,39 @@ async function CourseTable({ course }: { course: NonNullable<Competition['course
       <p className="border-t px-4 py-3 text-[14px] text-muted-foreground">
         {t('rules', { hr: course.rules.heartRateLimit, minutes: course.rules.presentationMinutes })}
       </p>
+    </div>
+  );
+}
+
+/** Each endurance competition's timing table, from the standings at the time of the visit. */
+async function Live({ competitions, locale }: { competitions: Competition[]; locale: Locale }) {
+  const standings = await Promise.all(
+    competitions.map((c) =>
+      api
+        .GET('/competitions/{id}/standings', { params: { path: { id: c.id } } })
+        .then(({ data }) => data ?? null)
+        .catch(() => null),
+    ),
+  );
+  const t = await getTranslations('eventPage');
+  return (
+    <div className="grid gap-8">
+      {competitions.map((c, i) => (
+        <section key={c.id} className="grid gap-3" aria-labelledby={`live-${c.id}`}>
+          <CompetitionHeading id={`live-${c.id}`} competition={c} />
+          {standings[i] ? (
+            <LiveTiming
+              standings={standings[i]}
+              competition={
+                c.distanceKm !== null ? `${c.class} · ${t('km', { value: c.distanceKm })}` : c.class
+              }
+              locale={locale}
+            />
+          ) : (
+            <p className="rounded-[10px] border bg-card p-6">{t('liveUnavailable')}</p>
+          )}
+        </section>
+      ))}
     </div>
   );
 }
