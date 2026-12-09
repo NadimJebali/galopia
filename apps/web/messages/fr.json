@@ -45,7 +45,8 @@
     "noMatch": "Aucune épreuve ne correspond à ces filtres",
     "noMatchHint": "Essayez un autre gouvernorat, une autre discipline ou un autre statut.",
     "noResults": "Pas encore de résultats.",
-    "results": "Résultats récents"
+    "results": "Résultats récents",
+    "winner": "Vainqueur : {horse} · {rider}"
   },
   "event": {
     "discipline": {
@@ -199,7 +200,22 @@
       "forbidden": "Votre compte ne peut plus organiser d’événements.",
       "generic": "L’événement n’a pas pu être enregistré. Veuillez réessayer."
     },
-    "view": "Voir la page"
+    "view": "Voir la page",
+    "day": {
+      "title": "Le jour J",
+      "status": {
+        "SCHEDULED": "Programmée",
+        "LIVE": "En cours",
+        "CLOSED": "Clôturée"
+      },
+      "start": "Lancer",
+      "startHint": "Lancer l’épreuve l’affiche en cours ; les temps de course partent de ce moment et les officiels peuvent enregistrer.",
+      "close": "Clôturer",
+      "closeWarning": "Clôturer arrête le chronométrage et publie les résultats définitifs. Les chevaux encore en course sont enregistrés comme n’ayant pas terminé. C’est irréversible.",
+      "closeConfirm": "Clôturer et publier les résultats",
+      "cancel": "Annuler",
+      "failed": "Cela n’a pas fonctionné. Vérifiez la connexion et réessayez."
+    }
   },
   "admin": {
     "title": "Comptes",
@@ -267,7 +283,6 @@
     "finishShort": "Arrivée",
     "gateAt": "{gate} · {km}",
     "holdNote": "À l’arrêt à {gate}, sortie à {time}",
-    "holdNoteNoTime": "À l’arrêt à {gate}",
     "outNote": "Éliminé à {gate} : {reason}",
     "finishedNote": "Arrivé",
     "up": "Gagne {n} place(s) depuis le poste précédent",
@@ -289,7 +304,24 @@
       "DSQ": "disqualifié"
     },
     "liveUnavailable": "Le chronométrage ne peut pas être chargé pour le moment. Veuillez réessayer.",
-    "kmHeader": "Km"
+    "kmHeader": "Km",
+    "cp": "PC{n}",
+    "finalCheckNote": "Au contrôle vétérinaire final",
+    "waitingNote": "Attend les vétérinaires à {gate}",
+    "ftcNote": "N’a pas terminé",
+    "rideTime": "Temps de course",
+    "finalResults": "Résultats définitifs",
+    "notLiveYet": "Le chronométrage commence quand l’organisateur lance l’épreuve.",
+    "horseRecord": "Fiche du cheval",
+    "panelNone": "Rien d’enregistré pour l’instant",
+    "chartHeartRate": "Fréquence cardiaque à chaque contrôle : {values}. Limite {limit} bpm.",
+    "chartSpeed": "Vitesse sur chaque boucle : {values}.",
+    "chartLimit": "limite {limit}",
+    "panelGate": "Poste",
+    "panelArrival": "Arrivée",
+    "panelRecovery": "Récupération",
+    "panelHeartRate": "bpm",
+    "panelSpeed": "km/h"
   },
   "course": {
     "link": "Parcours et règles",
@@ -476,7 +508,7 @@
     "result": "Résultat",
     "entered": "Engagé",
     "withdrawn": "Retiré",
-    "resultsNote": "Les résultats apparaîtront ici une fois les épreuves chronométrées sur Galopia.",
+    "resultsNote": "Les résultats apparaissent ici une fois une épreuve clôturée sur Galopia.",
     "noHistory": "Aucune épreuve sur Galopia pour l’instant.",
     "horses": "Chevaux",
     "next": "Prochains engagements",
@@ -484,7 +516,10 @@
     "past": "Épreuves passées",
     "noPast": "Aucune épreuve passée sur Galopia pour l’instant.",
     "age": "{age, plural, one {# an} other {# ans}}",
-    "sample": "Profil d’exemple, inventé pour la démonstration."
+    "sample": "Profil d’exemple, inventé pour la démonstration.",
+    "place": "{position, selectordinal, one {#er} other {#e}}",
+    "outWith": "Éliminé : {reason}",
+    "speed": "{value} km/h"
   },
   "horseFacts": {
     "breed": {
@@ -606,7 +641,8 @@
       "chooseReason": "Motif…",
       "timesNote": "Les heures sont prises sur ce téléphone au moment où vous touchez.",
       "record": "Enregistrer",
-      "outEarlier": "Éliminé à un poste précédent"
+      "outEarlier": "Éliminé à un poste précédent",
+      "notLive": "L’enregistrement est ouvert pendant l’épreuve : l’organisateur la lance le jour J et la clôture une fois les résultats définitifs."
     }
   }
 }

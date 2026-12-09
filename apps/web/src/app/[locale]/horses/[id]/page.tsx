@@ -97,7 +97,9 @@ async function Horse({ params }: Pick<Props, 'params'>) {
               labelledBy="history"
               locale={locale}
             />
-            <p className="text-[13.5px] text-muted-foreground">{t('resultsNote')}</p>
+            {!horse.history.some((h) => h.result) && (
+              <p className="text-[13.5px] text-muted-foreground">{t('resultsNote')}</p>
+            )}
           </>
         )}
       </section>

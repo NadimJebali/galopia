@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { Discipline } from '../events/events.schemas.js';
 import { Governorate } from '../events/governorates.js';
 import { LocalizedText } from '../localized-text.js';
+import { OutReason } from '../timing/timing.schemas.js';
 
 const Breed = z.enum([
   'PUREBRED_ARABIAN',
@@ -50,7 +51,7 @@ export const HorseSummary = z
 export type HorseSummary = z.infer<typeof HorseSummary>;
 export const HorseList = z.array(HorseSummary);
 
-/** One competition a horse or rider was entered in. Results come with timing. */
+/** One competition a horse or rider was entered in, with its result once final. */
 export const HistoryItem = z
   .object({
     entryId: z.uuid(),
@@ -66,6 +67,17 @@ export const HistoryItem = z
     horse: Named,
     bib: z.number().int().nullable(),
     status: z.enum(['ENTERED', 'WITHDRAWN']),
+    /** The final result, once the competition is closed; null before, or if it didn't start. */
+    result: z
+      .object({
+        position: z.int().nullable(),
+        outcome: z.enum(['FINISHED', 'OUT']),
+        reason: OutReason.nullable(),
+        distanceKm: z.number(),
+        rideTimeMs: z.int().nullable(),
+        averageSpeedKmh: z.number().nullable(),
+      })
+      .nullable(),
   })
   .meta({ id: 'HistoryItem' });
 export type HistoryItem = z.infer<typeof HistoryItem>;

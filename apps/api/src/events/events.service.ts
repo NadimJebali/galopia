@@ -1,4 +1,4 @@
-import type { Event as EventRow } from '@galopia/db';
+import type { LocalizedText, Prisma } from '@galopia/db';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { toCourse, withCourse } from '../course/course.js';
 import { DatabaseService } from '../database/database.service.js';
@@ -30,6 +30,7 @@ export class EventsService {
         status: status && { in: [status].flat() },
       },
       orderBy: { startsAt: order },
+      include: withWinner,
     });
     return rows.map(toEvent);
   }
@@ -39,7 +40,11 @@ export class EventsService {
     const row = await this.db.client.event.findUnique({
       where: { slug },
       include: {
-        competitions: { orderBy: { position: 'asc' }, include: { ...withCourse, ...withEntries } },
+        ...withWinner,
+        competitions: {
+          orderBy: { position: 'asc' },
+          include: { ...withCourse, ...withEntries, ...withWinner.competitions.include },
+        },
       },
     });
     if (!row) throw new NotFoundException('No such event');
@@ -52,6 +57,7 @@ export class EventsService {
         class: c.class,
         distanceKm: c.distanceKm,
         startsAt: c.startsAt.toISOString(),
+        status: c.status,
         course: c.discipline === 'ENDURANCE' ? toCourse(c) : null,
         entries: c.entries.map(toEntry),
       })),
@@ -61,7 +67,28 @@ export class EventsService {
 
 const NO_TEXT = { en: '', fr: '', ar: '' };
 
+/** Each competition's winner, once its results are final. */
+const withWinner = {
+  competitions: {
+    orderBy: { position: 'asc' },
+    include: {
+      results: {
+        where: { position: 1 },
+        include: {
+          entry: {
+            select: { rider: { select: { name: true } }, horse: { select: { name: true } } },
+          },
+        },
+      },
+    },
+  },
+} satisfies Prisma.EventInclude;
+
+type EventRow = Prisma.EventGetPayload<{ include: typeof withWinner }>;
+
 function toEvent(row: EventRow): Event {
+  // The event's winner: the winner of the first competition in its programme with final results.
+  const won = row.competitions.flatMap((c) => c.results)[0];
   return {
     id: row.id,
     slug: row.slug,
@@ -75,5 +102,11 @@ function toEvent(row: EventRow): Event {
     endsAt: row.endsAt?.toISOString() ?? null,
     status: row.status,
     isSample: row.isSample,
+    winner: won
+      ? {
+          horse: won.entry.horse.name as LocalizedText,
+          rider: won.entry.rider.name as LocalizedText,
+        }
+      : null,
   };
 }

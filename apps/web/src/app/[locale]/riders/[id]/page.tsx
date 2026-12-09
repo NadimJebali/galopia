@@ -84,7 +84,9 @@ async function Rider({ params }: Pick<Props, 'params'>) {
           ) : (
             <>
               <HistoryTable items={past} partner="horse" labelledBy="past" locale={locale} />
-              <p className="text-[13.5px] text-muted-foreground">{t('resultsNote')}</p>
+              {!past.some((h) => h.result) && (
+                <p className="text-[13.5px] text-muted-foreground">{t('resultsNote')}</p>
+              )}
             </>
           )}
         </section>

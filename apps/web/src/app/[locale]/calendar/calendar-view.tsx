@@ -1,4 +1,4 @@
-import { MapPin, X } from 'lucide-react';
+import { MapPin, Medal, X } from 'lucide-react';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { connection } from 'next/server';
 import { DisciplineTag, DISCIPLINE_COLOUR, StatusChip } from '@/components/event-labels';
@@ -318,7 +318,7 @@ async function Months({
 }
 
 async function EventRow({ event, locale }: { event: ApiEvent; locale: Locale }) {
-  const g = await getTranslations('governorates');
+  const [g, t] = await Promise.all([getTranslations('governorates'), getTranslations('calendar')]);
   const live = event.status === 'LIVE';
   return (
     <article
@@ -367,8 +367,14 @@ async function EventRow({ event, locale }: { event: ApiEvent; locale: Locale }) 
           </span>
         </p>
       </div>
-      <div className="justify-self-end max-sm:col-start-2 max-sm:justify-self-start">
+      <div className="grid justify-items-end gap-1.5 max-sm:col-start-2 max-sm:justify-items-start">
         <StatusChip status={event.status} />
+        {event.winner && (
+          <span className="inline-flex items-center gap-1.5 text-[13.5px] font-semibold">
+            <Medal aria-hidden="true" className="size-4 text-gold-text dark:text-gold" />
+            {t('winner', { horse: event.winner.horse[locale], rider: event.winner.rider[locale] })}
+          </span>
+        )}
       </div>
     </article>
   );

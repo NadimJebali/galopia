@@ -72,6 +72,7 @@ function toOrganiserEvent(row: Row): OrganiserEvent {
       class: c.class,
       distanceKm: c.distanceKm,
       startsAt: toTunisLocal(c.startsAt),
+      status: c.status,
     })),
   };
 }

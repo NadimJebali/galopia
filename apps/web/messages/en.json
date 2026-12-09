@@ -45,7 +45,8 @@
     "noMatch": "No events match these filters",
     "noMatchHint": "Try another governorate, discipline or status.",
     "noResults": "No results yet.",
-    "results": "Recent results"
+    "results": "Recent results",
+    "winner": "Won by {horse} · {rider}"
   },
   "event": {
     "discipline": {
@@ -199,7 +200,22 @@
       "forbidden": "Your account can no longer organise events.",
       "generic": "The event could not be saved. Please try again."
     },
-    "view": "View page"
+    "view": "View page",
+    "day": {
+      "title": "On the day",
+      "status": {
+        "SCHEDULED": "Scheduled",
+        "LIVE": "Live",
+        "CLOSED": "Closed"
+      },
+      "start": "Start",
+      "startHint": "Starting shows the competition as live; ride times count from that moment, and officials can record.",
+      "close": "Close",
+      "closeWarning": "Closing stops timing and publishes the final results. Horses still on the course are recorded as not completing. This can’t be undone.",
+      "closeConfirm": "Close and publish the results",
+      "cancel": "Cancel",
+      "failed": "That didn’t work. Check the connection and try again."
+    }
   },
   "admin": {
     "title": "Accounts",
@@ -267,7 +283,6 @@
     "finishShort": "Finish",
     "gateAt": "{gate} · {km}",
     "holdNote": "On hold at {gate}, out at {time}",
-    "holdNoteNoTime": "On hold at {gate}",
     "outNote": "Out at {gate}: {reason}",
     "finishedNote": "Finished",
     "up": "Up {n} since the previous gate",
@@ -289,7 +304,24 @@
       "DSQ": "disqualified"
     },
     "liveUnavailable": "The live timing can’t be loaded right now. Please try again.",
-    "kmHeader": "Km"
+    "kmHeader": "Km",
+    "cp": "CP{n}",
+    "finalCheckNote": "At the final vet check",
+    "waitingNote": "Waiting for the vets at {gate}",
+    "ftcNote": "Did not complete",
+    "rideTime": "Ride time",
+    "finalResults": "Final results",
+    "notLiveYet": "Timing starts when the organiser starts the competition.",
+    "horseRecord": "Horse record",
+    "panelNone": "Nothing recorded yet",
+    "chartHeartRate": "Heart rate at each vet gate: {values}. Limit {limit} bpm.",
+    "chartSpeed": "Speed on each loop: {values}.",
+    "chartLimit": "limit {limit}",
+    "panelGate": "Gate",
+    "panelArrival": "Arrived",
+    "panelRecovery": "Recovery",
+    "panelHeartRate": "bpm",
+    "panelSpeed": "km/h"
   },
   "course": {
     "link": "Course and rules",
@@ -476,7 +508,7 @@
     "result": "Result",
     "entered": "Entered",
     "withdrawn": "Withdrawn",
-    "resultsNote": "Results will appear here once competitions are timed on Galopia.",
+    "resultsNote": "Results appear here once a competition is closed on Galopia.",
     "noHistory": "No competitions on Galopia yet.",
     "horses": "Horses",
     "next": "Entered next",
@@ -484,7 +516,10 @@
     "past": "Past competitions",
     "noPast": "No past competitions on Galopia yet.",
     "age": "{age, plural, one {# year} other {# years}}",
-    "sample": "Sample profile, invented for the demo."
+    "sample": "Sample profile, invented for the demo.",
+    "place": "{position, selectordinal, one {#st} two {#nd} few {#rd} other {#th}}",
+    "outWith": "Out: {reason}",
+    "speed": "{value} km/h"
   },
   "horseFacts": {
     "breed": {
@@ -606,7 +641,8 @@
       "chooseReason": "Reason…",
       "timesNote": "Times are taken from this phone when you tap.",
       "record": "Record",
-      "outEarlier": "Out at an earlier gate"
+      "outEarlier": "Out at an earlier gate",
+      "notLive": "Recording opens while the competition is live: the organiser starts it on the day, and closes it once results are final."
     }
   }
 }

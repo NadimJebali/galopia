@@ -33,6 +33,9 @@ export class OrganiserCourseService {
     input: CourseInput,
   ): Promise<Course> {
     const existing = await this.competition(organiserId, eventId, competitionId);
+    if (existing.status === 'CLOSED') {
+      throw new BadRequestException('A closed competition’s course and rules can’t change');
+    }
     checkCourse(existing, input);
 
     const loopIds = new Set(existing.loops.map((l) => l.id));
