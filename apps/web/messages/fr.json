@@ -15,7 +15,8 @@
     "accountMenu": "Menu du compte : {name}",
     "signOut": "Se déconnecter",
     "organiserArea": "Espace organisateur",
-    "admin": "Administration"
+    "admin": "Administration",
+    "officialArea": "Vos postes"
   },
   "calendar": {
     "title": "Calendrier",
@@ -466,6 +467,63 @@
       "DARK_BAY": "Bai brun",
       "CHESTNUT": "Alezan",
       "BLACK": "Noir"
+    }
+  },
+  "officials": {
+    "gate": {
+      "CHECKPOINT": "Point de contrôle",
+      "VET_GATE": "Contrôle vétérinaire",
+      "FINISH": "Arrivée"
+    },
+    "gateAt": "{gate} · {distance}",
+    "loading": "Chargement…",
+    "organiser": {
+      "link": "Officiels",
+      "title": "Officiels",
+      "coverage": "{covered} sur {total} postes couverts",
+      "noGates": "Définissez d’abord le parcours : les officiels sont affectés à ses postes.",
+      "courseLink": "Parcours et règles",
+      "covered": "Couvert",
+      "notCovered": "Non couvert",
+      "noOfficial": "Aucun officiel pour l’instant",
+      "invited": "Invité",
+      "accepted": "Accepté",
+      "remove": "Retirer",
+      "removeLabel": "Retirer {official}",
+      "removeFailed": "L’officiel n’a pas pu être retiré. Veuillez réessayer.",
+      "invite": {
+        "title": "Inviter un officiel",
+        "hint": "Il reçoit un SMS avec un lien. En se connectant avec ce numéro, il peut accepter.",
+        "number": "Numéro de mobile",
+        "gate": "Poste",
+        "submit": "Envoyer l’invitation",
+        "badNumber": "Saisissez un numéro de mobile tunisien : 8 chiffres, par exemple 98 765 432.",
+        "taken": "Ce numéro est déjà invité pour cette épreuve.",
+        "failed": "L’invitation n’a pas pu être envoyée. Veuillez réessayer.",
+        "sent": "Invitation envoyée au {number}."
+      }
+    },
+    "mine": {
+      "title": "Vos postes",
+      "intro": "Les invitations à officier, et les postes que vous avez acceptés.",
+      "invitations": "Invitations",
+      "gates": "Acceptés",
+      "accept": "Accepter",
+      "acceptFailed": "L’invitation n’a pas pu être acceptée. Veuillez réessayer.",
+      "open": "Ouvrir le poste",
+      "none": "Aucune invitation pour le {number}. Demandez à l’organisateur d’inviter ce numéro.",
+      "noPhone": "Les invitations sont envoyées à un numéro de mobile. Connectez-vous avec le numéro invité par l’organisateur.",
+      "unavailable": "Vos postes ne peuvent pas être chargés pour le moment. Veuillez réessayer."
+    },
+    "gatePage": {
+      "expected": "Chevaux attendus",
+      "bib": "Dossard",
+      "rider": "Cavalier",
+      "horse": "Cheval",
+      "withdrawn": "Retiré",
+      "noEntries": "Aucun engagé pour l’instant.",
+      "notAssigned": "Vous n’êtes pas affecté à ce poste.",
+      "back": "Vos postes"
     }
   }
 }

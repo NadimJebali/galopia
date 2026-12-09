@@ -123,6 +123,7 @@ export function EventForm({
 }) {
   const t = useTranslations('organiser');
   const tc = useTranslations('course');
+  const to = useTranslations('officials.organiser');
   const te = useTranslations('entries');
   const locale = useLocale();
   const [draft, setDraft] = useState(() => toDraft(event));
@@ -344,6 +345,14 @@ export function EventForm({
                       className="text-link hover:underline"
                     >
                       {tc('link')}
+                    </Link>
+                  )}
+                  {c.discipline === 'ENDURANCE' && (
+                    <Link
+                      href={`/organiser/events/${event.id}/competitions/${c.id}/officials`}
+                      className="text-link hover:underline"
+                    >
+                      {to('link')}
                     </Link>
                   )}
                   <Link

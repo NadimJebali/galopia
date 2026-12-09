@@ -105,3 +105,22 @@ test('a forgotten password is reset through the emailed link, in French', async 
   await page.getByRole('button', { name: 'Se connecter' }).click();
   await expect(page).toHaveURL(/\/fr$/);
 });
+
+test('signing in returns to the page that asked for it, but never to another site', async ({
+  page,
+}) => {
+  const email = unique();
+  await createAccount(page, email);
+  for (const [next, landing] of [
+    ['/calendar', /\/en\/calendar$/],
+    ['//example.com', /\/en$/],
+  ] as const) {
+    await accountMenu(page).click();
+    await page.getByRole('menuitem', { name: 'Sign out' }).click();
+    await page.goto(`/en/sign-in?next=${encodeURIComponent(next)}`);
+    await field(page, 'Email').fill(email);
+    await field(page, 'Password').fill('saddle-up-42');
+    await page.getByRole('button', { name: 'Sign in' }).click();
+    await expect(page).toHaveURL(landing);
+  }
+});

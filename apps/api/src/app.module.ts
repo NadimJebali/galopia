@@ -8,6 +8,7 @@ import { DatabaseModule } from './database/database.module.js';
 import { EventsModule } from './events/events.module.js';
 import { EntriesModule } from './entries/entries.module.js';
 import { ProfilesModule } from './profiles/profiles.module.js';
+import { OfficialsModule } from './officials/officials.module.js';
 import { OrganiserModule } from './organiser/organiser.module.js';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
@@ -28,6 +29,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     OrganiserModule,
     EntriesModule,
     ProfilesModule,
+    OfficialsModule,
     AdminModule,
   ],
   controllers: [AppController],

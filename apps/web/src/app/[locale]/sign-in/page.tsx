@@ -12,14 +12,9 @@ export default function SignInPage() {
     <AuthLayout>
       <ModeSwitch current="sign-in" />
       <h1 className="text-[32px] leading-tight font-bold">{t('welcomeBack')}</h1>
-      <MethodTabs
-        email={
-          <Suspense>
-            <SignInForm />
-          </Suspense>
-        }
-        phone={<PhoneCodeForm />}
-      />
+      <Suspense>
+        <MethodTabs email={<SignInForm />} phone={<PhoneCodeForm />} />
+      </Suspense>
     </AuthLayout>
   );
 }

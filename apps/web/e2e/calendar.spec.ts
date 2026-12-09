@@ -58,7 +58,7 @@ test('the Arabic calendar is in Arabic, with Western digits', async ({ page }) =
 
 test('sample events are labelled as sample data', async ({ page }) => {
   await page.goto('/fr/calendar');
-  await expect(page.getByText('Données fictives')).toBeVisible();
+  await expect(page.getByRole('main').getByText('Données fictives')).toBeVisible();
 });
 
 test('mixed Latin text such as "CEI 2*" keeps its order in Arabic', async ({ page }) => {

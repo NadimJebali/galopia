@@ -15,7 +15,8 @@
     "accountMenu": "Account menu: {name}",
     "signOut": "Sign out",
     "organiserArea": "Organiser area",
-    "admin": "Admin"
+    "admin": "Admin",
+    "officialArea": "Your gates"
   },
   "calendar": {
     "title": "Calendar",
@@ -466,6 +467,63 @@
       "DARK_BAY": "Dark bay",
       "CHESTNUT": "Chestnut",
       "BLACK": "Black"
+    }
+  },
+  "officials": {
+    "gate": {
+      "CHECKPOINT": "Checkpoint",
+      "VET_GATE": "Vet gate",
+      "FINISH": "Finish"
+    },
+    "gateAt": "{gate} · {distance}",
+    "loading": "Loading…",
+    "organiser": {
+      "link": "Officials",
+      "title": "Officials",
+      "coverage": "{covered} of {total} gates covered",
+      "noGates": "Set the course first: officials are assigned to its gates.",
+      "courseLink": "Course and rules",
+      "covered": "Covered",
+      "notCovered": "Not covered",
+      "noOfficial": "No official yet",
+      "invited": "Invited",
+      "accepted": "Accepted",
+      "remove": "Remove",
+      "removeLabel": "Remove {official}",
+      "removeFailed": "The official could not be removed. Please try again.",
+      "invite": {
+        "title": "Invite an official",
+        "hint": "They get a text message with a link. Signing in with this number lets them accept.",
+        "number": "Mobile number",
+        "gate": "Gate",
+        "submit": "Send invitation",
+        "badNumber": "Enter a Tunisian mobile number: 8 digits, such as 98 765 432.",
+        "taken": "This number is already invited to this competition.",
+        "failed": "The invitation could not be sent. Please try again.",
+        "sent": "Invitation sent to {number}."
+      }
+    },
+    "mine": {
+      "title": "Your gates",
+      "intro": "Invitations to officiate, and the gates you have accepted.",
+      "invitations": "Invitations",
+      "gates": "Accepted",
+      "accept": "Accept",
+      "acceptFailed": "The invitation could not be accepted. Please try again.",
+      "open": "Open the gate",
+      "none": "No invitations for {number}. Ask the organiser to invite this number.",
+      "noPhone": "Invitations go to a mobile number. Sign in with the number the organiser invited.",
+      "unavailable": "Your gates can’t be loaded right now. Please try again."
+    },
+    "gatePage": {
+      "expected": "Horses expected",
+      "bib": "Bib",
+      "rider": "Rider",
+      "horse": "Horse",
+      "withdrawn": "Withdrawn",
+      "noEntries": "No entries yet.",
+      "notAssigned": "You are not assigned to this gate.",
+      "back": "Your gates"
     }
   }
 }

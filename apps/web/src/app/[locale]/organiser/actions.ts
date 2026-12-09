@@ -12,6 +12,7 @@ import {
   type EntryProblem,
   type EventInput,
   type ImportReport,
+  type OfficialInvite,
 } from '@/lib/api/client';
 
 /**
@@ -124,6 +125,39 @@ export async function changeEntry(
     body: change,
   });
   if (response.status === 409) return 'bibTaken';
+  if (!response.ok) return 'failed';
+  refresh();
+  return null;
+}
+
+const officialsPath = '/organiser/events/{id}/competitions/{competitionId}/officials';
+
+/** Invites a number to a gate; the API texts it. */
+export async function inviteOfficial(
+  eventId: string,
+  competitionId: string,
+  invite: OfficialInvite,
+): Promise<'taken' | 'failed' | null> {
+  const api = await apiAsVisitor();
+  const { response } = await api.POST(officialsPath, {
+    ...at(eventId, competitionId),
+    body: invite,
+  });
+  if (response.status === 409) return 'taken';
+  if (!response.ok) return 'failed';
+  refresh();
+  return null;
+}
+
+export async function removeOfficial(
+  eventId: string,
+  competitionId: string,
+  assignmentId: string,
+): Promise<'failed' | null> {
+  const api = await apiAsVisitor();
+  const { response } = await api.DELETE(`${officialsPath}/{assignmentId}`, {
+    params: { path: { id: eventId, competitionId, assignmentId } },
+  });
   if (!response.ok) return 'failed';
   refresh();
   return null;
