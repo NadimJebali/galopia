@@ -177,7 +177,7 @@ describe('standings', () => {
         r.rec('C', 'ARRIVAL', '09:40'),
         r.rec('C', 'PRESENTATION', '09:55'),
         r.rec('C', 'HEART_RATE', '09:55', { heartRate: 70 }),
-        r.rec('C', 'RESULT', '09:56', { result: 'OUT', reason: 'ME' }),
+        r.rec('C', 'RESULT', '09:56', { result: 'OUT', reason: 'FTQ_ME' }),
         r.rec('A', 'DEPARTURE', '09:56'),
         r.rec('B', 'DEPARTURE', '10:00'),
       ])
@@ -214,7 +214,7 @@ describe('standings', () => {
     expect(C).toMatchObject({
       position: null,
       state: 'OUT',
-      reason: 'ME',
+      reason: 'FTQ_ME',
       outAtGateId: r.gate('VET_GATE'),
       distanceKm: 40,
       lastHeartRate: 70,

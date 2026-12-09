@@ -255,7 +255,7 @@
     "rest": "Repos",
     "vetGate": "Contrôle vétérinaire {n}",
     "finish": "Arrivée",
-    "rules": "Limite cardiaque {hr} bpm, présentation aux vétérinaires dans les {minutes} minutes après l’arrivée.",
+    "rules": "Limite cardiaque {hr} bpm. Présentation aux vétérinaires dans les {minutes} minutes après l’arrivée au vet-gate, et dans les {final} minutes à l’inspection finale.",
     "noCourse": "Le parcours de cette épreuve n’est pas encore publié.",
     "noCourses": "Aucun parcours n’est encore publié pour cet événement.",
     "sample": "Événement d’exemple, inventé pour la démonstration.",
@@ -295,13 +295,22 @@
     "legendHigh": "{from}–{to}, proche de la limite",
     "legendRecovery": "Le temps sous chaque valeur est la récupération",
     "reasons": {
-      "GA": "allures irrégulières",
-      "ME": "métabolique",
-      "GA_ME": "allures irrégulières et métabolique",
+      "FTQ_GA": "allures irrégulières",
+      "FTQ_ME": "métabolique",
+      "FTQ_GA_ME": "allures irrégulières et métabolique",
+      "FTQ_MI": "blessure mineure",
+      "FTQ_SI_MUSCU": "blessure grave, musculo-squelettique",
+      "FTQ_SI_META": "atteinte grave, métabolique",
+      "FTQ_CI": "blessure catastrophique",
+      "FTQ_SP": "au-delà de la vitesse maximale",
+      "FTQ_OT": "hors délai",
+      "FTQ_FTC": "parcours non terminé",
       "RET": "abandon",
-      "FTC": "parcours non terminé",
-      "OT": "hors délai",
-      "DSQ": "disqualifié"
+      "DSQ_LP": "disqualifié, présentation tardive",
+      "DSQ_HA": "disqualifié, maltraitance du cheval",
+      "DSQ_HYPO": "disqualifié, hyposensibilité",
+      "DSQ_UW": "disqualifié, poids insuffisant",
+      "DSQ_HNP": "disqualifié, cheval non présenté"
     },
     "liveUnavailable": "Le chronométrage ne peut pas être chargé pour le moment. Veuillez réessayer.",
     "kmHeader": "Km",
@@ -321,12 +330,14 @@
     "panelArrival": "Arrivée",
     "panelRecovery": "Récupération",
     "panelHeartRate": "bpm",
-    "panelSpeed": "km/h"
+    "panelSpeed": "km/h",
+    "maxSpeedRule": "Aucune boucle à plus de {speed} km/h.",
+    "timeLimitRule": "Temps limite {time} de course."
   },
   "course": {
     "link": "Parcours et règles",
     "title": "Parcours et règles",
-    "defaultsNote": "Les règles partent de valeurs par défaut qui ne sont pas encore vérifiées par rapport au règlement d’endurance FEI en vigueur. Vérifiez-les avant l’événement.",
+    "defaultsNote": "Les règles partent du règlement d’endurance de la FEI (janvier 2026). Modifiez-les pour cette épreuve si son avant-programme diffère.",
     "loops": "Boucles",
     "loopsHint": "Dans l’ordre. Chaque boucle se termine par un contrôle vétérinaire ; la dernière par l’arrivée.",
     "loop": "Boucle {n}",
@@ -343,7 +354,7 @@
     "remove": "Retirer",
     "rules": "Règles",
     "heartRate": "Limite cardiaque (bpm)",
-    "presentation": "Délai de présentation (minutes)",
+    "presentation": "Délai de présentation au vet-gate (minutes)",
     "defaultValue": "Par défaut : {value}",
     "save": "Enregistrer le parcours",
     "cancel": "Annuler",
@@ -355,10 +366,15 @@
       "checkpoint": "Chaque point de contrôle doit précéder l’arrivée et ne pas tomber sur un contrôle vétérinaire.",
       "checkpointTwice": "Deux points de contrôle sont à la même distance.",
       "rest": "Les repos doivent durer entre 0 et 120 minutes.",
-      "rules": "La limite cardiaque doit être entre 40 et 80 bpm, et le délai de présentation entre 5 et 60 minutes.",
+      "rules": "La limite cardiaque doit être entre 40 et 80 bpm, les délais de présentation entre 5 et 60 minutes, une vitesse maximale entre 8 et 40 km/h, et un temps limite entre 30 et 1 440 minutes.",
       "noDistance": "Donnez une distance à l’épreuve dans le formulaire de l’événement avant son parcours.",
       "generic": "Le parcours n’a pas pu être enregistré. Veuillez réessayer."
-    }
+    },
+    "finalPresentation": "Délai de présentation à l’inspection finale (minutes)",
+    "maxSpeed": "Vitesse maximale par boucle (km/h)",
+    "timeLimit": "Temps limite (minutes de course)",
+    "optional": "Facultatif : laissez vide s’il n’y en a pas.",
+    "holdWarning": "La FEI demande, pour une épreuve 2* ou 3*, au moins un repos de 50 minutes ou plus."
   },
   "entries": {
     "link": "Engagés",
@@ -627,22 +643,42 @@
         "kindNotAtGate": "ce poste n’enregistre pas cela",
         "heartRateMissing": "la fréquence cardiaque manque",
         "resultMissing": "le résultat manque",
-        "reasonMissing": "choisissez un motif"
+        "reasonMissing": "choisissez un motif",
+        "presentationLimit": "plus de présentation possible"
       },
       "reasons": {
-        "GA": "Allures irrégulières",
-        "ME": "Métabolique",
-        "GA_ME": "Allures et métabolique",
+        "FTQ_GA": "Allures irrégulières",
+        "FTQ_ME": "Métabolique",
+        "FTQ_GA_ME": "Allures et métabolique",
+        "FTQ_MI": "Blessure mineure",
+        "FTQ_SI_MUSCU": "Blessure grave, musculo-squelettique",
+        "FTQ_SI_META": "Atteinte grave, métabolique",
+        "FTQ_CI": "Blessure catastrophique",
+        "FTQ_SP": "Au-delà de la vitesse maximale",
+        "FTQ_OT": "Hors délai",
+        "FTQ_FTC": "Parcours non terminé",
         "RET": "Abandon",
-        "FTC": "Parcours non terminé",
-        "OT": "Hors délai",
-        "DSQ": "Disqualifié"
+        "DSQ_LP": "Présentation tardive",
+        "DSQ_HA": "Maltraitance du cheval",
+        "DSQ_HYPO": "Hyposensibilité",
+        "DSQ_UW": "Poids insuffisant",
+        "DSQ_HNP": "Cheval non présenté"
       },
       "chooseReason": "Motif…",
       "timesNote": "Les heures sont prises sur ce téléphone au moment où vous touchez.",
       "record": "Enregistrer",
       "outEarlier": "Éliminé à un poste précédent",
-      "notLive": "L’enregistrement est ouvert pendant l’épreuve : l’organisateur la lance le jour J et la clôture une fois les résultats définitifs."
+      "notLive": "L’enregistrement est ouvert pendant l’épreuve : l’organisateur la lance le jour J et la clôture une fois les résultats définitifs.",
+      "reasonGroups": {
+        "FTQ": "Non qualifié",
+        "RET": "Abandon",
+        "DSQ": "Disqualifié"
+      },
+      "overLimit": "Au-delà de {limit} bpm : une présentation de plus, dans le délai",
+      "hrAgainLabel": "Nouvelle fréquence cardiaque (bpm) : dossard {bib}",
+      "presentedAgainLabel": "Représenté : dossard {bib}",
+      "presentedAgainButton": "Représenté",
+      "reinspection": "Contre-visite à faire pendant le repos"
     }
   }
 }

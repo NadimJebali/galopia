@@ -5,6 +5,7 @@ import type { Locale } from '@/i18n/routing';
 import type { HistoryItem } from '@/lib/api/client';
 import { formatDuration } from '@/lib/durations';
 import { formatDate, hasStarted } from '@/lib/dates';
+import { describeReason } from '@/lib/fei';
 import { cn } from '@/lib/utils';
 
 export function Breadcrumb({
@@ -163,9 +164,11 @@ function Result({ result: r }: { result: NonNullable<HistoryItem['result']> }) {
   if (r.outcome === 'OUT') {
     return (
       <span className="text-muted-foreground">
-        {r.reason === 'FTC'
-          ? te('ftcNote')
-          : t('outWith', { reason: r.reason ? te(`reasons.${r.reason}`) : '' })}
+        {r.reason === 'FTQ_FTC'
+          ? describeReason(te('ftcNote'), r.reason)
+          : t('outWith', {
+              reason: r.reason ? describeReason(te(`reasons.${r.reason}`), r.reason) : '',
+            })}
       </span>
     );
   }

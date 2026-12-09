@@ -529,10 +529,16 @@ export interface components {
             rules: {
                 heartRateLimit: number;
                 presentationMinutes: number;
+                finalPresentationMinutes: number;
+                maxSpeedKmh: number | null;
+                timeLimitMinutes: number | null;
             };
             defaults: {
                 heartRateLimit: number;
                 presentationMinutes: number;
+                finalPresentationMinutes: number;
+                maxSpeedKmh: number | null;
+                timeLimitMinutes: number | null;
                 restMinutes: number;
             };
             loops: {
@@ -657,6 +663,12 @@ export interface components {
             rules: {
                 heartRateLimit: number;
                 presentationMinutes: number;
+                /** @default 20 */
+                finalPresentationMinutes: number;
+                /** @default null */
+                maxSpeedKmh: number | null;
+                /** @default null */
+                timeLimitMinutes: number | null;
             };
         };
         ImportReport: {
@@ -796,7 +808,7 @@ export interface components {
                 /** @enum {string} */
                 outcome: "FINISHED" | "OUT";
                 /** @enum {string|null} */
-                reason: "GA" | "ME" | "GA_ME" | "RET" | "FTC" | "OT" | "DSQ" | null;
+                reason: "FTQ_GA" | "FTQ_ME" | "FTQ_GA_ME" | "FTQ_MI" | "FTQ_SI_MUSCU" | "FTQ_SI_META" | "FTQ_CI" | "FTQ_SP" | "FTQ_OT" | "FTQ_FTC" | "RET" | "DSQ_LP" | "DSQ_HA" | "DSQ_HYPO" | "DSQ_UW" | "DSQ_HNP" | null;
                 distanceKm: number;
                 rideTimeMs: number | null;
                 averageSpeedKmh: number | null;
@@ -933,7 +945,7 @@ export interface components {
             /** @enum {string} */
             result?: "PASS" | "OUT";
             /** @enum {string} */
-            reason?: "GA" | "ME" | "GA_ME" | "RET" | "FTC" | "OT" | "DSQ";
+            reason?: "FTQ_GA" | "FTQ_ME" | "FTQ_GA_ME" | "FTQ_MI" | "FTQ_SI_MUSCU" | "FTQ_SI_META" | "FTQ_CI" | "FTQ_SP" | "FTQ_OT" | "FTQ_FTC" | "RET" | "DSQ_LP" | "DSQ_HA" | "DSQ_HYPO" | "DSQ_UW" | "DSQ_HNP";
         };
         GateRecordReceipt: {
             results: {
@@ -942,7 +954,7 @@ export interface components {
                 /** @enum {string} */
                 status: "stored" | "duplicate" | "rejected";
                 /** @enum {string} */
-                problem?: "idTaken" | "entryUnknown" | "entryWithdrawn" | "kindNotAtGate" | "heartRateMissing" | "resultMissing" | "reasonMissing";
+                problem?: "idTaken" | "entryUnknown" | "entryWithdrawn" | "kindNotAtGate" | "heartRateMissing" | "resultMissing" | "reasonMissing" | "presentationLimit";
             }[];
             /** Format: date-time */
             serverTime: string;
@@ -960,6 +972,7 @@ export interface components {
             closedAt: string | null;
             heartRateLimit: number;
             presentationMinutes: number;
+            finalPresentationMinutes: number;
             gates: {
                 /** Format: uuid */
                 id: string;
@@ -992,7 +1005,7 @@ export interface components {
             /** @enum {string} */
             state: "NOT_STARTED" | "RIDING" | "ON_HOLD" | "FINISHED" | "OUT";
             /** @enum {string|null} */
-            reason: "GA" | "ME" | "GA_ME" | "RET" | "FTC" | "OT" | "DSQ" | null;
+            reason: "FTQ_GA" | "FTQ_ME" | "FTQ_GA_ME" | "FTQ_MI" | "FTQ_SI_MUSCU" | "FTQ_SI_META" | "FTQ_CI" | "FTQ_SP" | "FTQ_OT" | "FTQ_FTC" | "RET" | "DSQ_LP" | "DSQ_HA" | "DSQ_HYPO" | "DSQ_UW" | "DSQ_HNP" | null;
             /** Format: uuid */
             outAtGateId: string | null;
             distanceKm: number;
@@ -1017,9 +1030,11 @@ export interface components {
             /** @enum {string|null} */
             result: "PASS" | "OUT" | null;
             /** @enum {string|null} */
-            reason: "GA" | "ME" | "GA_ME" | "RET" | "FTC" | "OT" | "DSQ" | null;
+            reason: "FTQ_GA" | "FTQ_ME" | "FTQ_GA_ME" | "FTQ_MI" | "FTQ_SI_MUSCU" | "FTQ_SI_META" | "FTQ_CI" | "FTQ_SP" | "FTQ_OT" | "FTQ_FTC" | "RET" | "DSQ_LP" | "DSQ_HA" | "DSQ_HYPO" | "DSQ_UW" | "DSQ_HNP" | null;
             /** Format: date-time */
             departure: string | null;
+            presentations: number;
+            reinspection: boolean;
             speedKmh: number | null;
         };
         CompetitionState: {

@@ -197,7 +197,15 @@ async function CourseTable({ course }: { course: NonNullable<Competition['course
         </tbody>
       </table>
       <p className="border-t px-4 py-3 text-[14px] text-muted-foreground">
-        {t('rules', { hr: course.rules.heartRateLimit, minutes: course.rules.presentationMinutes })}
+        {t('rules', {
+          hr: course.rules.heartRateLimit,
+          minutes: course.rules.presentationMinutes,
+          final: course.rules.finalPresentationMinutes,
+        })}
+        {course.rules.maxSpeedKmh !== null &&
+          ` ${t('maxSpeedRule', { speed: course.rules.maxSpeedKmh })}`}
+        {course.rules.timeLimitMinutes !== null &&
+          ` ${t('timeLimitRule', { time: hoursMinutes(course.rules.timeLimitMinutes) })}`}
       </p>
     </div>
   );
@@ -331,4 +339,9 @@ async function CompetitionHeading({
       {c.distanceKm !== null && <> · {t('km', { value: c.distanceKm })}</>}
     </h2>
   );
+}
+
+/** 450 minutes as "7:30". */
+function hoursMinutes(minutes: number) {
+  return `${Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, '0')}`;
 }

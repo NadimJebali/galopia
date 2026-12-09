@@ -22,7 +22,13 @@ type Options = {
   /** Loops in order; the default is 40 km with 40 minutes' rest, then 40 km to the finish. */
   loops?: { distanceKm: number; restMinutes: number }[];
   checkpoints?: { distanceKm: number }[];
-  rules?: { heartRateLimit: number; presentationMinutes: number };
+  rules?: {
+    heartRateLimit: number;
+    presentationMinutes: number;
+    finalPresentationMinutes?: number;
+    maxSpeedKmh?: number | null;
+    timeLimitMinutes?: number | null;
+  };
   /** Start the competition (the default), as the organiser does on the day. */
   start?: boolean;
 };

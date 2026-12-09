@@ -56,27 +56,29 @@ enum CompetitionStatus {
 
 /// One class run at an event, such as the 120 km CEI 2* ride or a 1.20 m jumping class.
 model Competition {
-  id                  String               @id @default(uuid()) @db.Uuid
-  eventId             String               @db.Uuid
-  event               Event                @relation(fields: [eventId], references: [id], onDelete: Cascade)
-  position            Int // order in the event's programme
-  discipline          Discipline
-  class               String // as the organiser writes it, e.g. "CEI 2*", "1.20 m", "Maiden"
-  distanceKm          Float?
-  startsAt            DateTime             @db.Timestamptz // as planned
-  status              CompetitionStatus    @default(SCHEDULED)
-  startedAt           DateTime?            @db.Timestamptz // when the organiser started it: ride times count from here
-  closedAt            DateTime?            @db.Timestamptz
-  /// Endurance rules. The defaults (apps/api/src/course/course.rules.ts) still need checking
-  /// against the current FEI Endurance Rules.
-  heartRateLimit      Int                  @default(64) // bpm, at every vet gate and the finish
-  presentationMinutes Int                  @default(15) // from arrival to presentation to the vets
-  loops               Loop[]
-  gates               Gate[]
-  entries             Entry[]
-  officials           OfficialAssignment[]
-  records             GateRecord[]
-  results             EnduranceResult[]
+  id                       String               @id @default(uuid()) @db.Uuid
+  eventId                  String               @db.Uuid
+  event                    Event                @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  position                 Int // order in the event's programme
+  discipline               Discipline
+  class                    String // as the organiser writes it, e.g. "CEI 2*", "1.20 m", "Maiden"
+  distanceKm               Float?
+  startsAt                 DateTime             @db.Timestamptz // as planned
+  status                   CompetitionStatus    @default(SCHEDULED)
+  startedAt                DateTime?            @db.Timestamptz // when the organiser started it: ride times count from here
+  closedAt                 DateTime?            @db.Timestamptz
+  /// Endurance rules, defaulting to the FEI Endurance Rules (apps/api/src/course/course.rules.ts).
+  heartRateLimit           Int                  @default(64) // bpm, at every vet gate and the finish
+  presentationMinutes      Int                  @default(15) // from arrival to presentation, at vet gates
+  finalPresentationMinutes Int                  @default(20) // the same at the final inspection
+  maxSpeedKmh              Float? // optional: a loop ridden faster fails to qualify (FTQ-SP)
+  timeLimitMinutes         Int? // optional: ride time allowed to finish (FTQ-OT beyond it)
+  loops                    Loop[]
+  gates                    Gate[]
+  entries                  Entry[]
+  officials                OfficialAssignment[]
+  records                  GateRecord[]
+  results                  EnduranceResult[]
 
   @@index([eventId, position])
 }
@@ -345,14 +347,25 @@ enum GateResult {
 }
 
 /// FEI endurance codes for a horse that is out.
+/// FEI Endurance result codes (Annex 3). FTQ (failed to qualify) always comes with its reason;
+/// DSQ with its sub-reason. Shown as "FTQ-GA", "FTQ-GA+ME", "DSQ-LP" and so on.
 enum OutReason {
-  GA // failed to qualify: irregular gait
-  ME // failed to qualify: metabolic
-  GA_ME // both
+  FTQ_GA // irregular gait
+  FTQ_ME // metabolic
+  FTQ_GA_ME // irregular gait and metabolic
+  FTQ_MI // minor injury
+  FTQ_SI_MUSCU // serious musculoskeletal injury
+  FTQ_SI_META // serious metabolic injury
+  FTQ_CI // catastrophic injury
+  FTQ_SP // over the maximum speed
+  FTQ_OT // out of time: over the time limit
+  FTQ_FTC // failed to complete
   RET // retired
-  FTC // failed to complete the course
-  OT // over the time limit
-  DSQ // disqualified
+  DSQ_LP // disqualified: late presentation
+  DSQ_HA // disqualified: horse abuse
+  DSQ_HYPO // disqualified: hyposensitivity
+  DSQ_UW // disqualified: underweight
+  DSQ_HNP // disqualified: horse not presented
 }
 
 /// What an official saw at a gate: an append-only log the timing engine reads. The id is made on

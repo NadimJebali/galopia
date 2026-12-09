@@ -26,6 +26,9 @@ export type EngineStanding = Omit<Standing, 'entry'> & { entryId: string };
 
 type Seen = {
   arrival?: Date;
+  /** Every presentation recorded, earliest first; `presentation` is the one that counts. */
+  presentations: Date[];
+  heartRates: { at: Date; bpm: number }[];
   presentation?: Date;
   heartRate?: number;
   result?: 'PASS' | 'OUT';
@@ -37,11 +40,22 @@ const iso = (d: Date | undefined) => d?.toISOString() ?? null;
 const ms = (from: Date, to: Date) => to.getTime() - from.getTime();
 
 export type EngineRules = {
-  /** bpm: a horse presented above it is out (metabolic) once its time to present is up. */
+  /** bpm: a horse presented above it fails to qualify, metabolic (FTQ-ME). */
   heartRateLimit: number;
-  /** Minutes from arrival to presentation; a horse presented later, or not at all, is out. */
+  /** Minutes from arrival to presentation at a vet gate; later, or not at all: DSQ-LP. */
   presentationMinutes: number;
+  /** The same at the final inspection. */
+  finalPresentationMinutes: number;
+  /** Optional: a loop ridden faster fails to qualify for speed (FTQ-SP). */
+  maxSpeedKmh: number | null;
+  /** Optional: ride time allowed to finish; beyond it, out of time (FTQ-OT). */
+  timeLimitMinutes: number | null;
 };
+
+/** Presentations that count at a gate (FEI): two at a vet gate, one at the final inspection. */
+const PRESENTATIONS: Record<GateKind, number> = { CHECKPOINT: 0, VET_GATE: 2, FINISH: 1 };
+/** A horse that took longer to recover is re-inspected during its hold (FEI 816.6.5). */
+const REINSPECTION_AFTER_MS = 10 * 60_000;
 
 /** What a vet gate or the finish made of a horse. */
 type Verdict = { pass: true } | { pass: false; out?: Reason | null };
@@ -91,25 +105,64 @@ export function computeStandings({
   for (const r of ordered) {
     const byGate = seen.get(r.entryId) ?? new Map<string, Seen>();
     seen.set(r.entryId, byGate);
-    const at = byGate.get(r.gateId) ?? {};
+    const at = byGate.get(r.gateId) ?? { presentations: [], heartRates: [] };
     byGate.set(r.gateId, at);
     if (r.kind === 'ARRIVAL') at.arrival = r.officialTime;
-    if (r.kind === 'PRESENTATION') at.presentation = r.officialTime;
+    if (r.kind === 'PRESENTATION') at.presentations.push(r.officialTime);
     if (r.kind === 'DEPARTURE') at.departure = r.officialTime;
-    if (r.kind === 'HEART_RATE' && r.heartRate !== null) at.heartRate = r.heartRate;
+    if (r.kind === 'HEART_RATE' && r.heartRate !== null) {
+      at.heartRates.push({ at: r.officialTime, bpm: r.heartRate });
+    }
     if (r.kind === 'RESULT' && r.result) [at.result, at.reason] = [r.result, r.reason];
   }
+  // The presentation that counts is the last one allowed; its heart rate, the latest taken before
+  // any presentation beyond the limit.
+  const kindOf = new Map(gates.map((g) => [g.id, g.kind]));
+  for (const byGate of seen.values()) {
+    for (const [gateId, at] of byGate) {
+      const allowed = PRESENTATIONS[kindOf.get(gateId) ?? 'CHECKPOINT'];
+      at.presentation = at.presentations.slice(0, allowed).at(-1);
+      const cut = at.presentations[allowed];
+      at.heartRate = at.heartRates.filter((h) => !cut || h.at < cut).at(-1)?.bpm;
+    }
+  }
 
-  /** A gate's verdict on a horse that arrived there; `movedOn` if it reached a later gate. */
-  const judge = (gate: EngineGate, at: Seen, movedOn: boolean): Verdict => {
+  /**
+   * A gate's verdict on a horse that arrived there, given its loop speed and ride time to that
+   * arrival; `movedOn` if it reached a later gate.
+   */
+  const judge = (
+    gate: EngineGate,
+    at: Seen,
+    {
+      movedOn,
+      loopSpeedKmh,
+      rideTimeMs,
+    }: { movedOn: boolean; loopSpeedKmh: number | null; rideTimeMs: number | null },
+  ): Verdict => {
     if (gate.kind === 'CHECKPOINT') return { pass: true };
     if (at.result === 'OUT') return { pass: false, out: at.reason ?? null };
-    const deadline = at.arrival!.getTime() + rules.presentationMinutes * 60_000;
+    if (rules.maxSpeedKmh !== null && loopSpeedKmh !== null && loopSpeedKmh > rules.maxSpeedKmh) {
+      return { pass: false, out: 'FTQ_SP' };
+    }
+    if (
+      gate.kind === 'FINISH' &&
+      rules.timeLimitMinutes !== null &&
+      rideTimeMs !== null &&
+      rideTimeMs > rules.timeLimitMinutes * 60_000
+    ) {
+      return { pass: false, out: 'FTQ_OT' };
+    }
+    const window =
+      gate.kind === 'FINISH' ? rules.finalPresentationMinutes : rules.presentationMinutes;
+    const deadline = at.arrival!.getTime() + window * 60_000;
     const timeUp = now.getTime() > deadline;
-    if (!at.presentation) return timeUp ? { pass: false, out: 'OT' } : { pass: false };
-    if (at.presentation.getTime() > deadline) return { pass: false, out: 'OT' };
+    if (!at.presentation) return timeUp ? { pass: false, out: 'DSQ_LP' } : { pass: false };
+    if (at.presentation.getTime() > deadline) return { pass: false, out: 'DSQ_LP' };
     if (at.heartRate !== undefined && at.heartRate > rules.heartRateLimit) {
-      return timeUp ? { pass: false, out: 'ME' } : { pass: false };
+      // No presentation left (or the time is up): it fails; otherwise it may come back.
+      const last = at.presentations.length >= PRESENTATIONS[gate.kind];
+      return last || timeUp ? { pass: false, out: 'FTQ_ME' } : { pass: false };
     }
     return at.result === 'PASS' || movedOn ? { pass: true } : { pass: false };
   };
@@ -137,7 +190,27 @@ export function computeStandings({
   const rows = entries.map((entry) => {
     const byGate = seen.get(entry.id) ?? new Map<string, Seen>();
     const arrived = course.filter((g) => byGate.get(g.id)?.arrival);
-    const verdicts = arrived.map((g, i) => judge(g, byGate.get(g.id)!, i < arrived.length - 1));
+    // At each arrival: the ride time so far (rests taken left out) and this loop's speed so far.
+    const measures = new Map<string, { rideTimeMs: number | null; loopSpeedKmh: number | null }>();
+    let rests = 0;
+    let loopStart: Date | null = startedAt;
+    let loopFromKm = 0;
+    for (const g of arrived) {
+      const at = byGate.get(g.id)!;
+      const loopMs = loopStart ? ms(loopStart, at.arrival!) : 0;
+      measures.set(g.id, {
+        rideTimeMs: startedAt ? ms(startedAt, at.arrival!) - rests : null,
+        loopSpeedKmh: loopMs > 0 ? (g.distanceKm - loopFromKm) / (loopMs / 3_600_000) : null,
+      });
+      if (g.kind === 'VET_GATE') {
+        if (at.presentation) rests += g.restMinutes * 60_000;
+        loopStart = restEnd(g, at);
+        loopFromKm = g.distanceKm;
+      }
+    }
+    const verdicts = arrived.map((g, i) =>
+      judge(g, byGate.get(g.id)!, { movedOn: i < arrived.length - 1, ...measures.get(g.id)! }),
+    );
     const outIndex = verdicts.findIndex((v) => !v.pass && v.out !== undefined);
     // Nothing after the gate where a horse went out counts.
     const passed = outIndex === -1 ? arrived : arrived.slice(0, outIndex + 1);
@@ -152,7 +225,7 @@ export function computeStandings({
       out = { gate: arrived[outIndex]!, reason: v.out };
     }
     const finished = !out && last?.kind === 'FINISH' && lastVerdict?.pass === true;
-    if (closed && !out && !finished && last) out = { gate: last, reason: 'FTC' };
+    if (closed && !out && !finished && last) out = { gate: last, reason: 'FTQ_FTC' };
     const passedVetGate = last?.kind === 'VET_GATE' && lastVerdict?.pass === true;
     const onHold =
       !out &&
@@ -172,12 +245,7 @@ export function computeStandings({
     const holdUntil =
       onHold && passedVetGate && lastSeen!.presentation ? restEnd(last!, lastSeen!) : undefined;
 
-    // Ride time: since the start, less the rests taken at the vet gates before the last arrival.
-    const rests = passed
-      .slice(0, -1)
-      .filter((g) => g.kind === 'VET_GATE' && byGate.get(g.id)!.presentation)
-      .reduce((sum, g) => sum + g.restMinutes * 60_000, 0);
-    const rideTimeMs = startedAt && lastSeen ? ms(startedAt, lastSeen.arrival!) - rests : null;
+    const rideTimeMs = last ? measures.get(last.id)!.rideTimeMs : null;
     const distanceKm = last?.distanceKm ?? 0;
     const heartRates = passed.flatMap((g) => byGate.get(g.id)!.heartRate ?? []);
     const previous = passed.at(-2);
@@ -185,23 +253,21 @@ export function computeStandings({
     const passages: Passage[] = course.flatMap((g) => {
       const at = byGate.get(g.id);
       if (!at) return [];
-      const i = passed.indexOf(g);
-      const before = passed[i - 1];
-      const loopStart =
-        i === -1 ? null : before ? restEnd(before, byGate.get(before.id)!) : startedAt;
-      const loopMs = loopStart && at.arrival ? ms(loopStart, at.arrival) : 0;
+      const recoveryMs = at.arrival && at.presentation ? ms(at.arrival, at.presentation) : null;
       return [
         {
           gateId: g.id,
           arrival: iso(at.arrival),
           presentation: iso(at.presentation),
           heartRate: at.heartRate ?? null,
-          recoveryMs: at.arrival && at.presentation ? ms(at.arrival, at.presentation) : null,
+          recoveryMs,
+          presentations: at.presentations.length,
           result: at.result ?? null,
           reason: at.reason ?? null,
           departure: iso(at.departure),
-          speedKmh:
-            loopMs > 0 ? (g.distanceKm - (before?.distanceKm ?? 0)) / (loopMs / 3_600_000) : null,
+          reinspection:
+            g.kind === 'VET_GATE' && recoveryMs !== null && recoveryMs > REINSPECTION_AFTER_MS,
+          speedKmh: passed.includes(g) ? (measures.get(g.id)?.loopSpeedKmh ?? null) : null,
         },
       ];
     });

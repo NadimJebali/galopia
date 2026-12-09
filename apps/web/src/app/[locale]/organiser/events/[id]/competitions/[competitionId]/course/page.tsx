@@ -45,7 +45,12 @@ async function CourseEditor({ params }: Pick<Props, 'params'>) {
         {competition.distanceKm !== null &&
           ` · ${te('km', { value: competition.distanceKm })}`} · {event.name[locale]}
       </p>
-      <CourseForm eventId={id} course={course} save={saveCourse} />
+      <CourseForm
+        eventId={id}
+        competitionClass={competition.class}
+        course={course}
+        save={saveCourse}
+      />
     </>
   );
 }

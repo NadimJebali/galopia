@@ -31,7 +31,7 @@ test('the calendar links to an event, whose course tab lists each loop and gate 
       ['Loop 4', '20 km', '120 km', '—', 'Finish', '—'],
     ]);
   await expect(main(page)).toContainText(
-    'Heart-rate limit 64 bpm, presented to the vets within 15 minutes of arrival.',
+    'Heart-rate limit 64 bpm. Present to the vets within 15 minutes of arriving at a vet gate, and within 20 minutes at the final inspection.',
   );
 });
 

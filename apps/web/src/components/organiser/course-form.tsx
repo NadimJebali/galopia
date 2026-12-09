@@ -1,6 +1,6 @@
 'use client';
 
-import { Info, Plus, Trash2 } from 'lucide-react';
+import { Info, Plus, Trash2, TriangleAlert } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useId, useRef, useState, useTransition, type FormEvent } from 'react';
 import { SubmitButton } from '@/components/auth/fields';
@@ -8,7 +8,14 @@ import { Link } from '@/i18n/navigation';
 import type { Course, CourseInput } from '@/lib/api/client';
 import { control, fieldLabel, quietButton } from './styles';
 
-type LoopDraft = { key: string; id?: string; distanceKm: string; restMinutes: string };
+type LoopDraft = {
+  key: string;
+  id?: string;
+  distanceKm: string;
+  restMinutes: string;
+  /** The organiser chose this rest: it no longer follows the loop's distance. */
+  restChosen: boolean;
+};
 type CheckpointDraft = { key: string; id?: string; distanceKm: string };
 type Problem =
   | {
@@ -27,14 +34,31 @@ let nextKey = 0;
 const key = () => `k${nextKey++}`;
 const tenth = (n: number) => Math.round(n * 10) / 10;
 const num = (s: string) => (s.trim() === '' ? NaN : Number(s));
+const between = (n: number, min: number, max: number) => n >= min && n <= max;
+
+/**
+ * The FEI's minimum hold after a loop (816.8): 30 minutes after a loop under 30 km, a minute per
+ * km from 30 km, and no hold over 60 minutes in a one-day ride.
+ */
+function feiRest(distanceKm: number, fallback: number) {
+  if (!(distanceKm > 0)) return fallback;
+  return distanceKm < 30 ? 30 : Math.min(60, Math.round(distanceKm));
+}
+
+/** CEI 2*, 3* and championships need at least one hold of 50 minutes or more (816.8). */
+const needsLongHold = (competitionClass: string) =>
+  /[23]\s*\*/.test(competitionClass) || /champion/i.test(competitionClass);
 
 /** Loops, checkpoints and rules of one endurance competition. Mirrors the API's checks. */
 export function CourseForm({
   eventId,
+  competitionClass,
   course,
   save,
 }: {
   eventId: string;
+  /** As the organiser wrote it, e.g. "CEI 2*". */
+  competitionClass: string;
   course: Course;
   save: (
     locale: string,
@@ -53,8 +77,9 @@ export function CourseForm({
           id: l.id,
           distanceKm: String(l.distanceKm),
           restMinutes: String(l.restMinutes),
+          restChosen: true,
         }))
-      : [{ key: key(), distanceKm: '', restMinutes: '0' }],
+      : [{ key: key(), distanceKm: '', restMinutes: '0', restChosen: false }],
   );
   const [checkpoints, setCheckpoints] = useState<CheckpointDraft[]>(() =>
     course.gates
@@ -63,6 +88,11 @@ export function CourseForm({
   );
   const [heartRate, setHeartRate] = useState(String(course.rules.heartRateLimit));
   const [presentation, setPresentation] = useState(String(course.rules.presentationMinutes));
+  const [finalPresentation, setFinalPresentation] = useState(
+    String(course.rules.finalPresentationMinutes),
+  );
+  const [maxSpeed, setMaxSpeed] = useState(String(course.rules.maxSpeedKmh ?? ''));
+  const [timeLimit, setTimeLimit] = useState(String(course.rules.timeLimitMinutes ?? ''));
   const [problems, setProblems] = useState<Problem[]>([]);
   const [pending, startTransition] = useTransition();
   const alertRef = useRef<HTMLDivElement>(null);
@@ -72,26 +102,43 @@ export function CourseForm({
   }, [problems]);
 
   const total = tenth(loops.reduce((sum, l) => sum + (num(l.distanceKm) || 0), 0));
+  const suggestedRest = (l: LoopDraft) =>
+    String(feiRest(num(l.distanceKm), course.defaults.restMinutes));
   const setLoop = (k: string, change: Partial<LoopDraft>) =>
-    setLoops((all) => all.map((l) => (l.key === k ? { ...l, ...change } : l)));
+    setLoops((all) =>
+      all.map((l, i) => {
+        if (l.key !== k) return l;
+        const next = { ...l, ...change };
+        // Until the organiser picks a rest, it follows the FEI's for the loop's distance.
+        const followsDistance = !next.restChosen && i < all.length - 1;
+        return followsDistance ? { ...next, restMinutes: suggestedRest(next) } : next;
+      }),
+    );
 
   function addLoop() {
     // The loop that was last now ends at a vet gate, so it gets the suggested rest.
     setLoops((all) => [
       ...all.map((l, i) =>
-        i === all.length - 1 && l.restMinutes === '0'
-          ? { ...l, restMinutes: String(course.defaults.restMinutes) }
+        i === all.length - 1 && (!l.restChosen || l.restMinutes === '0')
+          ? { ...l, restMinutes: suggestedRest(l), restChosen: false }
           : l,
       ),
-      { key: key(), distanceKm: '', restMinutes: '0' },
+      { key: key(), distanceKm: '', restMinutes: '0', restChosen: false },
     ]);
   }
   function removeLoop(k: string) {
     setLoops((all) => {
       const left = all.filter((l) => l.key !== k);
-      return left.map((l, i) => (i === left.length - 1 ? { ...l, restMinutes: '0' } : l));
+      return left.map((l, i) =>
+        i === left.length - 1 ? { ...l, restMinutes: '0', restChosen: false } : l,
+      );
     });
   }
+  // Only a warning: an event's own rules may differ, and the organiser decides.
+  const longHoldMissing =
+    needsLongHold(competitionClass) &&
+    loops.length > 1 &&
+    !loops.slice(0, -1).some((l) => num(l.restMinutes) >= 50);
 
   function check(): Problem[] {
     const found: Problem[] = [];
@@ -107,17 +154,16 @@ export function CourseForm({
     if (marks.some((m) => !(m > 0) || m >= total || ends.includes(m)))
       found.push({ key: 'checkpoint' });
     if (new Set(marks).size !== marks.length) found.push({ key: 'checkpointTwice' });
-    const hr = num(heartRate);
-    const pres = num(presentation);
-    if (!(
-      Number.isInteger(hr) &&
-      hr >= 40 &&
-      hr <= 80 &&
-      Number.isInteger(pres) &&
-      pres >= 5 &&
-      pres <= 60
-    ))
-      found.push({ key: 'rules' });
+    const minutes = [num(presentation), num(finalPresentation)];
+    const speed = num(maxSpeed);
+    const limit = num(timeLimit);
+    const rulesOk =
+      Number.isInteger(num(heartRate)) &&
+      between(num(heartRate), 40, 80) &&
+      minutes.every((m) => Number.isInteger(m) && between(m, 5, 60)) &&
+      (maxSpeed.trim() === '' || between(speed, 8, 40)) &&
+      (timeLimit.trim() === '' || (Number.isInteger(limit) && between(limit, 30, 1440)));
+    if (!rulesOk) found.push({ key: 'rules' });
     return found;
   }
 
@@ -134,7 +180,13 @@ export function CourseForm({
           restMinutes: num(l.restMinutes),
         })),
         checkpoints: checkpoints.map((c) => ({ id: c.id, distanceKm: num(c.distanceKm) })),
-        rules: { heartRateLimit: num(heartRate), presentationMinutes: num(presentation) },
+        rules: {
+          heartRateLimit: num(heartRate),
+          presentationMinutes: num(presentation),
+          finalPresentationMinutes: num(finalPresentation),
+          maxSpeedKmh: maxSpeed.trim() === '' ? null : num(maxSpeed),
+          timeLimitMinutes: timeLimit.trim() === '' ? null : num(timeLimit),
+        },
       });
       if (result) setProblems([{ key: 'generic' }]);
     });
@@ -157,6 +209,23 @@ export function CourseForm({
       onChange={(e) => props.onChange(e.target.value)}
       className={control}
     />
+  );
+
+  const rule = (
+    name: string,
+    label: 'heartRate' | 'presentation' | 'finalPresentation' | 'maxSpeed' | 'timeLimit',
+    value: string,
+    onChange: (v: string) => void,
+    hint: string,
+    step?: string,
+  ) => (
+    <div className="grid content-start gap-1.5">
+      <label htmlFor={`${id}-${name}`} className={fieldLabel}>
+        {t(label)}
+      </label>
+      {number({ id: `${id}-${name}`, value, onChange, step })}
+      <small className="text-[12.5px] text-muted-foreground">{hint}</small>
+    </div>
   );
 
   return (
@@ -232,7 +301,7 @@ export function CourseForm({
                   {number({
                     id: `${lid}-rest`,
                     value: loop.restMinutes,
-                    onChange: (v) => setLoop(loop.key, { restMinutes: v }),
+                    onChange: (v) => setLoop(loop.key, { restMinutes: v, restChosen: true }),
                   })}
                 </div>
               )}
@@ -251,6 +320,15 @@ export function CourseForm({
             </fieldset>
           );
         })}
+        {longHoldMissing && (
+          <p
+            role="status"
+            className="flex gap-2.5 rounded-md border border-gold/40 bg-gold/10 px-4 py-3 text-[14px]"
+          >
+            <TriangleAlert aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-gold-text" />
+            {t('holdWarning')}
+          </p>
+        )}
         <button type="button" onClick={addLoop} className={`${quietButton} justify-self-start`}>
           <Plus aria-hidden="true" className="size-4" />
           {t('addLoop')}
@@ -310,25 +388,31 @@ export function CourseForm({
         <h2 id={`${id}-rules`} className="text-[24px] font-bold">
           {t('rules')}
         </h2>
-        <div className="grid grid-cols-2 gap-3 max-[600px]:grid-cols-1">
-          <div className="grid gap-1.5">
-            <label htmlFor={`${id}-hr`} className={fieldLabel}>
-              {t('heartRate')}
-            </label>
-            {number({ id: `${id}-hr`, value: heartRate, onChange: setHeartRate })}
-            <small className="text-[12.5px] text-muted-foreground">
-              {t('defaultValue', { value: course.defaults.heartRateLimit })}
-            </small>
-          </div>
-          <div className="grid gap-1.5">
-            <label htmlFor={`${id}-pres`} className={fieldLabel}>
-              {t('presentation')}
-            </label>
-            {number({ id: `${id}-pres`, value: presentation, onChange: setPresentation })}
-            <small className="text-[12.5px] text-muted-foreground">
-              {t('defaultValue', { value: course.defaults.presentationMinutes })}
-            </small>
-          </div>
+        <div className="grid grid-cols-2 gap-x-3 gap-y-4 max-[600px]:grid-cols-1">
+          {rule(
+            'hr',
+            'heartRate',
+            heartRate,
+            setHeartRate,
+            t('defaultValue', { value: course.defaults.heartRateLimit }),
+          )}
+          {rule(
+            'pres',
+            'presentation',
+            presentation,
+            setPresentation,
+            t('defaultValue', { value: course.defaults.presentationMinutes }),
+          )}
+          {rule(
+            'final',
+            'finalPresentation',
+            finalPresentation,
+            setFinalPresentation,
+            t('defaultValue', { value: course.defaults.finalPresentationMinutes }),
+          )}
+          <span className="max-[600px]:hidden" />
+          {rule('speed', 'maxSpeed', maxSpeed, setMaxSpeed, t('optional'), '0.1')}
+          {rule('limit', 'timeLimit', timeLimit, setTimeLimit, t('optional'))}
         </div>
       </section>
 
