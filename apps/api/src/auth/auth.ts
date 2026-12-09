@@ -7,7 +7,8 @@ import type { Locale, MailService } from '../mail/mail.service.js';
 import type { SmsService } from '../sms/sms.service.js';
 import { claimPhoneCode } from './phone-code-limits.js';
 
-const WEB_URL = process.env.WEB_URL ?? 'http://localhost:3000';
+/** Where the web app is served; links in messages point here. */
+export const WEB_URL = process.env.WEB_URL ?? 'http://localhost:3000';
 
 /** Tunisian numbers only: +216 and 8 digits, no spaces (the web app removes them). */
 export const isTunisianNumber = (value: string) => /^\+216\d{8}$/.test(value);

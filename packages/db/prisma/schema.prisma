@@ -49,21 +49,22 @@ model Event {
 
 /// One class run at an event, such as the 120 km CEI 2* ride or a 1.20 m jumping class.
 model Competition {
-  id                  String     @id @default(uuid()) @db.Uuid
-  eventId             String     @db.Uuid
-  event               Event      @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  id                  String               @id @default(uuid()) @db.Uuid
+  eventId             String               @db.Uuid
+  event               Event                @relation(fields: [eventId], references: [id], onDelete: Cascade)
   position            Int // order in the event's programme
   discipline          Discipline
   class               String // as the organiser writes it, e.g. "CEI 2*", "1.20 m", "Maiden"
   distanceKm          Float?
-  startsAt            DateTime   @db.Timestamptz
+  startsAt            DateTime             @db.Timestamptz
   /// Endurance rules. The defaults (apps/api/src/course/course.rules.ts) still need checking
   /// against the current FEI Endurance Rules.
-  heartRateLimit      Int        @default(64) // bpm, at every vet gate and the finish
-  presentationMinutes Int        @default(15) // from arrival to presentation to the vets
+  heartRateLimit      Int                  @default(64) // bpm, at every vet gate and the finish
+  presentationMinutes Int                  @default(15) // from arrival to presentation to the vets
   loops               Loop[]
   gates               Gate[]
   entries             Entry[]
+  officials           OfficialAssignment[]
 
   @@index([eventId, position])
 }
@@ -89,15 +90,16 @@ enum GateKind {
 }
 
 /// A place on the course where officials record horses. Vet gates and the finish belong to the
-/// loop they end (and move with it); checkpoints stand alone. Officials will be assigned to gates.
+/// loop they end (and move with it); checkpoints stand alone. Officials are assigned to gates.
 model Gate {
-  id            String      @id @default(uuid()) @db.Uuid
-  competitionId String      @db.Uuid
-  competition   Competition @relation(fields: [competitionId], references: [id], onDelete: Cascade)
+  id            String               @id @default(uuid()) @db.Uuid
+  competitionId String               @db.Uuid
+  competition   Competition          @relation(fields: [competitionId], references: [id], onDelete: Cascade)
   kind          GateKind
   distanceKm    Float // from the start
-  loopId        String?     @unique @db.Uuid
-  loop          Loop?       @relation(fields: [loopId], references: [id], onDelete: Cascade)
+  loopId        String?              @unique @db.Uuid
+  loop          Loop?                @relation(fields: [loopId], references: [id], onDelete: Cascade)
+  officials     OfficialAssignment[]
 
   @@index([competitionId, distanceKm])
 }
@@ -206,21 +208,22 @@ model Entry {
 // ---- Sign-in (Better Auth's tables; see apps/api/src/auth) ----
 
 model User {
-  id                  String    @id
+  id                  String               @id
   name                String
-  email               String    @unique
-  emailVerified       Boolean   @default(false)
+  email               String               @unique
+  emailVerified       Boolean              @default(false)
   image               String?
   /// +216 and 8 digits, for accounts that sign in with a texted code.
-  phoneNumber         String?   @unique
+  phoneNumber         String?              @unique
   phoneNumberVerified Boolean?
   /// Comma-separated roles: fan (everyone), rider, owner, organiser, official, admin.
-  role                String    @default("fan")
-  createdAt           DateTime  @default(now()) @db.Timestamptz
-  updatedAt           DateTime  @updatedAt @db.Timestamptz
+  role                String               @default("fan")
+  createdAt           DateTime             @default(now()) @db.Timestamptz
+  updatedAt           DateTime             @updatedAt @db.Timestamptz
   sessions            Session[]
   accounts            Account[]
   events              Event[]
+  assignments         OfficialAssignment[]
 }
 
 /// One row per sign-in code requested: the API counts recent rows to limit codes per number
@@ -279,4 +282,33 @@ model Verification {
   updatedAt  DateTime @updatedAt @db.Timestamptz
 
   @@index([identifier])
+}
+
+// ---- Officials (see apps/api/src/officials) ----
+
+enum AssignmentStatus {
+  INVITED
+  ACCEPTED
+}
+
+/// An official invited by phone number to record horses at one gate of a competition. Whoever
+/// signs in with that number can accept; the assignment is then theirs, and it is their only
+/// access to the competition and gate.
+model OfficialAssignment {
+  id            String           @id @default(uuid()) @db.Uuid
+  competitionId String           @db.Uuid
+  competition   Competition      @relation(fields: [competitionId], references: [id], onDelete: Cascade)
+  gateId        String           @db.Uuid
+  gate          Gate             @relation(fields: [gateId], references: [id], onDelete: Cascade)
+  phoneNumber   String // +216 and 8 digits, as the official signs in with
+  status        AssignmentStatus @default(INVITED)
+  userId        String? // set on accepting
+  user          User?            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  invitedAt     DateTime         @default(now()) @db.Timestamptz
+  acceptedAt    DateTime?        @db.Timestamptz
+
+  @@unique([competitionId, phoneNumber])
+  @@index([phoneNumber])
+  @@index([userId])
+  @@index([gateId])
 }

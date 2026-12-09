@@ -6,12 +6,14 @@ import { useSearchParams } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
 import { Link, useRouter } from '@/i18n/navigation';
 import { authClient, authErrorKey, isEmail } from '@/lib/auth-client';
+import { nextPath } from '@/lib/next-path';
 import { Field, FormError, FormNotice, PasswordField, SubmitButton } from './fields';
 
 export function SignInForm() {
   const t = useTranslations('auth');
   const router = useRouter();
-  const justReset = useSearchParams().get('reset') === 'done';
+  const params = useSearchParams();
+  const justReset = params.get('reset') === 'done';
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -28,7 +30,7 @@ export function SignInForm() {
     const { error: failed } = await authClient.signIn.email({ email, password });
     setBusy(false);
     if (failed) return setError(t(`errors.${authErrorKey(failed.code)}`));
-    router.push('/');
+    router.push(nextPath(params.get('next')));
     router.refresh();
   }
 

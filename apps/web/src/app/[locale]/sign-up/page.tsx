@@ -1,4 +1,5 @@
 import { useTranslations } from 'next-intl';
+import { Suspense } from 'react';
 import { AuthLayout } from '@/components/auth/auth-layout';
 import { MethodTabs } from '@/components/auth/method-tabs';
 import { ModeSwitch } from '@/components/auth/mode-switch';
@@ -11,7 +12,9 @@ export default function SignUpPage() {
     <AuthLayout>
       <ModeSwitch current="sign-up" />
       <h1 className="text-[32px] leading-tight font-bold">{t('join')}</h1>
-      <MethodTabs email={<SignUpForm />} phone={<PhoneCodeForm askName />} />
+      <Suspense>
+        <MethodTabs email={<SignUpForm />} phone={<PhoneCodeForm askName />} />
+      </Suspense>
     </AuthLayout>
   );
 }

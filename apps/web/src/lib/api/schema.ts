@@ -244,6 +244,86 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/organiser/events/{id}/competitions/{competitionId}/officials": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["OrganiserOfficialsController_list"];
+        put?: never;
+        post: operations["OrganiserOfficialsController_invite"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/organiser/events/{id}/competitions/{competitionId}/officials/{assignmentId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["OrganiserOfficialsController_remove"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/assignments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["MyAssignmentsController_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/assignments/{id}/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["MyAssignmentsController_accept"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/official/competitions/{competitionId}/gates/{gateId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["OfficialGateController_gate"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/users": {
         parameters: {
             query?: never;
@@ -640,6 +720,79 @@ export interface components {
                 age: number | null;
             }[];
             history: components["schemas"]["HistoryItem"][];
+        };
+        CompetitionOfficials: {
+            gates: {
+                /** Format: uuid */
+                id: string;
+                /** @enum {string} */
+                kind: "CHECKPOINT" | "VET_GATE" | "FINISH";
+                distanceKm: number;
+                loop: number;
+                covered: boolean;
+                officials: components["schemas"]["Official"][];
+            }[];
+        };
+        Official: {
+            /** Format: uuid */
+            id: string;
+            phoneNumber: string;
+            name: string | null;
+            /** @enum {string} */
+            status: "INVITED" | "ACCEPTED";
+        };
+        OfficialInvite: {
+            phoneNumber: string;
+            /** Format: uuid */
+            gateId: string;
+        };
+        AssignmentList: components["schemas"]["Assignment"][];
+        Assignment: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            status: "INVITED" | "ACCEPTED";
+            event: {
+                slug: string;
+                name: components["schemas"]["LocalizedText"];
+            };
+            competition: {
+                /** Format: uuid */
+                id: string;
+                class: string;
+                distanceKm: number | null;
+                /** Format: date-time */
+                startsAt: string;
+            };
+            gate: {
+                /** Format: uuid */
+                id: string;
+                /** @enum {string} */
+                kind: "CHECKPOINT" | "VET_GATE" | "FINISH";
+                distanceKm: number;
+            };
+        };
+        OfficialGate: {
+            event: {
+                slug: string;
+                name: components["schemas"]["LocalizedText"];
+            };
+            competition: {
+                /** Format: uuid */
+                id: string;
+                class: string;
+                distanceKm: number | null;
+                /** Format: date-time */
+                startsAt: string;
+            };
+            gate: {
+                /** Format: uuid */
+                id: string;
+                /** @enum {string} */
+                kind: "CHECKPOINT" | "VET_GATE" | "FINISH";
+                distanceKm: number;
+            };
+            entries: components["schemas"]["Entry"][];
         };
         AdminUser: {
             id: string;
@@ -1090,6 +1243,137 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Club"][];
+                };
+            };
+        };
+    };
+    OrganiserOfficialsController_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                competitionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompetitionOfficials"];
+                };
+            };
+        };
+    };
+    OrganiserOfficialsController_invite: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                competitionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OfficialInvite"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Official"];
+                };
+            };
+        };
+    };
+    OrganiserOfficialsController_remove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                competitionId: string;
+                assignmentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    MyAssignmentsController_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssignmentList"];
+                };
+            };
+        };
+    };
+    MyAssignmentsController_accept: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Assignment"];
+                };
+            };
+        };
+    };
+    OfficialGateController_gate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                competitionId: string;
+                gateId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OfficialGate"];
                 };
             };
         };

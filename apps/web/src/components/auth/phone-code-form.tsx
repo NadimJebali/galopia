@@ -2,10 +2,12 @@
 
 import { Smartphone, User } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { useSearchParams } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
 import { InputOTP, InputOTPGroup, InputOTPSlot } from '@/components/ui/input-otp';
 import { useRouter } from '@/i18n/navigation';
 import { authClient, authErrorKey } from '@/lib/auth-client';
+import { nextPath } from '@/lib/next-path';
 import { formatPhone, toTunisianNumber } from '@/lib/phone';
 import { Field, FormError, FormNotice, SubmitButton } from './fields';
 
@@ -18,6 +20,7 @@ const CODE_LENGTH = 6;
 export function PhoneCodeForm({ askName = false }: { askName?: boolean }) {
   const t = useTranslations('auth');
   const router = useRouter();
+  const next = nextPath(useSearchParams().get('next'));
   const [number, setNumber] = useState<string | null>(null); // set once a code is sent
   const [name, setName] = useState('');
   const [code, setCode] = useState('');
@@ -65,7 +68,7 @@ export function PhoneCodeForm({ askName = false }: { askName?: boolean }) {
       return setError(t(`errors.${authErrorKey(failed.code)}`));
     }
     if (askName && name) await authClient.updateUser({ name });
-    router.push('/');
+    router.push(next);
     router.refresh();
   }
 

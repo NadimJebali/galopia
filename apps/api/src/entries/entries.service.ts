@@ -1,10 +1,6 @@
 import { nameKey, Prisma, type Discipline, type LocalizedText } from '@galopia/db';
-import {
-  BadRequestException,
-  ConflictException,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { conflict } from '../database/conflict.js';
 import { DatabaseService } from '../database/database.service.js';
 import type {
   Entry,
@@ -175,12 +171,6 @@ export class EntriesService {
       throw conflict(error, 'The entries changed while saving: check again');
     }
   }
-}
-
-function conflict(error: unknown, message: string) {
-  return error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002'
-    ? new ConflictException(message)
-    : error;
 }
 
 export async function listEntries(db: Db, competitionId: string): Promise<Entry[]> {

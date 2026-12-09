@@ -4,7 +4,7 @@ import { getLocale } from 'next-intl/server';
 import { redirect } from '@/i18n/navigation';
 import { hasRole, type Role } from '@/lib/roles';
 
-type SessionUser = { id: string; name: string; role: string };
+type SessionUser = { id: string; name: string; role: string; phoneNumber?: string | null };
 
 /** The signed-in visitor, read from the API with their session cookie; null when signed out. */
 export async function getSessionUser(): Promise<SessionUser | null> {
@@ -30,4 +30,17 @@ export async function requireRole(role: Role): Promise<SessionUser | 'forbidden'
   const user = await getSessionUser();
   if (!user) return redirect({ href: '/sign-in', locale: await getLocale() });
   return hasRole(user.role, role) ? user : 'forbidden';
+}
+
+/**
+ * For pages for any signed-in visitor: sends a signed-out one to sign in, then back here.
+ * `method: 'phone'` opens sign-in on the texted code.
+ */
+export async function requireSignIn(next: string, method?: 'phone'): Promise<SessionUser> {
+  const user = await getSessionUser();
+  if (user) return user;
+  return redirect({
+    href: { pathname: '/sign-in', query: { next, ...(method && { method }) } },
+    locale: await getLocale(),
+  });
 }

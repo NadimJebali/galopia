@@ -1,6 +1,6 @@
 'use client';
 
-import { CalendarCog, LogIn, LogOut, ShieldCheck, UserRound } from 'lucide-react';
+import { CalendarCog, Flag, LogIn, LogOut, ShieldCheck, UserRound } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import {
@@ -77,6 +77,14 @@ export function UserMenu() {
             <Link href="/organiser">
               <CalendarCog aria-hidden="true" />
               {t('organiserArea')}
+            </Link>
+          </DropdownMenuItem>
+        )}
+        {hasRole(data.user.role, 'official') && (
+          <DropdownMenuItem asChild>
+            <Link href="/officials">
+              <Flag aria-hidden="true" />
+              {t('officialArea')}
             </Link>
           </DropdownMenuItem>
         )}
