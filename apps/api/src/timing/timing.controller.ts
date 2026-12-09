@@ -28,6 +28,7 @@ export class GateRecordsController {
 export class StandingsController {
   constructor(private readonly timing: TimingService) {}
 
+  /** An endurance competition's live standings, from every gate record so far. Public. */
   @Get()
   @ApiOkResponse({ standardSchema: Standings })
   standings(@Param('id', ParseUUIDPipe) id: string) {

@@ -43,6 +43,7 @@ export class AdminController {
     }));
   }
 
+  /** Gives an account a role; giving one it already has changes nothing. */
   @Put(':userId/roles/:role')
   @HttpCode(204)
   @ApiNoContentResponse()
@@ -50,6 +51,7 @@ export class AdminController {
     return this.change(userId, (stored) => withRole(stored, role));
   }
 
+  /** Takes a role from an account; taking one it lacks changes nothing. */
   @Delete(':userId/roles/:role')
   @HttpCode(204)
   @ApiNoContentResponse()

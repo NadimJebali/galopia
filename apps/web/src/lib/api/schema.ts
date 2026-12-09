@@ -11,6 +11,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** Liveness check for local dev, Docker and the future host. */
         get: operations["AppController_health"];
         put?: never;
         post?: never;
@@ -27,6 +28,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** Events taking place between two days (inclusive, Tunisia time), earliest first. */
         get: operations["EventsController_list"];
         put?: never;
         post?: never;
@@ -43,6 +45,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** One event with its programme, and the course and rules of each endurance competition. */
         get: operations["EventsController_get"];
         put?: never;
         post?: never;
@@ -59,8 +62,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** The signed-in organiser's events. */
         get: operations["OrganiserEventsController_list"];
         put?: never;
+        /** Creates an event, open for entries, which the calendar lists at once. */
         post: operations["OrganiserEventsController_create"];
         delete?: never;
         options?: never;
@@ -75,7 +80,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** One of the organiser's events, with its competitions. */
         get: operations["OrganiserEventsController_get"];
+        /** Replaces an event's details and programme; a competition with timing records can't be removed. */
         put: operations["OrganiserEventsController_update"];
         post?: never;
         delete?: never;
@@ -91,7 +98,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** An endurance competition's loops, gates and rules (defaults until the organiser sets them). */
         get: operations["OrganiserEventsController_course"];
+        /** Sets an endurance competition's loops, checkpoints and rules; gates with timing records stay. */
         put: operations["OrganiserEventsController_setCourse"];
         post?: never;
         delete?: never;
@@ -107,8 +116,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** A competition's entries, withdrawn ones included. */
         get: operations["EntriesController_list"];
         put?: never;
+        /** Adds one entry, matching or creating its rider, horse and club. */
         post: operations["EntriesController_add"];
         delete?: never;
         options?: never;
@@ -125,6 +136,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /** Checks an entry list (CSV) row by row. Saves nothing. */
         post: operations["EntriesController_check"];
         delete?: never;
         options?: never;
@@ -141,6 +153,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /** Imports an entry list: every row in one transaction, or none if any row has a problem. */
         post: operations["EntriesController_import"];
         delete?: never;
         options?: never;
@@ -161,6 +174,7 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
+        /** Changes an entry's bib, or withdraws it (or puts it back). */
         patch: operations["EntriesController_change"];
         trace?: never;
     };
@@ -171,6 +185,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** Horses by name, filtered by discipline, age band and governorate. */
         get: operations["HorsesController_list"];
         put?: never;
         post?: never;
@@ -187,6 +202,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** A horse's facts and every competition it was entered in, most recent first. */
         get: operations["HorsesController_get"];
         put?: never;
         post?: never;
@@ -203,6 +219,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** Riders by name, filtered by club. */
         get: operations["RidersController_list"];
         put?: never;
         post?: never;
@@ -219,6 +236,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** A rider's club, horses and every competition they were entered in, most recent first. */
         get: operations["RidersController_get"];
         put?: never;
         post?: never;
@@ -235,6 +253,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** Every club by name, for the riders list's filter. */
         get: operations["RidersController_clubs"];
         put?: never;
         post?: never;
@@ -251,8 +270,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** Each gate of a competition, with its officials and whether one has accepted. */
         get: operations["OrganiserOfficialsController_list"];
         put?: never;
+        /** Invites a phone number to a gate, and texts it. */
         post: operations["OrganiserOfficialsController_invite"];
         delete?: never;
         options?: never;
@@ -270,6 +291,7 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
+        /** Removes an official from a gate; their last gate takes the official role with it. */
         delete: operations["OrganiserOfficialsController_remove"];
         options?: never;
         head?: never;
@@ -283,6 +305,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** Invitations to the signed-in user's verified phone number, and the gates they accepted. */
         get: operations["MyAssignmentsController_list"];
         put?: never;
         post?: never;
@@ -301,6 +324,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /** Accepts an invitation to the user's number, and gives them the official role. */
         post: operations["MyAssignmentsController_accept"];
         delete?: never;
         options?: never;
@@ -315,6 +339,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** An official's gate, with the horses expected there. */
         get: operations["OfficialGateController_gate"];
         put?: never;
         post?: never;
@@ -333,6 +358,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /** Stores a batch of records; sending one again is harmless. */
         post: operations["GateRecordsController_record"];
         delete?: never;
         options?: never;
@@ -347,6 +373,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** An endurance competition's live standings, from every gate record so far. Public. */
         get: operations["StandingsController_standings"];
         put?: never;
         post?: never;
@@ -363,6 +390,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** Accounts whose name, email or phone number contains the text, at most 20. */
         get: operations["AdminController_search"];
         put?: never;
         post?: never;
@@ -380,8 +408,10 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
+        /** Gives an account a role; giving one it already has changes nothing. */
         put: operations["AdminController_grant"];
         post?: never;
+        /** Takes a role from an account; taking one it lacks changes nothing. */
         delete: operations["AdminController_remove"];
         options?: never;
         head?: never;

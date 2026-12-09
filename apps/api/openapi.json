@@ -10,6 +10,7 @@
             "description": ""
           }
         },
+        "summary": "Liveness check for local dev, Docker and the future host.",
         "tags": [
           "App"
         ]
@@ -118,6 +119,7 @@
             }
           }
         },
+        "summary": "Events taking place between two days (inclusive, Tunisia time), earliest first.",
         "tags": [
           "Events"
         ]
@@ -148,6 +150,7 @@
             }
           }
         },
+        "summary": "One event with its programme, and the course and rules of each endurance competition.",
         "tags": [
           "Events"
         ]
@@ -172,6 +175,7 @@
             }
           }
         },
+        "summary": "The signed-in organiser's events.",
         "tags": [
           "OrganiserEvents"
         ]
@@ -201,6 +205,7 @@
             }
           }
         },
+        "summary": "Creates an event, open for entries, which the calendar lists at once.",
         "tags": [
           "OrganiserEvents"
         ]
@@ -231,6 +236,7 @@
             }
           }
         },
+        "summary": "One of the organiser's events, with its competitions.",
         "tags": [
           "OrganiserEvents"
         ]
@@ -269,6 +275,7 @@
             }
           }
         },
+        "summary": "Replaces an event's details and programme; a competition with timing records can't be removed.",
         "tags": [
           "OrganiserEvents"
         ]
@@ -307,6 +314,7 @@
             }
           }
         },
+        "summary": "An endurance competition's loops, gates and rules (defaults until the organiser sets them).",
         "tags": [
           "OrganiserEvents"
         ]
@@ -353,6 +361,7 @@
             }
           }
         },
+        "summary": "Sets an endurance competition's loops, checkpoints and rules; gates with timing records stay.",
         "tags": [
           "OrganiserEvents"
         ]
@@ -394,6 +403,7 @@
             }
           }
         },
+        "summary": "A competition's entries, withdrawn ones included.",
         "tags": [
           "Entries"
         ]
@@ -440,6 +450,7 @@
             }
           }
         },
+        "summary": "Adds one entry, matching or creating its rider, horse and club.",
         "tags": [
           "Entries"
         ]
@@ -497,6 +508,7 @@
             }
           }
         },
+        "summary": "Checks an entry list (CSV) row by row. Saves nothing.",
         "tags": [
           "Entries"
         ]
@@ -557,6 +569,7 @@
             }
           }
         },
+        "summary": "Imports an entry list: every row in one transaction, or none if any row has a problem.",
         "tags": [
           "Entries"
         ]
@@ -613,6 +626,7 @@
             }
           }
         },
+        "summary": "Changes an entry's bib, or withdraws it (or puts it back).",
         "tags": [
           "Entries"
         ]
@@ -685,6 +699,7 @@
             }
           }
         },
+        "summary": "Horses by name, filtered by discipline, age band and governorate.",
         "tags": [
           "Horses"
         ]
@@ -715,6 +730,7 @@
             }
           }
         },
+        "summary": "A horse's facts and every competition it was entered in, most recent first.",
         "tags": [
           "Horses"
         ]
@@ -759,6 +775,7 @@
             }
           }
         },
+        "summary": "Riders by name, filtered by club.",
         "tags": [
           "Riders"
         ]
@@ -789,6 +806,7 @@
             }
           }
         },
+        "summary": "A rider's club, horses and every competition they were entered in, most recent first.",
         "tags": [
           "Riders"
         ]
@@ -813,6 +831,7 @@
             }
           }
         },
+        "summary": "Every club by name, for the riders list's filter.",
         "tags": [
           "Riders"
         ]
@@ -851,6 +870,7 @@
             }
           }
         },
+        "summary": "Each gate of a competition, with its officials and whether one has accepted.",
         "tags": [
           "OrganiserOfficials"
         ]
@@ -897,6 +917,7 @@
             }
           }
         },
+        "summary": "Invites a phone number to a gate, and texts it.",
         "tags": [
           "OrganiserOfficials"
         ]
@@ -936,6 +957,7 @@
             "description": ""
           }
         },
+        "summary": "Removes an official from a gate; their last gate takes the official role with it.",
         "tags": [
           "OrganiserOfficials"
         ]
@@ -957,6 +979,7 @@
             }
           }
         },
+        "summary": "Invitations to the signed-in user's verified phone number, and the gates they accepted.",
         "tags": [
           "MyAssignments"
         ]
@@ -987,6 +1010,7 @@
             }
           }
         },
+        "summary": "Accepts an invitation to the user's number, and gives them the official role.",
         "tags": [
           "MyAssignments"
         ]
@@ -1025,6 +1049,7 @@
             }
           }
         },
+        "summary": "An official's gate, with the horses expected there.",
         "tags": [
           "OfficialGate"
         ]
@@ -1073,6 +1098,7 @@
             }
           }
         },
+        "summary": "Stores a batch of records; sending one again is harmless.",
         "tags": [
           "GateRecords"
         ]
@@ -1103,6 +1129,7 @@
             }
           }
         },
+        "summary": "An endurance competition's live standings, from every gate record so far. Public.",
         "tags": [
           "Standings"
         ]
@@ -1138,6 +1165,7 @@
             }
           }
         },
+        "summary": "Accounts whose name, email or phone number contains the text, at most 20.",
         "tags": [
           "Admin"
         ]
@@ -1176,6 +1204,7 @@
             "description": ""
           }
         },
+        "summary": "Gives an account a role; giving one it already has changes nothing.",
         "tags": [
           "Admin"
         ]
@@ -1212,6 +1241,7 @@
             "description": ""
           }
         },
+        "summary": "Takes a role from an account; taking one it lacks changes nothing.",
         "tags": [
           "Admin"
         ]
