@@ -26,6 +26,7 @@ import { OfficialsService } from './officials.service.js';
 export class OrganiserOfficialsController {
   constructor(private readonly officials: OfficialsService) {}
 
+  /** Each gate of a competition, with its officials and whether one has accepted. */
   @Get()
   @ApiOkResponse({ standardSchema: CompetitionOfficials })
   list(
@@ -49,6 +50,7 @@ export class OrganiserOfficialsController {
     return this.officials.invite(session.user.id, id, competitionId, invite);
   }
 
+  /** Removes an official from a gate; their last gate takes the official role with it. */
   @Delete(':assignmentId')
   @HttpCode(204)
   @ApiNoContentResponse()
@@ -67,12 +69,14 @@ export class OrganiserOfficialsController {
 export class MyAssignmentsController {
   constructor(private readonly officials: OfficialsService) {}
 
+  /** Invitations to the signed-in user's verified phone number, and the gates they accepted. */
   @Get()
   @ApiOkResponse({ standardSchema: AssignmentList })
   list(@Session() session: UserSession) {
     return this.officials.mine(session.user.id);
   }
 
+  /** Accepts an invitation to the user's number, and gives them the official role. */
   @Post(':id/accept')
   @HttpCode(200)
   @ApiOkResponse({ standardSchema: Assignment })
@@ -86,6 +90,7 @@ export class MyAssignmentsController {
 export class OfficialGateController {
   constructor(private readonly officials: OfficialsService) {}
 
+  /** An official's gate, with the horses expected there. */
   @Get()
   @ApiOkResponse({ standardSchema: OfficialGate })
   gate(

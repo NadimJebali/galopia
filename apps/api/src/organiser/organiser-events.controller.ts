@@ -15,12 +15,14 @@ export class OrganiserEventsController {
     private readonly courses: OrganiserCourseService,
   ) {}
 
+  /** The signed-in organiser's events. */
   @Get()
   @ApiOkResponse({ standardSchema: OrganiserEventList })
   list(@Session() session: UserSession) {
     return this.events.list(session.user.id);
   }
 
+  /** One of the organiser's events, with its competitions. */
   @Get(':id')
   @ApiOkResponse({ standardSchema: OrganiserEvent })
   get(@Session() session: UserSession, @Param('id', ParseUUIDPipe) id: string) {
@@ -35,6 +37,7 @@ export class OrganiserEventsController {
     return this.events.create(session.user.id, input);
   }
 
+  /** Replaces an event's details and programme; a competition with timing records can't be removed. */
   @Put(':id')
   @ApiOkResponse({ standardSchema: OrganiserEvent })
   update(
@@ -56,6 +59,7 @@ export class OrganiserEventsController {
     return this.courses.get(session.user.id, id, competitionId);
   }
 
+  /** Sets an endurance competition's loops, checkpoints and rules; gates with timing records stay. */
   @Put(':id/competitions/:competitionId/course')
   @ApiOkResponse({ standardSchema: Course })
   setCourse(

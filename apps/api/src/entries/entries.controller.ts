@@ -17,6 +17,7 @@ import { EntriesService } from './entries.service.js';
 export class EntriesController {
   constructor(private readonly entries: EntriesService) {}
 
+  /** A competition's entries, withdrawn ones included. */
   @Get()
   @ApiOkResponse({ standardSchema: EntryList })
   list(
@@ -53,6 +54,7 @@ export class EntriesController {
     return this.entries.import(session.user.id, id, competitionId, file.csv);
   }
 
+  /** Adds one entry, matching or creating its rider, horse and club. */
   @Post()
   @HttpCode(201)
   @ApiCreatedResponse({ standardSchema: Entry })
@@ -65,6 +67,7 @@ export class EntriesController {
     return this.entries.add(session.user.id, id, competitionId, input);
   }
 
+  /** Changes an entry's bib, or withdraws it (or puts it back). */
   @Patch(':entryId')
   @ApiOkResponse({ standardSchema: Entry })
   change(
