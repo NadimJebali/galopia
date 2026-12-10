@@ -85,14 +85,22 @@ export class TimingService {
       throw new ConflictException('The competition isn’t live: timing opens when it starts');
     }
     const ids = records.map((r) => r.id);
-    const [entries, stored] = await Promise.all([
+    const [entries, stored, presented] = await Promise.all([
       this.db.client.entry.findMany({
         where: { competitionId, id: { in: records.map((r) => r.entryId) } },
         select: { id: true, status: true },
       }),
       this.db.client.gateRecord.findMany({ where: { id: { in: ids } } }),
+      this.db.client.gateRecord.groupBy({
+        by: ['entryId'],
+        where: { gateId, kind: 'PRESENTATION', entryId: { in: records.map((r) => r.entryId) } },
+        _count: true,
+      }),
     ]);
     const statusOf = new Map(entries.map((e) => [e.id, e.status]));
+    // FEI: one presentation again at a vet gate, none at the final inspection.
+    const presentations = new Map(presented.map((p) => [p.entryId, p._count]));
+    const maxPresentations = gate.kind === 'FINISH' ? 1 : 2;
     // Records already stored, then those earlier in this batch, by id.
     const seen = new Map(stored.map((r) => [r.id, fingerprint(r.gateId, r.entryId, r)]));
 
@@ -104,6 +112,9 @@ export class TimingService {
       if (r.kind === 'HEART_RATE' && r.heartRate === undefined) return 'heartRateMissing';
       if (r.kind === 'RESULT' && !r.result) return 'resultMissing';
       if (r.kind === 'RESULT' && r.result === 'OUT' && !r.reason) return 'reasonMissing';
+      if (r.kind === 'PRESENTATION' && (presentations.get(r.entryId) ?? 0) >= maxPresentations) {
+        return 'presentationLimit';
+      }
       return undefined;
     };
 
@@ -119,6 +130,9 @@ export class TimingService {
       if (found) return { id: r.id, status: 'rejected', problem: found };
       toStore.push(r);
       seen.set(r.id, print);
+      if (r.kind === 'PRESENTATION') {
+        presentations.set(r.entryId, (presentations.get(r.entryId) ?? 0) + 1);
+      }
       return { id: r.id, status: 'stored' };
     });
 
@@ -268,6 +282,7 @@ function standingsOf(competition: Timed): Standings {
     closedAt: competition.closedAt?.toISOString() ?? null,
     heartRateLimit: competition.heartRateLimit,
     presentationMinutes: competition.presentationMinutes,
+    finalPresentationMinutes: competition.finalPresentationMinutes,
     gates: course.gates,
     updatedAt: latest?.toISOString() ?? null,
     standings: standings.map(({ entryId, ...standing }) => {

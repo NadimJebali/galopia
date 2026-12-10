@@ -6,11 +6,10 @@ import { primaryButton, quietButton } from '@/components/organiser/styles';
 import type { Locale } from '@/i18n/routing';
 import type { GateRecordInput, Passage } from '@/lib/api/client';
 import { formatDate } from '@/lib/dates';
+import { describeReason, OUT_REASON_GROUPS, type OutReason as Reason } from '@/lib/fei';
 import { cn } from '@/lib/utils';
 import { recordAtGate } from '../../actions';
 
-const REASONS = ['GA', 'ME', 'GA_ME', 'RET', 'FTC', 'OT', 'DSQ'] as const;
-type Reason = (typeof REASONS)[number];
 type Kind = GateRecordInput['kind'];
 type GateKind = 'CHECKPOINT' | 'VET_GATE' | 'FINISH';
 
@@ -33,6 +32,7 @@ export type GateRow = {
  */
 export function GateRecorder({
   live,
+  heartRateLimit,
   competitionId,
   gateId,
   gateKind,
@@ -41,6 +41,7 @@ export function GateRecorder({
 }: {
   /** Records are taken only while the competition is live. */
   live: boolean;
+  heartRateLimit: number;
   competitionId: string;
   gateId: string;
   gateKind: GateKind;
@@ -49,6 +50,8 @@ export function GateRecorder({
 }) {
   const t = useTranslations('officials.gatePage');
   const vets = gateKind !== 'CHECKPOINT';
+  const reasonText = (r: Reason | null | undefined) =>
+    r ? describeReason(t(`reasons.${r}`), r) : '';
   const th = 'px-3 py-2.5 text-start text-[12.5px] font-bold tracking-wide text-ink-soft uppercase';
   const td = 'border-t px-3 py-3 align-top';
   const clock = (iso: string | null | undefined) =>
@@ -62,7 +65,7 @@ export function GateRecorder({
       : '—';
   return (
     <div className="grid gap-2">
-      <div className="overflow-x-auto rounded-[10px] border bg-card">
+      <div className="relative overflow-x-auto rounded-[10px] border bg-card">
         <table aria-labelledby="expected" className="w-full border-collapse text-[15px]">
           <thead>
             <tr>
@@ -114,12 +117,17 @@ export function GateRecorder({
                   {vets && (
                     <td className={td}>
                       {row.outHere !== undefined
-                        ? t('outResult', { reason: row.outHere ? t(`reasons.${row.outHere}`) : '' })
+                        ? t('outResult', { reason: reasonText(row.outHere) })
                         : p?.result === 'PASS'
                           ? t('passResult')
                           : p?.result === 'OUT'
-                            ? t('outResult', { reason: p.reason ? t(`reasons.${p.reason}`) : '' })
+                            ? t('outResult', { reason: reasonText(p.reason) })
                             : '—'}
+                      {p?.reinspection && row.outHere === undefined && p.result !== 'OUT' && (
+                        <span className="mt-1 block text-[13px] font-semibold text-gold-text">
+                          {t('reinspection')}
+                        </span>
+                      )}
                     </td>
                   )}
                   {gateKind === 'VET_GATE' && (
@@ -129,6 +137,7 @@ export function GateRecorder({
                     {live && !row.withdrawn && !row.outEarlier && row.outHere === undefined && (
                       <NextStep
                         row={row}
+                        heartRateLimit={heartRateLimit}
                         gateKind={gateKind}
                         competitionId={competitionId}
                         gateId={gateId}
@@ -149,11 +158,13 @@ export function GateRecorder({
 /** What can be recorded next for one horse at this gate. */
 function NextStep({
   row,
+  heartRateLimit,
   gateKind,
   competitionId,
   gateId,
 }: {
   row: GateRow;
+  heartRateLimit: number;
   gateKind: GateKind;
   competitionId: string;
   gateId: string;
@@ -192,6 +203,54 @@ function NextStep({
       );
     });
 
+  // Over the limit at a vet gate with a presentation left: the FEI allows one more, in the time.
+  const again =
+    gateKind === 'VET_GATE' &&
+    !!p?.presentation &&
+    !p.result &&
+    p.presentations < 2 &&
+    p.heartRate !== null &&
+    p.heartRate > heartRateLimit;
+
+  /** The vets put a horse out with an FEI reason. */
+  const outControls = (
+    <span className="flex flex-wrap items-center gap-2">
+      <select
+        value={reason}
+        onChange={(e) => setReason(e.target.value as Reason | '')}
+        aria-label={t('reasonLabel', { bib })}
+        className="h-10 max-w-[16rem] rounded-md border bg-background px-2 text-[14px] outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        <option value="">{t('chooseReason')}</option>
+        {Object.entries(OUT_REASON_GROUPS).map(([group, reasons]) => (
+          <optgroup
+            key={group}
+            label={t(`reasonGroups.${group as keyof typeof OUT_REASON_GROUPS}`)}
+          >
+            {reasons.map((r) => (
+              <option key={r} value={r}>
+                {describeReason(t(`reasons.${r}`), r)}
+              </option>
+            ))}
+          </optgroup>
+        ))}
+      </select>
+      <button
+        type="button"
+        disabled={pending}
+        aria-label={t('outLabel', { bib })}
+        onClick={() =>
+          reason
+            ? send([{ kind: 'RESULT', result: 'OUT', reason }])
+            : setError(t('rejected', { problem: t('problems.reasonMissing') }))
+        }
+        className={quietButton}
+      >
+        {t('outButton')}
+      </button>
+    </span>
+  );
+
   let step: React.ReactNode = null;
   if (!p?.arrival) {
     step = (
@@ -205,33 +264,42 @@ function NextStep({
         {t('arrivedButton')}
       </button>
     );
-  } else if (gateKind !== 'CHECKPOINT' && !p.presentation) {
+  } else if (gateKind !== 'CHECKPOINT' && (!p.presentation || again)) {
     step = (
-      <span className="flex flex-wrap items-center gap-2">
-        <input
-          type="number"
-          inputMode="numeric"
-          min={20}
-          max={250}
-          value={heartRate}
-          onChange={(e) => setHeartRate(e.target.value)}
-          aria-label={t('hrLabel', { bib })}
-          placeholder="bpm"
-          className="h-10 w-20 rounded-md border bg-background px-2 text-[15px] outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        />
-        <button
-          type="button"
-          disabled={pending}
-          aria-label={t('presentedLabel', { bib })}
-          onClick={() => {
-            const bpm = Number(heartRate);
-            if (!Number.isInteger(bpm) || bpm < 20 || bpm > 250) return setError(t('hrMissing'));
-            send([{ kind: 'PRESENTATION' }, { kind: 'HEART_RATE', heartRate: bpm }]);
-          }}
-          className={primaryButton}
-        >
-          {t('presentedButton')}
-        </button>
+      <span className="grid justify-items-start gap-1.5">
+        {again && (
+          <span className="text-[13px] font-semibold text-live-text">
+            {t('overLimit', { limit: heartRateLimit })}
+          </span>
+        )}
+        <span className="flex flex-wrap items-center gap-2">
+          <input
+            type="number"
+            inputMode="numeric"
+            min={20}
+            max={250}
+            value={heartRate}
+            onChange={(e) => setHeartRate(e.target.value)}
+            aria-label={t(again ? 'hrAgainLabel' : 'hrLabel', { bib })}
+            placeholder="bpm"
+            className="h-10 w-20 rounded-md border bg-background px-2 text-[15px] outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          />
+          <button
+            type="button"
+            disabled={pending}
+            aria-label={t(again ? 'presentedAgainLabel' : 'presentedLabel', { bib })}
+            onClick={() => {
+              const bpm = Number(heartRate);
+              if (!Number.isInteger(bpm) || bpm < 20 || bpm > 250) return setError(t('hrMissing'));
+              setHeartRate('');
+              send([{ kind: 'PRESENTATION' }, { kind: 'HEART_RATE', heartRate: bpm }]);
+            }}
+            className={primaryButton}
+          >
+            {t(again ? 'presentedAgainButton' : 'presentedButton')}
+          </button>
+        </span>
+        {again && outControls}
       </span>
     );
   } else if (gateKind !== 'CHECKPOINT' && !p.result) {
@@ -246,32 +314,7 @@ function NextStep({
         >
           {t('pass')}
         </button>
-        <select
-          value={reason}
-          onChange={(e) => setReason(e.target.value as Reason | '')}
-          aria-label={t('reasonLabel', { bib })}
-          className="h-10 rounded-md border bg-background px-2 text-[14px] outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        >
-          <option value="">{t('chooseReason')}</option>
-          {REASONS.map((r) => (
-            <option key={r} value={r}>
-              {t(`reasons.${r}`)}
-            </option>
-          ))}
-        </select>
-        <button
-          type="button"
-          disabled={pending}
-          aria-label={t('outLabel', { bib })}
-          onClick={() =>
-            reason
-              ? send([{ kind: 'RESULT', result: 'OUT', reason }])
-              : setError(t('rejected', { problem: t('problems.reasonMissing') }))
-          }
-          className={quietButton}
-        >
-          {t('outButton')}
-        </button>
+        {outControls}
       </span>
     );
   } else if (gateKind === 'VET_GATE' && p.result === 'PASS' && !p.departure) {

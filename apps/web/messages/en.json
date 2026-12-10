@@ -255,7 +255,7 @@
     "rest": "Rest",
     "vetGate": "Vet gate {n}",
     "finish": "Finish",
-    "rules": "Heart-rate limit {hr} bpm, presented to the vets within {minutes} minutes of arrival.",
+    "rules": "Heart-rate limit {hr} bpm. Present to the vets within {minutes} minutes of arriving at a vet gate, and within {final} minutes at the final inspection.",
     "noCourse": "The course for this competition hasn’t been published yet.",
     "noCourses": "No course has been published for this event.",
     "sample": "Sample event, invented for the demo.",
@@ -295,13 +295,22 @@
     "legendHigh": "{from}–{to}, close to the limit",
     "legendRecovery": "Time under each value is recovery",
     "reasons": {
-      "GA": "irregular gait",
-      "ME": "metabolic",
-      "GA_ME": "irregular gait and metabolic",
+      "FTQ_GA": "irregular gait",
+      "FTQ_ME": "metabolic",
+      "FTQ_GA_ME": "irregular gait and metabolic",
+      "FTQ_MI": "minor injury",
+      "FTQ_SI_MUSCU": "serious musculoskeletal injury",
+      "FTQ_SI_META": "serious metabolic injury",
+      "FTQ_CI": "catastrophic injury",
+      "FTQ_SP": "over the maximum speed",
+      "FTQ_OT": "over the time limit",
+      "FTQ_FTC": "failed to complete",
       "RET": "retired",
-      "FTC": "failed to complete",
-      "OT": "over the time limit",
-      "DSQ": "disqualified"
+      "DSQ_LP": "disqualified, late presentation",
+      "DSQ_HA": "disqualified, horse abuse",
+      "DSQ_HYPO": "disqualified, hyposensitivity",
+      "DSQ_UW": "disqualified, underweight",
+      "DSQ_HNP": "disqualified, horse not presented"
     },
     "liveUnavailable": "The live timing can’t be loaded right now. Please try again.",
     "kmHeader": "Km",
@@ -321,12 +330,14 @@
     "panelArrival": "Arrived",
     "panelRecovery": "Recovery",
     "panelHeartRate": "bpm",
-    "panelSpeed": "km/h"
+    "panelSpeed": "km/h",
+    "maxSpeedRule": "No loop faster than {speed} km/h.",
+    "timeLimitRule": "Time limit {time} of ride time."
   },
   "course": {
     "link": "Course and rules",
     "title": "Course and rules",
-    "defaultsNote": "The rules start from defaults that are not yet confirmed against the current FEI Endurance Rules. Check them before the event.",
+    "defaultsNote": "The rules start from the FEI Endurance Rules (January 2026). Change any of them for this competition if its schedule differs.",
     "loops": "Loops",
     "loopsHint": "In order. Each loop ends at a vet gate; the last one ends at the finish.",
     "loop": "Loop {n}",
@@ -343,7 +354,7 @@
     "remove": "Remove",
     "rules": "Rules",
     "heartRate": "Heart-rate limit (bpm)",
-    "presentation": "Presentation window (minutes)",
+    "presentation": "Time to present at a vet gate (minutes)",
     "defaultValue": "Default: {value}",
     "save": "Save course",
     "cancel": "Cancel",
@@ -355,10 +366,15 @@
       "checkpoint": "Each checkpoint must be before the finish, and not on a vet gate.",
       "checkpointTwice": "Two checkpoints are at the same distance.",
       "rest": "Rests must be between 0 and 120 minutes.",
-      "rules": "The heart-rate limit must be between 40 and 80 bpm, and the presentation window between 5 and 60 minutes.",
+      "rules": "The heart-rate limit must be between 40 and 80 bpm, the times to present between 5 and 60 minutes, a maximum speed between 8 and 40 km/h, and a time limit between 30 and 1,440 minutes.",
       "noDistance": "Give the competition a distance on the event form before its course.",
       "generic": "The course could not be saved. Please try again."
-    }
+    },
+    "finalPresentation": "Time to present at the final inspection (minutes)",
+    "maxSpeed": "Maximum loop speed (km/h)",
+    "timeLimit": "Time limit (minutes of ride time)",
+    "optional": "Optional: leave empty for none.",
+    "holdWarning": "The FEI asks a 2* or 3* ride for at least one rest of 50 minutes or more."
   },
   "entries": {
     "link": "Entries",
@@ -627,22 +643,42 @@
         "kindNotAtGate": "this gate doesn’t record that",
         "heartRateMissing": "the heart rate is missing",
         "resultMissing": "the result is missing",
-        "reasonMissing": "choose a reason"
+        "reasonMissing": "choose a reason",
+        "presentationLimit": "no presentation left"
       },
       "reasons": {
-        "GA": "Irregular gait",
-        "ME": "Metabolic",
-        "GA_ME": "Gait and metabolic",
+        "FTQ_GA": "Irregular gait",
+        "FTQ_ME": "Metabolic",
+        "FTQ_GA_ME": "Gait and metabolic",
+        "FTQ_MI": "Minor injury",
+        "FTQ_SI_MUSCU": "Serious injury, musculoskeletal",
+        "FTQ_SI_META": "Serious injury, metabolic",
+        "FTQ_CI": "Catastrophic injury",
+        "FTQ_SP": "Over the maximum speed",
+        "FTQ_OT": "Over the time limit",
+        "FTQ_FTC": "Failed to complete",
         "RET": "Retired",
-        "FTC": "Failed to complete",
-        "OT": "Over time",
-        "DSQ": "Disqualified"
+        "DSQ_LP": "Late presentation",
+        "DSQ_HA": "Horse abuse",
+        "DSQ_HYPO": "Hyposensitivity",
+        "DSQ_UW": "Underweight",
+        "DSQ_HNP": "Horse not presented"
       },
       "chooseReason": "Reason…",
       "timesNote": "Times are taken from this phone when you tap.",
       "record": "Record",
       "outEarlier": "Out at an earlier gate",
-      "notLive": "Recording opens while the competition is live: the organiser starts it on the day, and closes it once results are final."
+      "notLive": "Recording opens while the competition is live: the organiser starts it on the day, and closes it once results are final.",
+      "reasonGroups": {
+        "FTQ": "Failed to qualify",
+        "RET": "Retired",
+        "DSQ": "Disqualified"
+      },
+      "overLimit": "Over {limit} bpm: one more presentation within the time",
+      "hrAgainLabel": "Heart rate again (bpm): bib {bib}",
+      "presentedAgainLabel": "Presented again: bib {bib}",
+      "presentedAgainButton": "Presented again",
+      "reinspection": "Re-inspection due in the hold"
     }
   }
 }

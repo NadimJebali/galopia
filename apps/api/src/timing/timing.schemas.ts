@@ -8,7 +8,25 @@ export const GATE_RECORD_KINDS = [
   'RESULT',
   'DEPARTURE',
 ] as const;
-export const OUT_REASONS = ['GA', 'ME', 'GA_ME', 'RET', 'FTC', 'OT', 'DSQ'] as const;
+/** FEI result codes (Annex 3): FTQ with its reason, RET, DSQ with its sub-reason. */
+export const OUT_REASONS = [
+  'FTQ_GA',
+  'FTQ_ME',
+  'FTQ_GA_ME',
+  'FTQ_MI',
+  'FTQ_SI_MUSCU',
+  'FTQ_SI_META',
+  'FTQ_CI',
+  'FTQ_SP',
+  'FTQ_OT',
+  'FTQ_FTC',
+  'RET',
+  'DSQ_LP',
+  'DSQ_HA',
+  'DSQ_HYPO',
+  'DSQ_UW',
+  'DSQ_HNP',
+] as const;
 const GateKind = z.enum(['CHECKPOINT', 'VET_GATE', 'FINISH']);
 export const OutReason = z.enum(OUT_REASONS);
 
@@ -47,6 +65,7 @@ export const RECORD_PROBLEMS = [
   'heartRateMissing',
   'resultMissing',
   'reasonMissing',
+  'presentationLimit', // a third presentation at a vet gate, or a second at the final inspection
 ] as const;
 export type RecordProblem = (typeof RECORD_PROBLEMS)[number];
 
@@ -79,7 +98,14 @@ export const Passage = z
     result: z.enum(['PASS', 'OUT']).nullable(),
     reason: OutReason.nullable(),
     departure: instant,
-    /** The loop's speed: from its start (the start, or the end of the rest before it) to arrival. */
+    /** How many times the horse was presented here; the FEI allows two at a vet gate, one at the finish. */
+    presentations: z.int(),
+    /** Took more than 10 minutes to recover at a vet gate: the vets re-inspect it in the hold. */
+    reinspection: z.boolean(),
+    /**
+     * Average speed on this loop so far: from the loop's start (the start, or the end of the rest
+     * before it) to this arrival. At a vet gate or the finish, that is the loop speed.
+     */
     speedKmh: z.number().nullable(),
   })
   .meta({ id: 'Passage' });
@@ -140,6 +166,8 @@ export const Standings = z
     closedAt: instant,
     heartRateLimit: z.int(),
     presentationMinutes: z.int(),
+    /** Minutes to present at the final inspection. */
+    finalPresentationMinutes: z.int(),
     gates: z.array(
       z.object({ id: z.uuid(), kind: GateKind, distanceKm: z.number(), loop: z.int() }),
     ),

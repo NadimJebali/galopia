@@ -72,6 +72,7 @@ async function Gate({ params }: Pick<Props, 'params'>) {
       outEarlier={outEarlier}
       outHere={outHere}
       live={standings?.status === 'LIVE'}
+      heartRateLimit={standings?.heartRateLimit ?? 64}
       locale={locale}
       back={back}
     />
@@ -84,6 +85,7 @@ function GateView({
   outEarlier,
   outHere,
   live,
+  heartRateLimit,
   locale,
   back,
 }: {
@@ -92,6 +94,7 @@ function GateView({
   outEarlier: Set<string>;
   outHere: Map<string, Standing['reason']>;
   live: boolean;
+  heartRateLimit: number;
   locale: Locale;
   back: ReactNode;
 }) {
@@ -121,6 +124,7 @@ function GateView({
         ) : (
           <GateRecorder
             live={live}
+            heartRateLimit={heartRateLimit}
             competitionId={gate.competition.id}
             gateId={gate.gate.id}
             gateKind={gate.gate.kind}

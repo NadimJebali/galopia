@@ -27,7 +27,7 @@ afterAll(async () => {
 });
 
 describe('at a vet gate', () => {
-  it('a horse over the heart-rate limit when its presentation time is up is out, metabolic', async () => {
+  it('a horse over the heart-rate limit when its presentation time is up fails to qualify, metabolic', async () => {
     const r = await ride(); // limit 64 bpm, 15 minutes to present
     const vetGate = await r.official('VET_GATE');
     await vetGate
@@ -51,7 +51,7 @@ describe('at a vet gate', () => {
     const { A, B, C } = r.byHorse(await r.standings());
     expect(A).toMatchObject({
       state: 'OUT',
-      reason: 'ME',
+      reason: 'FTQ_ME',
       outAtGateId: r.gate('VET_GATE'),
       position: null,
     });
@@ -59,7 +59,7 @@ describe('at a vet gate', () => {
     expect(C).toMatchObject({ state: 'ON_HOLD', position: 2, holdUntil: null });
   });
 
-  it('a horse presented late, or not at all, is out over time', async () => {
+  it('a horse presented late, or not at all, is disqualified for late presentation', async () => {
     const r = await ride();
     const vetGate = await r.official('VET_GATE');
     await vetGate
@@ -72,8 +72,8 @@ describe('at a vet gate', () => {
       .expect(200);
 
     const { A, B, C } = r.byHorse(await r.standings());
-    expect(A).toMatchObject({ state: 'OUT', reason: 'OT' });
-    expect(B).toMatchObject({ state: 'OUT', reason: 'OT' });
+    expect(A).toMatchObject({ state: 'OUT', reason: 'DSQ_LP' });
+    expect(B).toMatchObject({ state: 'OUT', reason: 'DSQ_LP' });
     expect(C).toMatchObject({ state: 'ON_HOLD', position: 1 });
   });
 
@@ -85,10 +85,148 @@ describe('at a vet gate', () => {
         r.rec('A', 'ARRIVAL', '09:00'),
         r.rec('A', 'PRESENTATION', '09:05'),
         r.rec('A', 'HEART_RATE', '09:05', { heartRate: 52 }),
-        r.rec('A', 'RESULT', '09:06', { result: 'OUT', reason: 'GA' }),
+        r.rec('A', 'RESULT', '09:06', { result: 'OUT', reason: 'FTQ_GA' }),
       ])
       .expect(200);
-    expect(r.byHorse(await r.standings()).A).toMatchObject({ state: 'OUT', reason: 'GA' });
+    expect(r.byHorse(await r.standings()).A).toMatchObject({ state: 'OUT', reason: 'FTQ_GA' });
+  });
+});
+
+describe('presenting to the vets, as the FEI rules have it', () => {
+  it('gives 15 minutes at a vet gate and 20 at the final inspection', async () => {
+    const r = await ride({ checkpoints: [] }); // the final inspection's 20 minutes by default
+    const { body: course } = await api()
+      .get(`${r.organiser.base}/course`)
+      .set('Cookie', r.organiser.as)
+      .expect(200);
+    expect(course.rules).toEqual({
+      heartRateLimit: 64,
+      presentationMinutes: 15,
+      finalPresentationMinutes: 20,
+      maxSpeedKmh: null,
+      timeLimitMinutes: null,
+    });
+    const [vetGate, finish] = await Promise.all([r.official('VET_GATE'), r.official('FINISH')]);
+    await vetGate
+      .record([
+        r.rec('A', 'ARRIVAL', '09:00'),
+        ...r.presented('A', '09:05', 55),
+        r.rec('A', 'DEPARTURE', '09:45'),
+        r.rec('B', 'ARRIVAL', '09:00'),
+        ...r.presented('B', '09:18', 55), // 18 minutes: too late at a vet gate
+      ])
+      .expect(200);
+    await finish
+      .record([r.rec('A', 'ARRIVAL', '11:00'), ...r.presented('A', '11:18', 60)])
+      .expect(200);
+
+    const { A, B } = r.byHorse(await r.standings());
+    expect(A).toMatchObject({ state: 'FINISHED', position: 1 });
+    expect(B).toMatchObject({ state: 'OUT', reason: 'DSQ_LP', outAtGateId: r.gate('VET_GATE') });
+  });
+
+  it('allows one more presentation at a vet gate, and none at the final inspection', async () => {
+    const r = await ride({ checkpoints: [] });
+    const [vetGate, finish] = await Promise.all([r.official('VET_GATE'), r.official('FINISH')]);
+    const { body } = await vetGate
+      .record([
+        r.rec('A', 'ARRIVAL', '09:00'),
+        r.rec('A', 'PRESENTATION', '09:03'),
+        r.rec('A', 'HEART_RATE', '09:03', { heartRate: 70 }),
+        r.rec('A', 'PRESENTATION', '09:08'),
+        r.rec('A', 'HEART_RATE', '09:08', { heartRate: 66 }),
+        r.rec('A', 'PRESENTATION', '09:12'), // a third: refused
+      ])
+      .expect(200);
+    expect(body.results.at(-1)).toMatchObject({ status: 'rejected', problem: 'presentationLimit' });
+
+    await vetGate
+      .record([
+        r.rec('B', 'ARRIVAL', '09:00'),
+        ...r.presented('B', '09:05', 55),
+        r.rec('B', 'DEPARTURE', '09:45'),
+      ])
+      .expect(200);
+    // At the final inspection, over the limit is final at once, with time still to spare.
+    await finish
+      .record([
+        r.rec('B', 'ARRIVAL', '', ago(5)),
+        r.rec('B', 'PRESENTATION', '', ago(3)),
+        r.rec('B', 'HEART_RATE', '', { ...ago(3), heartRate: 66 }),
+      ])
+      .expect(200);
+    const { body: again } = await finish
+      .record([r.rec('B', 'PRESENTATION', '', ago(1))])
+      .expect(200);
+    expect(again.results[0]).toMatchObject({ status: 'rejected', problem: 'presentationLimit' });
+
+    const { A, B } = r.byHorse(await r.standings());
+    expect(A).toMatchObject({ state: 'OUT', reason: 'FTQ_ME' }); // still 66 when its time was up
+    expect(B).toMatchObject({ state: 'OUT', reason: 'FTQ_ME', outAtGateId: r.gate('FINISH') });
+  });
+
+  it('flags a re-inspection for a horse that took more than 10 minutes to recover', async () => {
+    const r = await ride({ checkpoints: [] });
+    const vetGate = await r.official('VET_GATE');
+    await vetGate
+      .record([
+        r.rec('A', 'ARRIVAL', '09:00'),
+        ...r.presented('A', '09:11', 58),
+        r.rec('B', 'ARRIVAL', '09:00'),
+        ...r.presented('B', '09:10', 58),
+      ])
+      .expect(200);
+    const { A, B } = r.byHorse(await r.standings());
+    expect(A.gates[0]).toMatchObject({ recoveryMs: minutes(11), reinspection: true });
+    expect(B.gates[0]).toMatchObject({ recoveryMs: minutes(10), reinspection: false });
+  });
+});
+
+describe('optional limits set by the organiser', () => {
+  it('a loop ridden faster than the maximum speed fails to qualify for speed', async () => {
+    const r = await ride({
+      rules: { heartRateLimit: 64, presentationMinutes: 15, maxSpeedKmh: 16 },
+    });
+    const vetGate = await r.official('VET_GATE');
+    await vetGate
+      .record([
+        r.rec('A', 'ARRIVAL', '09:00'), // 40 km in 2 hours: 20 km/h
+        ...r.presented('A', '09:05', 55),
+        r.rec('B', 'ARRIVAL', '09:40'), // 15 km/h
+        ...r.presented('B', '09:45', 55),
+      ])
+      .expect(200);
+    const { A, B } = r.byHorse(await r.standings());
+    expect(A).toMatchObject({ state: 'OUT', reason: 'FTQ_SP', outAtGateId: r.gate('VET_GATE') });
+    expect(B).toMatchObject({ state: 'ON_HOLD', position: 1 });
+  });
+
+  it('a horse over the time limit fails to qualify, out of time', async () => {
+    const r = await ride({
+      checkpoints: [],
+      rules: { heartRateLimit: 64, presentationMinutes: 15, timeLimitMinutes: 250 },
+    });
+    const [vetGate, finish] = await Promise.all([r.official('VET_GATE'), r.official('FINISH')]);
+    await vetGate
+      .record(
+        ['A', 'B'].flatMap((horse) => [
+          r.rec(horse, 'ARRIVAL', '09:00'),
+          ...r.presented(horse, '09:05', 55),
+          r.rec(horse, 'DEPARTURE', '09:45'),
+        ]),
+      )
+      .expect(200);
+    await finish
+      .record([
+        r.rec('A', 'ARRIVAL', '11:56'), // 4:56 less 40 minutes' rest: 4:16
+        ...r.presented('A', '12:00', 58),
+        r.rec('B', 'ARRIVAL', '11:40'), // 4:00
+        ...r.presented('B', '11:45', 58),
+      ])
+      .expect(200);
+    const { A, B } = r.byHorse(await r.standings());
+    expect(A).toMatchObject({ state: 'OUT', reason: 'FTQ_OT', outAtGateId: r.gate('FINISH') });
+    expect(B).toMatchObject({ state: 'FINISHED', position: 1 });
   });
 });
 
@@ -170,7 +308,7 @@ describe('the finish', () => {
     const { A, B, C } = r.byHorse(body);
     expect(C).toMatchObject({ state: 'FINISHED', position: 1, distanceKm: 80 });
     expect(A).toMatchObject({ state: 'ON_HOLD', position: 2, distanceKm: 80, holdUntil: null });
-    expect(B).toMatchObject({ state: 'OUT', reason: 'ME', outAtGateId: r.gate('FINISH') });
+    expect(B).toMatchObject({ state: 'OUT', reason: 'FTQ_ME', outAtGateId: r.gate('FINISH') });
   });
 });
 
@@ -191,8 +329,8 @@ describe('rules set per competition', () => {
     expect([n.A!.state, n.B!.state]).toEqual(['ON_HOLD', 'ON_HOLD']);
     const s = strict.byHorse(await strict.standings());
     expect([s.A, s.B]).toMatchObject([
-      { state: 'OUT', reason: 'ME' },
-      { state: 'OUT', reason: 'OT' },
+      { state: 'OUT', reason: 'FTQ_ME' },
+      { state: 'OUT', reason: 'DSQ_LP' },
     ]);
   });
 });
@@ -236,7 +374,7 @@ describe('starting and closing a competition', () => {
     const { A, B, C } = r.byHorse(final);
     expect(A).toMatchObject({ state: 'FINISHED', position: 1, rideTimeMs: minutes(285 - 40) });
     // Still at the vet gate when the competition closed: did not complete.
-    expect(B).toMatchObject({ state: 'OUT', reason: 'FTC', position: null });
+    expect(B).toMatchObject({ state: 'OUT', reason: 'FTQ_FTC', position: null });
     expect(C).toMatchObject({ state: 'NOT_STARTED', position: null });
 
     // Nothing more is recorded, and the course and rules stay as they were.
@@ -290,7 +428,7 @@ describe('starting and closing a competition', () => {
     const { body: rider } = await api().get(`/riders/${riderB}`).expect(200);
     expect(rider.history[0].result).toMatchObject({
       outcome: 'OUT',
-      reason: 'FTC',
+      reason: 'FTQ_FTC',
       position: null,
       distanceKm: 40,
     });

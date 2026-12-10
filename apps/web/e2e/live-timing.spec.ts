@@ -21,17 +21,30 @@ test('an official records horses at the vet gate, and the live timing shows them
   await gate.getByRole('button', { name: 'Arrived: bib 21' }).click();
   await gate.getByLabel('Heart rate (bpm): bib 21').fill('56');
   await gate.getByRole('button', { name: 'Presented: bib 21' }).click();
+  // The vets' reasons are the FEI's 16 codes, after the placeholder.
+  await expect(gate.getByLabel('Reason: bib 21').getByRole('option')).toHaveCount(17);
   await gate.getByRole('button', { name: 'Pass: bib 21' }).click();
   await gate.getByLabel('Heart rate (bpm): bib 22').fill('70');
   await gate.getByRole('button', { name: 'Presented: bib 22' }).click();
-  await gate.getByLabel('Reason: bib 22').selectOption({ label: 'Metabolic' });
-  await gate.getByRole('button', { name: 'Out: bib 22' }).click();
+  // Over the limit: the FEI allows one more presentation, in the same time.
+  const row22 = gate.getByRole('row', { name: /Ghibli/ });
+  await expect(row22).toContainText('Over 64 bpm: one more presentation');
+  await expect(gate.getByRole('button', { name: 'Pass: bib 22' })).toHaveCount(0);
+  await gate.getByLabel('Heart rate again (bpm): bib 22').fill('68');
+  await gate.getByRole('button', { name: 'Presented again: bib 22' }).click();
+  // Still over with no presentation left: out at once, no reason to choose.
+  await expect(row22).toContainText('Out · Metabolic (FTQ-ME)');
+  await expect(gate.getByRole('button', { name: 'Presented again: bib 22' })).toHaveCount(0);
   const row21 = gate.getByRole('row', { name: /Chergui/ });
   await expect(row21).toContainText('56');
   await expect(row21).toContainText('Pass');
   await expect(gate.getByRole('button', { name: 'Departed: bib 21' })).toBeVisible();
-  await expect(gate.getByRole('row', { name: /Ghibli/ })).toContainText('Out · Metabolic');
+
   await expect(await axe(official)).toEqual([]);
+  // Officials use phones: the gate's table scrolls within the page, not the page itself.
+  await official.setViewportSize({ width: 390, height: 800 });
+  expect(await official.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+  await official.setViewportSize({ width: 1280, height: 720 });
 
   await page.goto(`/en/events/${event.slug}`);
   await main(page).getByRole('link', { name: 'Live timing' }).click();
@@ -44,7 +57,7 @@ test('an official records horses at the vet gate, and the live timing shows them
   await expect(rows.nth(1)).toContainText('56');
   await expect(rows.nth(1)).toContainText('40.0');
   await expect(rows.nth(2)).toContainText('Ghibli');
-  await expect(rows.nth(2)).toContainText('Out at VG1: metabolic');
+  await expect(rows.nth(2)).toContainText('Out at VG1: metabolic (FTQ-ME)');
   await expect(main(page)).toContainText('Updated at');
   await expect(await axe(page)).toEqual([]);
 

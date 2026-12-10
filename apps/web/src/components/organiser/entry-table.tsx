@@ -60,7 +60,7 @@ export function EntryTable({
           {error}
         </p>
       )}
-      <div className="overflow-x-auto rounded-lg border bg-card">
+      <div className="relative overflow-x-auto rounded-lg border bg-card">
         <table aria-label={t('title')} className="w-full min-w-[680px] border-collapse text-[15px]">
           <thead>
             <tr>

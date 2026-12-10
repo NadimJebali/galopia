@@ -32,7 +32,13 @@ export function toCourse(c: CompetitionWithCourse): Course {
   return {
     competitionId: c.id,
     distanceKm: c.distanceKm,
-    rules: { heartRateLimit: c.heartRateLimit, presentationMinutes: c.presentationMinutes },
+    rules: {
+      heartRateLimit: c.heartRateLimit,
+      presentationMinutes: c.presentationMinutes,
+      finalPresentationMinutes: c.finalPresentationMinutes,
+      maxSpeedKmh: c.maxSpeedKmh,
+      timeLimitMinutes: c.timeLimitMinutes,
+    },
     defaults: { ...ENDURANCE_DEFAULTS },
     loops: c.loops.map((l, i) => ({
       id: l.id,

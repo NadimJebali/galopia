@@ -4,6 +4,7 @@ import type { Locale } from '@/i18n/routing';
 import type { Standing, Standings } from '@/lib/api/client';
 import { formatDate } from '@/lib/dates';
 import { formatDuration } from '@/lib/durations';
+import { describeReason } from '@/lib/fei';
 import { cn } from '@/lib/utils';
 import { HorsePanel } from './horse-panel';
 
@@ -60,11 +61,11 @@ export function LiveTiming({
         ? t('holdNote', { gate, time: time(locale, r.holdUntil) })
         : t('waitingNote', { gate });
     }
-    if (r.state === 'OUT' && r.reason === 'FTC') return t('ftcNote');
+    if (r.state === 'OUT' && r.reason === 'FTQ_FTC') return describeReason(t('ftcNote'), r.reason);
     if (r.state === 'OUT')
       return t('outNote', {
         gate: gateName.get(r.outAtGateId ?? '') ?? '',
-        reason: r.reason ? t(`reasons.${r.reason}`) : '',
+        reason: r.reason ? describeReason(t(`reasons.${r.reason}`), r.reason) : '',
       });
     if (r.state === 'FINISHED') return t('finishedNote');
     return null;
@@ -116,7 +117,7 @@ export function LiveTiming({
             {t(closed ? 'finalResults' : 'notLiveYet')}
           </p>
         )}
-        <div className="overflow-x-auto rounded-lg border bg-card">
+        <div className="relative overflow-x-auto rounded-lg border bg-card">
           <table className="w-full min-w-[640px] border-collapse text-[15px]">
             <caption className="sr-only">{t('liveTable', { competition })}</caption>
             <thead>
