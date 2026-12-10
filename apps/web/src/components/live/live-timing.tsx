@@ -1,3 +1,4 @@
+import { RefreshCw } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import type { Locale } from '@/i18n/routing';
@@ -27,6 +28,7 @@ export function LiveTiming({
   slug,
   selected,
   locale,
+  reconnecting = false,
 }: {
   standings: Standings;
   competition: string;
@@ -35,6 +37,8 @@ export function LiveTiming({
   /** The entry whose panel is open; the leader's by default. */
   selected?: string;
   locale: Locale;
+  /** The live connection dropped and is being made again. */
+  reconnecting?: boolean;
 }) {
   const t = useTranslations('eventPage');
   if (s.gates.length === 0) return <p className="text-muted-foreground">{t('noCourse')}</p>;
@@ -250,18 +254,28 @@ export function LiveTiming({
             <span>{t('legendRecovery')}</span>
           </div>
         </div>
-        <p className="text-[13px] text-muted-foreground">
-          {s.updatedAt
-            ? t('updated', {
-                time: formatDate(locale, s.updatedAt, {
-                  hour: '2-digit',
-                  minute: '2-digit',
-                  second: '2-digit',
-                  hourCycle: 'h23',
-                }),
-              })
-            : t(s.status === 'SCHEDULED' ? 'notLiveYet' : 'noRecords')}
-        </p>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-muted-foreground">
+          <p>
+            {s.updatedAt
+              ? t('updated', {
+                  time: formatDate(locale, s.updatedAt, {
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    second: '2-digit',
+                    hourCycle: 'h23',
+                  }),
+                })
+              : t(s.status === 'SCHEDULED' ? 'notLiveYet' : 'noRecords')}
+          </p>
+          <p role="status" className="inline-flex items-center gap-1.5">
+            {reconnecting && (
+              <>
+                <RefreshCw aria-hidden="true" className="size-3.5 motion-safe:animate-spin" />
+                {t('reconnecting')}
+              </>
+            )}
+          </p>
+        </div>
       </div>
       {open && (
         <HorsePanel

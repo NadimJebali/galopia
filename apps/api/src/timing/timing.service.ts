@@ -1,15 +1,14 @@
-import type { Gate, LocalizedText, Prisma } from '@galopia/db';
+import type { Gate } from '@galopia/db';
 import {
   BadRequestException,
   ConflictException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { toCourse, withCourse } from '../course/course.js';
 import { DatabaseService } from '../database/database.service.js';
-import { withNames } from '../entries/entries.js';
 import { OfficialsService } from '../officials/officials.service.js';
-import { computeStandings } from './engine.js';
+import { LiveStandings } from './live-standings.js';
+import { readStandings, standingsOf, withTiming } from './standings.js';
 import type {
   CompetitionState,
   GateRecordBatch,
@@ -64,6 +63,7 @@ export class TimingService {
   constructor(
     private readonly db: DatabaseService,
     private readonly officials: OfficialsService,
+    private readonly live: LiveStandings,
   ) {}
 
   /**
@@ -148,18 +148,16 @@ export class TimingService {
         })),
         skipDuplicates: true, // the same batch sent twice at once
       });
+      this.live.changed(competitionId);
     }
     return { results, serverTime: new Date().toISOString() };
   }
 
   /** An endurance competition's standings, from every record so far. Public. */
   async standings(competitionId: string): Promise<Standings> {
-    const competition = await this.db.client.competition.findFirst({
-      where: { id: competitionId, discipline: 'ENDURANCE' },
-      include: withTiming,
-    });
-    if (!competition) throw new NotFoundException('No such endurance competition');
-    return standingsOf(competition);
+    const found = await readStandings(this.db, competitionId);
+    if (!found) throw new NotFoundException('No such endurance competition');
+    return found.standings;
   }
 
   /** Starts an organiser's competition: it shows as live, and its officials can record. */
@@ -168,7 +166,7 @@ export class TimingService {
     if (competition.discipline === 'ENDURANCE' && competition._count.gates === 0) {
       throw new BadRequestException('Set the course before starting the competition');
     }
-    return this.db.client.$transaction(async (tx) => {
+    const state = await this.db.client.$transaction(async (tx) => {
       const { count } = await tx.competition.updateMany({
         where: { id: competitionId, status: 'SCHEDULED' },
         data: { status: 'LIVE', startedAt: new Date() },
@@ -177,6 +175,8 @@ export class TimingService {
       await tx.event.update({ where: { id: eventId }, data: { status: 'LIVE' } });
       return toState(await tx.competition.findUniqueOrThrow({ where: { id: competitionId } }));
     });
+    this.live.changed(competitionId);
+    return state;
   }
 
   /**
@@ -185,7 +185,7 @@ export class TimingService {
    */
   async close(organiserId: string, eventId: string, competitionId: string) {
     await this.organisers(organiserId, eventId, competitionId);
-    return this.db.client.$transaction(async (tx) => {
+    const state = await this.db.client.$transaction(async (tx) => {
       const closedAt = new Date();
       const { count } = await tx.competition.updateMany({
         where: { id: competitionId, status: 'LIVE' },
@@ -221,6 +221,8 @@ export class TimingService {
       if (!open) await tx.event.update({ where: { id: eventId }, data: { status: 'FINISHED' } });
       return toState(competition);
     });
+    this.live.changed(competitionId);
+    return state;
   }
 
   /** The competition, if it belongs to one of this organiser's events (404 otherwise). */
@@ -234,14 +236,6 @@ export class TimingService {
   }
 }
 
-const withTiming = {
-  ...withCourse,
-  entries: { where: { status: 'ENTERED' }, include: withNames },
-  records: true,
-} satisfies Prisma.CompetitionInclude;
-
-type Timed = Prisma.CompetitionGetPayload<{ include: typeof withTiming }>;
-
 const toState = (c: {
   id: string;
   status: CompetitionState['status'];
@@ -253,49 +247,3 @@ const toState = (c: {
   startedAt: c.startedAt?.toISOString() ?? null,
   closedAt: c.closedAt?.toISOString() ?? null,
 });
-
-/** A competition's standings from its records; once closed, as they stood at the close. */
-function standingsOf(competition: Timed): Standings {
-  const course = toCourse(competition);
-  const entries = new Map(competition.entries.map((e) => [e.id, e]));
-  const standings = computeStandings({
-    startedAt: competition.startedAt,
-    now: competition.closedAt ?? new Date(),
-    closed: competition.status === 'CLOSED',
-    rules: competition,
-    gates: course.gates.map((g) => ({
-      ...g,
-      restMinutes: g.kind === 'VET_GATE' ? course.loops[g.loop - 1]!.restMinutes : 0,
-    })),
-    entries: competition.entries,
-    records: competition.records.filter((r) => entries.has(r.entryId)),
-  });
-  const latest = competition.records.reduce<Date | null>(
-    (max, r) => (!max || r.receivedAt > max ? r.receivedAt : max),
-    null,
-  );
-  return {
-    competitionId: competition.id,
-    status: competition.status,
-    startsAt: competition.startsAt.toISOString(),
-    startedAt: competition.startedAt?.toISOString() ?? null,
-    closedAt: competition.closedAt?.toISOString() ?? null,
-    heartRateLimit: competition.heartRateLimit,
-    presentationMinutes: competition.presentationMinutes,
-    finalPresentationMinutes: competition.finalPresentationMinutes,
-    gates: course.gates,
-    updatedAt: latest?.toISOString() ?? null,
-    standings: standings.map(({ entryId, ...standing }) => {
-      const e = entries.get(entryId)!;
-      return {
-        entry: {
-          id: e.id,
-          bib: e.bib,
-          rider: { id: e.rider.id, name: e.rider.name as LocalizedText },
-          horse: { id: e.horse.id, name: e.horse.name as LocalizedText },
-        },
-        ...standing,
-      };
-    }),
-  };
-}

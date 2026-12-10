@@ -1135,6 +1135,39 @@
         ]
       }
     },
+    "/competitions/{id}/stream": {
+      "get": {
+        "operationId": "StandingsStreamController_stream",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Last-Event-ID",
+            "required": false,
+            "in": "header",
+            "description": "The number of the last update seen: only newer standings are sent.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Events of type `standings`, each an `id` and the Standings as JSON `data`."
+          }
+        },
+        "summary": "An endurance competition's standings as Server-Sent Events: the standings on connect, then\nthe whole standings again, numbered, at every change. Public.",
+        "tags": [
+          "StandingsStream"
+        ]
+      }
+    },
     "/organiser/events/{id}/competitions/{competitionId}/start": {
       "post": {
         "operationId": "CompetitionStateController_start",

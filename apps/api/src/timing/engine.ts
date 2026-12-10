@@ -61,13 +61,16 @@ const REINSPECTION_AFTER_MS = 10 * 60_000;
 type Verdict = { pass: true } | { pass: false; out?: Reason | null };
 
 /**
- * The standings of an endurance ride, from its rules, its course and the gate records so far.
+ * The standings of an endurance ride, from its rules, its course and the gate records so far,
+ * with the next moment they would change with no new record (a presentation time running out).
  * A pure function: the live page, the final results and notifications all read its output.
  *
  * - At a vet gate or the finish, a horse must be presented within the presentation time of its
- *   arrival, at or under the heart-rate limit (the latest presentation counts), and pass the
- *   vets. Presented late, or not at all once its time is up: out, over time (OT). Over the limit
- *   once its time is up: out, metabolic (ME). The vets can put it out with any reason.
+ *   arrival, at or under the heart-rate limit, and pass the vets. Presented late, or not at all
+ *   once its time is up: disqualified (DSQ-LP). Over the limit with no presentation left (two at
+ *   a vet gate, one at the finish) or once its time is up: failed to qualify (FTQ-ME). A loop
+ *   faster than the maximum speed: FTQ-SP; a ride time over the limit at the finish: FTQ-OT.
+ *   The vets can put a horse out with any FEI code.
  * - After passing a vet gate, a horse rests for its loop's rest time from presentation, and is on
  *   hold until it leaves. It finishes when it passes the vets at the finish.
  * - Ride time is the time since the start, less the rests taken: a late departure counts as
@@ -96,7 +99,12 @@ export function computeStandings({
   gates: EngineGate[];
   entries: EngineEntry[];
   records: EngineRecord[];
-}): EngineStanding[] {
+}): { standings: EngineStanding[]; nextChangeAt: Date | null } {
+  /** The earliest presentation deadline still to come that a verdict waits on. */
+  let nextChange: number | null = null;
+  const waitUntil = (deadline: number) => {
+    if (nextChange === null || deadline < nextChange) nextChange = deadline;
+  };
   const course = gates.toSorted((a, b) => a.distanceKm - b.distanceKm);
   const seen = new Map<string, Map<string, Seen>>(); // entry → gate → what was recorded
   const ordered = records.toSorted(
@@ -157,6 +165,7 @@ export function computeStandings({
       gate.kind === 'FINISH' ? rules.finalPresentationMinutes : rules.presentationMinutes;
     const deadline = at.arrival!.getTime() + window * 60_000;
     const timeUp = now.getTime() > deadline;
+    if (!timeUp && !movedOn) waitUntil(deadline + 1);
     if (!at.presentation) return timeUp ? { pass: false, out: 'DSQ_LP' } : { pass: false };
     if (at.presentation.getTime() > deadline) return { pass: false, out: 'DSQ_LP' };
     if (at.heartRate !== undefined && at.heartRate > rules.heartRateLimit) {
@@ -319,5 +328,8 @@ export function computeStandings({
     const leaderThere = leader && seen.get(leader.entry.id)?.get(r.lastGateId!)?.arrival;
     r.standing.gapMs = leaderThere ? ms(leaderThere, r.lastArrival!) : null;
   });
-  return [...ranked, ...waiting, ...out].map((r) => r.standing);
+  return {
+    standings: [...ranked, ...waiting, ...out].map((r) => r.standing),
+    nextChangeAt: nextChange === null ? null : new Date(nextChange),
+  };
 }

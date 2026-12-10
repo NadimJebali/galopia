@@ -383,6 +383,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/competitions/{id}/stream": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * An endurance competition's standings as Server-Sent Events: the standings on connect, then
+         *     the whole standings again, numbered, at every change. Public.
+         */
+        get: operations["StandingsStreamController_stream"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/organiser/events/{id}/competitions/{competitionId}/start": {
         parameters: {
             query?: never;
@@ -1675,6 +1695,29 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["Standings"];
                 };
+            };
+        };
+    };
+    StandingsStreamController_stream: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The number of the last update seen: only newer standings are sent. */
+                "Last-Event-ID"?: string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Events of type `standings`, each an `id` and the Standings as JSON `data`. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

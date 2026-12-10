@@ -4,12 +4,19 @@ import {
   CompetitionStateController,
   GateRecordsController,
   StandingsController,
+  StandingsStreamController,
 } from './timing.controller.js';
+import { LiveStandings } from './live-standings.js';
 import { TimingService } from './timing.service.js';
 
 @Module({
   imports: [OfficialsModule],
-  controllers: [GateRecordsController, StandingsController, CompetitionStateController],
-  providers: [TimingService],
+  controllers: [
+    GateRecordsController,
+    StandingsController,
+    StandingsStreamController,
+    CompetitionStateController,
+  ],
+  providers: [TimingService, LiveStandings],
 })
 export class TimingModule {}
