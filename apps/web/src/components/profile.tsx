@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { Link } from '@/i18n/navigation';
 import type { Locale } from '@/i18n/routing';
 import type { HistoryItem } from '@/lib/api/client';
+import { formatDuration } from '@/lib/durations';
 import { formatDate, hasStarted } from '@/lib/dates';
 import { cn } from '@/lib/utils';
 
@@ -136,11 +137,15 @@ export function HistoryTable({
                 </td>
                 <td className={cn(td, 'text-end tabular-nums')}>{item.bib ?? '—'}</td>
                 <td className={td}>
-                  {item.status === 'WITHDRAWN'
-                    ? t('withdrawn')
-                    : hasStarted(c.startsAt)
-                      ? '—'
-                      : t('entered')}
+                  {item.result ? (
+                    <Result result={item.result} />
+                  ) : item.status === 'WITHDRAWN' ? (
+                    t('withdrawn')
+                  ) : hasStarted(c.startsAt) ? (
+                    '—'
+                  ) : (
+                    t('entered')
+                  )}
                 </td>
               </tr>
             );
@@ -148,5 +153,33 @@ export function HistoryTable({
         </tbody>
       </table>
     </div>
+  );
+}
+
+/** A final endurance result: the placing with ride time and speed, or why the horse was out. */
+function Result({ result: r }: { result: NonNullable<HistoryItem['result']> }) {
+  const t = useTranslations('profile');
+  const te = useTranslations('eventPage');
+  if (r.outcome === 'OUT') {
+    return (
+      <span className="text-muted-foreground">
+        {r.reason === 'FTC'
+          ? te('ftcNote')
+          : t('outWith', { reason: r.reason ? te(`reasons.${r.reason}`) : '' })}
+      </span>
+    );
+  }
+  return (
+    <span>
+      <b className="font-heading text-[17px]">{t('place', { position: r.position ?? 0 })}</b>
+      {r.rideTimeMs !== null && (
+        <span className="block text-[13.5px] text-muted-foreground tabular-nums">
+          {formatDuration(r.rideTimeMs)}
+          {r.averageSpeedKmh !== null && (
+            <> · {t('speed', { value: r.averageSpeedKmh.toFixed(1) })}</>
+          )}
+        </span>
+      )}
+    </span>
   );
 }

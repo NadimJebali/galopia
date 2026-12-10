@@ -10,7 +10,7 @@ export const GATE_RECORD_KINDS = [
 ] as const;
 export const OUT_REASONS = ['GA', 'ME', 'GA_ME', 'RET', 'FTC', 'OT', 'DSQ'] as const;
 const GateKind = z.enum(['CHECKPOINT', 'VET_GATE', 'FINISH']);
-const OutReason = z.enum(OUT_REASONS);
+export const OutReason = z.enum(OUT_REASONS);
 
 /** One record as an official's phone sends it. */
 export const GateRecordInput = z
@@ -79,6 +79,8 @@ export const Passage = z
     result: z.enum(['PASS', 'OUT']).nullable(),
     reason: OutReason.nullable(),
     departure: instant,
+    /** The loop's speed: from its start (the start, or the end of the rest before it) to arrival. */
+    speedKmh: z.number().nullable(),
   })
   .meta({ id: 'Passage' });
 export type Passage = z.infer<typeof Passage>;
@@ -93,14 +95,14 @@ export const Standing = z
       rider: z.object({ id: z.uuid(), name: LocalizedText }),
       horse: z.object({ id: z.uuid(), name: LocalizedText }),
     }),
-    /** Null until a horse has passed a gate, and for horses that are out. */
+    /** Null until a horse reaches a gate, and for horses that are out or didn't start. */
     position: z.int().nullable(),
     state: z.enum(STANDING_STATES),
     reason: OutReason.nullable(),
     outAtGateId: z.uuid().nullable(),
     /** The distance of the last gate passed. */
     distanceKm: z.number(),
-    /** Time on the course: from the start or leaving a vet gate, to arriving at the next gate. */
+    /** From the start to the arrival at the last gate, less the compulsory rests taken. */
     rideTimeMs: z.int().nullable(),
     averageSpeedKmh: z.number().nullable(),
     /** Behind the leader at the last gate this horse passed; 0 for the leader. */
@@ -108,18 +110,36 @@ export const Standing = z
     lastHeartRate: z.int().nullable(),
     /** Places gained (positive) or lost since the gate before the last one passed. */
     positionChange: z.int().nullable(),
-    /** On hold after passing a vet gate: when the compulsory rest ends. */
+    /** On hold after passing a vet gate: when the compulsory rest ends (from presentation). */
     holdUntil: instant,
     gates: z.array(Passage),
   })
   .meta({ id: 'Standing' });
 export type Standing = z.infer<typeof Standing>;
 
+export const CompetitionStatus = z.enum(['SCHEDULED', 'LIVE', 'CLOSED']);
+
+/** A competition's state, as the organiser starts and closes it. */
+export const CompetitionState = z
+  .object({
+    id: z.uuid(),
+    status: CompetitionStatus,
+    startedAt: instant,
+    closedAt: instant,
+  })
+  .meta({ id: 'CompetitionState' });
+export type CompetitionState = z.infer<typeof CompetitionState>;
+
 export const Standings = z
   .object({
     competitionId: z.uuid(),
+    /** Closed: the standings are the final results. */
+    status: CompetitionStatus,
     startsAt: z.iso.datetime(),
+    startedAt: instant,
+    closedAt: instant,
     heartRateLimit: z.int(),
+    presentationMinutes: z.int(),
     gates: z.array(
       z.object({ id: z.uuid(), kind: GateKind, distanceKm: z.number(), loop: z.int() }),
     ),

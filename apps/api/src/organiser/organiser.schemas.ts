@@ -68,6 +68,8 @@ export const OrganiserEvent = z
         class: z.string(),
         distanceKm: z.number().nullable(),
         startsAt: tunisLocal,
+        /** Scheduled, live, or closed with final results. */
+        status: z.enum(['SCHEDULED', 'LIVE', 'CLOSED']),
       }),
     ),
   })

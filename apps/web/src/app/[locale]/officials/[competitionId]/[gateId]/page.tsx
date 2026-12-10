@@ -4,7 +4,7 @@ import { Suspense, type ReactNode } from 'react';
 import { useGateName } from '@/components/gate-name';
 import { Link } from '@/i18n/navigation';
 import type { Locale } from '@/i18n/routing';
-import { apiAsVisitor, type OfficialGate, type Passage } from '@/lib/api/client';
+import { apiAsVisitor, type OfficialGate, type Passage, type Standing } from '@/lib/api/client';
 import { requireSignIn } from '@/lib/api/session';
 import { formatDate } from '@/lib/dates';
 import { GateRecorder } from './gate-recorder';
@@ -48,6 +48,12 @@ async function Gate({ params }: Pick<Props, 'params'>) {
       </div>
     );
   // What has been recorded here so far, per horse.
+  // Horses the rules put out here (late, or over the heart-rate limit), with the reason.
+  const outHere = new Map(
+    (standings?.standings ?? []).flatMap((st) =>
+      st.state === 'OUT' && st.outAtGateId === gateId ? [[st.entry.id, st.reason] as const] : [],
+    ),
+  );
   const outEarlier = new Set(
     (standings?.standings ?? [])
       .filter((st) => st.state === 'OUT' && st.outAtGateId !== gateId)
@@ -60,7 +66,15 @@ async function Gate({ params }: Pick<Props, 'params'>) {
     }),
   );
   return (
-    <GateView gate={gate} passages={passages} outEarlier={outEarlier} locale={locale} back={back} />
+    <GateView
+      gate={gate}
+      passages={passages}
+      outEarlier={outEarlier}
+      outHere={outHere}
+      live={standings?.status === 'LIVE'}
+      locale={locale}
+      back={back}
+    />
   );
 }
 
@@ -68,12 +82,16 @@ function GateView({
   gate,
   passages,
   outEarlier,
+  outHere,
+  live,
   locale,
   back,
 }: {
   gate: OfficialGate;
   passages: Map<string, Passage>;
   outEarlier: Set<string>;
+  outHere: Map<string, Standing['reason']>;
+  live: boolean;
   locale: Locale;
   back: ReactNode;
 }) {
@@ -102,6 +120,7 @@ function GateView({
           <p className="text-muted-foreground">{t('noEntries')}</p>
         ) : (
           <GateRecorder
+            live={live}
             competitionId={gate.competition.id}
             gateId={gate.gate.id}
             gateKind={gate.gate.kind}
@@ -113,6 +132,7 @@ function GateView({
               horse: e.horse.name[locale],
               withdrawn: e.status === 'WITHDRAWN',
               outEarlier: outEarlier.has(e.id),
+              outHere: outHere.has(e.id) ? (outHere.get(e.id) ?? null) : undefined,
               passage: passages.get(e.id) ?? null,
             }))}
           />

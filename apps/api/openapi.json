@@ -1135,6 +1135,84 @@
         ]
       }
     },
+    "/organiser/events/{id}/competitions/{competitionId}/start": {
+      "post": {
+        "operationId": "CompetitionStateController_start",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "competitionId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompetitionState"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Starts a competition: it shows as live, ride times count from now, and officials can record.",
+        "tags": [
+          "CompetitionState"
+        ]
+      }
+    },
+    "/organiser/events/{id}/competitions/{competitionId}/close": {
+      "post": {
+        "operationId": "CompetitionStateController_close",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "competitionId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompetitionState"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Closes a live competition: recording stops and an endurance ride's results become final.",
+        "tags": [
+          "CompetitionState"
+        ]
+      }
+    },
     "/admin/users": {
       "get": {
         "operationId": "AdminController_search",
@@ -1314,6 +1392,23 @@
           },
           "isSample": {
             "type": "boolean"
+          },
+          "winner": {
+            "nullable": true,
+            "type": "object",
+            "properties": {
+              "horse": {
+                "$ref": "#/components/schemas/LocalizedText"
+              },
+              "rider": {
+                "$ref": "#/components/schemas/LocalizedText"
+              }
+            },
+            "required": [
+              "horse",
+              "rider"
+            ],
+            "additionalProperties": false
           }
         },
         "required": [
@@ -1328,7 +1423,8 @@
           "startsAt",
           "endsAt",
           "status",
-          "isSample"
+          "isSample",
+          "winner"
         ],
         "additionalProperties": false
       },
@@ -1409,6 +1505,23 @@
           "isSample": {
             "type": "boolean"
           },
+          "winner": {
+            "nullable": true,
+            "type": "object",
+            "properties": {
+              "horse": {
+                "$ref": "#/components/schemas/LocalizedText"
+              },
+              "rider": {
+                "$ref": "#/components/schemas/LocalizedText"
+              }
+            },
+            "required": [
+              "horse",
+              "rider"
+            ],
+            "additionalProperties": false
+          },
           "description": {
             "$ref": "#/components/schemas/LocalizedText"
           },
@@ -1442,6 +1555,14 @@
                   "format": "date-time",
                   "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
                 },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "SCHEDULED",
+                    "LIVE",
+                    "CLOSED"
+                  ]
+                },
                 "course": {
                   "nullable": true,
                   "allOf": [
@@ -1463,6 +1584,7 @@
                 "class",
                 "distanceKm",
                 "startsAt",
+                "status",
                 "course",
                 "entries"
               ],
@@ -1483,6 +1605,7 @@
           "endsAt",
           "status",
           "isSample",
+          "winner",
           "description",
           "competitions"
         ],
@@ -1846,6 +1969,14 @@
                 "startsAt": {
                   "type": "string",
                   "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}$"
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "SCHEDULED",
+                    "LIVE",
+                    "CLOSED"
+                  ]
                 }
               },
               "required": [
@@ -1853,7 +1984,8 @@
                 "discipline",
                 "class",
                 "distanceKm",
-                "startsAt"
+                "startsAt",
+                "status"
               ],
               "additionalProperties": false
             }
@@ -2749,6 +2881,60 @@
               "ENTERED",
               "WITHDRAWN"
             ]
+          },
+          "result": {
+            "nullable": true,
+            "type": "object",
+            "properties": {
+              "position": {
+                "nullable": true,
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "outcome": {
+                "type": "string",
+                "enum": [
+                  "FINISHED",
+                  "OUT"
+                ]
+              },
+              "reason": {
+                "nullable": true,
+                "type": "string",
+                "enum": [
+                  "GA",
+                  "ME",
+                  "GA_ME",
+                  "RET",
+                  "FTC",
+                  "OT",
+                  "DSQ"
+                ]
+              },
+              "distanceKm": {
+                "type": "number"
+              },
+              "rideTimeMs": {
+                "nullable": true,
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "averageSpeedKmh": {
+                "nullable": true,
+                "type": "number"
+              }
+            },
+            "required": [
+              "position",
+              "outcome",
+              "reason",
+              "distanceKm",
+              "rideTimeMs",
+              "averageSpeedKmh"
+            ],
+            "additionalProperties": false
           }
         },
         "required": [
@@ -2758,7 +2944,8 @@
           "rider",
           "horse",
           "bib",
-          "status"
+          "status",
+          "result"
         ],
         "additionalProperties": false
       },
@@ -3405,12 +3592,37 @@
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           },
+          "status": {
+            "type": "string",
+            "enum": [
+              "SCHEDULED",
+              "LIVE",
+              "CLOSED"
+            ]
+          },
           "startsAt": {
             "type": "string",
             "format": "date-time",
             "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
           },
+          "startedAt": {
+            "nullable": true,
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "closedAt": {
+            "nullable": true,
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
           "heartRateLimit": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "presentationMinutes": {
             "type": "integer",
             "minimum": -9007199254740991,
             "maximum": 9007199254740991
@@ -3466,8 +3678,12 @@
         },
         "required": [
           "competitionId",
+          "status",
           "startsAt",
+          "startedAt",
+          "closedAt",
           "heartRateLimit",
+          "presentationMinutes",
           "gates",
           "standings",
           "updatedAt"
@@ -3690,6 +3906,10 @@
             "type": "string",
             "format": "date-time",
             "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "speedKmh": {
+            "nullable": true,
+            "type": "number"
           }
         },
         "required": [
@@ -3700,7 +3920,45 @@
           "recoveryMs",
           "result",
           "reason",
-          "departure"
+          "departure",
+          "speedKmh"
+        ],
+        "additionalProperties": false
+      },
+      "CompetitionState": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "SCHEDULED",
+              "LIVE",
+              "CLOSED"
+            ]
+          },
+          "startedAt": {
+            "nullable": true,
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "closedAt": {
+            "nullable": true,
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "startedAt",
+          "closedAt"
         ],
         "additionalProperties": false
       },

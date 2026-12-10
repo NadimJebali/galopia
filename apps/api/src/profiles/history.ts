@@ -7,6 +7,7 @@ export const history = {
   include: {
     rider: { select: { id: true, name: true } },
     horse: { select: { id: true, name: true } },
+    result: true,
     competition: {
       select: {
         id: true,
@@ -37,5 +38,13 @@ export function toHistoryItem({ competition: c, ...entry }: Row): HistoryItem {
     horse: { id: entry.horse.id, name: entry.horse.name as LocalizedText },
     bib: entry.bib,
     status: entry.status,
+    result: entry.result && {
+      position: entry.result.position,
+      outcome: entry.result.outcome,
+      reason: entry.result.reason,
+      distanceKm: entry.result.distanceKm,
+      rideTimeMs: entry.result.rideTimeMs,
+      averageSpeedKmh: entry.result.averageSpeedKmh,
+    },
   };
 }

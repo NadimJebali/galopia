@@ -15,6 +15,7 @@ import { cn } from '@/lib/utils';
 type Props = PageProps<'/[locale]/events/[slug]'>;
 type Competition = EventDetail['competitions'][number];
 const TABS = ['programme', 'live', 'course', 'entries'] as const;
+const one = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value);
 
 export default function EventPage({ params, searchParams }: Props) {
   const t = useTranslations('eventPage');
@@ -73,7 +74,10 @@ async function Event({ params, searchParams }: Props) {
         {event.description[locale] && <p className="max-w-3xl pt-1">{event.description[locale]}</p>}
       </header>
 
-      <nav aria-label={t('tabs')} className="mb-5 flex w-fit gap-1 rounded-md border bg-card p-1">
+      <nav
+        aria-label={t('tabs')}
+        className="mb-5 flex w-fit max-w-full gap-1 overflow-x-auto rounded-md border bg-card p-1"
+      >
         {tabs.map((value) => (
           <Link
             key={value}
@@ -83,7 +87,7 @@ async function Event({ params, searchParams }: Props) {
             }}
             aria-current={tab === value ? 'page' : undefined}
             className={cn(
-              'grid h-9 place-items-center rounded-[5px] px-4 text-sm font-bold text-muted-foreground hover:text-foreground',
+              'grid h-9 place-items-center rounded-[5px] px-4 text-sm font-bold whitespace-nowrap text-muted-foreground hover:text-foreground',
               tab === value && 'bg-foreground text-background hover:text-background',
             )}
           >
@@ -93,7 +97,9 @@ async function Event({ params, searchParams }: Props) {
       </nav>
 
       {tab === 'programme' && <Programme competitions={event.competitions} locale={locale} />}
-      {tab === 'live' && <Live competitions={endurance} locale={locale} />}
+      {tab === 'live' && (
+        <Live competitions={endurance} slug={slug} selected={one(query.entry)} locale={locale} />
+      )}
       {tab === 'course' && <Courses competitions={endurance} />}
       {tab === 'entries' && <Entries competitions={event.competitions} locale={locale} />}
     </>
@@ -198,7 +204,17 @@ async function CourseTable({ course }: { course: NonNullable<Competition['course
 }
 
 /** Each endurance competition's timing table, from the standings at the time of the visit. */
-async function Live({ competitions, locale }: { competitions: Competition[]; locale: Locale }) {
+async function Live({
+  competitions,
+  slug,
+  selected,
+  locale,
+}: {
+  competitions: Competition[];
+  slug: string;
+  selected?: string;
+  locale: Locale;
+}) {
   const standings = await Promise.all(
     competitions.map((c) =>
       api
@@ -216,6 +232,8 @@ async function Live({ competitions, locale }: { competitions: Competition[]; loc
           {standings[i] ? (
             <LiveTiming
               standings={standings[i]}
+              slug={slug}
+              selected={selected}
               competition={
                 c.distanceKm !== null ? `${c.class} · ${t('km', { value: c.distanceKm })}` : c.class
               }

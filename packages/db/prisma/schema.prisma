@@ -47,6 +47,13 @@ model Event {
   @@index([organiserId])
 }
 
+/// Scheduled until the organiser starts it; live while it runs; closed once results are final.
+enum CompetitionStatus {
+  SCHEDULED
+  LIVE
+  CLOSED
+}
+
 /// One class run at an event, such as the 120 km CEI 2* ride or a 1.20 m jumping class.
 model Competition {
   id                  String               @id @default(uuid()) @db.Uuid
@@ -56,7 +63,10 @@ model Competition {
   discipline          Discipline
   class               String // as the organiser writes it, e.g. "CEI 2*", "1.20 m", "Maiden"
   distanceKm          Float?
-  startsAt            DateTime             @db.Timestamptz
+  startsAt            DateTime             @db.Timestamptz // as planned
+  status              CompetitionStatus    @default(SCHEDULED)
+  startedAt           DateTime?            @db.Timestamptz // when the organiser started it: ride times count from here
+  closedAt            DateTime?            @db.Timestamptz
   /// Endurance rules. The defaults (apps/api/src/course/course.rules.ts) still need checking
   /// against the current FEI Endurance Rules.
   heartRateLimit      Int                  @default(64) // bpm, at every vet gate and the finish
@@ -66,6 +76,7 @@ model Competition {
   entries             Entry[]
   officials           OfficialAssignment[]
   records             GateRecord[]
+  results             EnduranceResult[]
 
   @@index([eventId, position])
 }
@@ -189,19 +200,20 @@ enum EntryStatus {
 
 /// A rider–horse pair in one competition. A withdrawn entry keeps its bib.
 model Entry {
-  id            String       @id @default(uuid()) @db.Uuid
-  competitionId String       @db.Uuid
-  competition   Competition  @relation(fields: [competitionId], references: [id], onDelete: Cascade)
+  id            String           @id @default(uuid()) @db.Uuid
+  competitionId String           @db.Uuid
+  competition   Competition      @relation(fields: [competitionId], references: [id], onDelete: Cascade)
   bib           Int? // assigned by the organiser; unique within the competition
-  riderId       String       @db.Uuid
-  rider         Rider        @relation(fields: [riderId], references: [id], onDelete: Restrict)
-  horseId       String       @db.Uuid
-  horse         Horse        @relation(fields: [horseId], references: [id], onDelete: Restrict)
-  clubId        String?      @db.Uuid // the club named on the entry
-  club          Club?        @relation(fields: [clubId], references: [id], onDelete: SetNull)
-  status        EntryStatus  @default(ENTERED)
-  createdAt     DateTime     @default(now()) @db.Timestamptz
+  riderId       String           @db.Uuid
+  rider         Rider            @relation(fields: [riderId], references: [id], onDelete: Restrict)
+  horseId       String           @db.Uuid
+  horse         Horse            @relation(fields: [horseId], references: [id], onDelete: Restrict)
+  clubId        String?          @db.Uuid // the club named on the entry
+  club          Club?            @relation(fields: [clubId], references: [id], onDelete: SetNull)
+  status        EntryStatus      @default(ENTERED)
+  createdAt     DateTime         @default(now()) @db.Timestamptz
   records       GateRecord[]
+  result        EnduranceResult?
 
   @@unique([competitionId, bib])
   @@unique([competitionId, riderId])
@@ -369,4 +381,27 @@ model GateRecord {
 
   @@index([competitionId, officialTime])
   @@index([entryId])
+}
+
+enum EnduranceOutcome {
+  FINISHED
+  OUT
+}
+
+/// A horse's final result in an endurance competition, frozen from the standings when the
+/// organiser closes it. Horses that never reached a gate have none.
+model EnduranceResult {
+  id              String           @id @default(uuid()) @db.Uuid
+  competitionId   String           @db.Uuid
+  competition     Competition      @relation(fields: [competitionId], references: [id], onDelete: Cascade)
+  entryId         String           @unique @db.Uuid
+  entry           Entry            @relation(fields: [entryId], references: [id], onDelete: Cascade)
+  position        Int? // finishers only
+  outcome         EnduranceOutcome
+  reason          OutReason? // why a horse is out; FTC for horses still riding at the close
+  distanceKm      Float
+  rideTimeMs      Int?
+  averageSpeedKmh Float?
+
+  @@index([competitionId, position])
 }

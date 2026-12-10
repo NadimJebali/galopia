@@ -34,6 +34,8 @@ export const Event = z
     endsAt: z.iso.datetime().nullable(),
     status: EventStatus,
     isSample: z.boolean(),
+    /** The winner of the first competition with final results; null until then. */
+    winner: z.object({ horse: LocalizedText, rider: LocalizedText }).nullable(),
   })
   .meta({ id: 'Event' });
 export type Event = z.infer<typeof Event>;
@@ -50,6 +52,8 @@ export const EventDetail = Event.extend({
       class: z.string(),
       distanceKm: z.number().nullable(),
       startsAt: z.iso.datetime(),
+      /** Scheduled, live, or closed with final results. */
+      status: z.enum(['SCHEDULED', 'LIVE', 'CLOSED']),
       course: Course.nullable(),
       entries: z.array(Entry),
     }),

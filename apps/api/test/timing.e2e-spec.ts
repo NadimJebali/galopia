@@ -1,142 +1,17 @@
 import { randomUUID } from 'node:crypto';
 import type { INestApplication } from '@nestjs/common';
 import request from 'supertest';
-import { account, day } from './support/accounts.js';
+import { day } from './support/accounts.js';
 import { createTestApp, resetDatabase, testDb } from './support/app.js';
-import { freshNumber, signInByPhone, smsInbox } from './support/phone.js';
+import { smsInbox } from './support/phone.js';
+import { at, minutes, rides } from './support/ride.js';
 
 const db = testDb();
 const inbox = smsInbox();
 let app: INestApplication;
 const api = () => request(app.getHttpServer());
 
-/** The ride starts at 07:00 on 10 January 2026; `at('09:12')` is a time that day. */
-const START = '2026-01-10T07:00:00.000Z';
-const at = (hhmm: string) => `2026-01-10T${hhmm}:00.000Z`;
-const minutes = (n: number) => n * 60_000;
-
-type Gate = 'checkpoint' | 'vetGate' | 'finish';
-/** A row of the standings, as the tests read it. */
-type Row = {
-  entry: { horse: { name: { en: string } } };
-  averageSpeedKmh: number;
-  gates: Record<string, unknown>[];
-  [field: string]: unknown;
-};
-
-/**
- * An organiser's 80 km ride: a checkpoint at 20 km, a vet gate at 40 km followed by a 40-minute
- * rest, and the finish. Horses A, B and C are entered with bibs 1, 2 and 3. `official(gate)`
- * signs in an accepted official for that gate, who can `record` there.
- */
-async function ride() {
-  const organiser = await account(app, db, 'Olfa Organiser', 'fan,organiser');
-  const as = organiser.cookie;
-  const details = {
-    name: { en: 'Douz Ride', fr: 'Raid de Douz', ar: 'رحلة دوز' },
-    venue: { en: 'Douz', fr: 'Douz', ar: 'دوز' },
-    governorate: 'kebili',
-    startDate: day(40),
-    endDate: day(40),
-    description: { en: '', fr: '', ar: '' },
-  };
-  const { body: event } = await api()
-    .post('/organiser/events')
-    .set('Cookie', as)
-    .send({
-      ...details,
-      competitions: [
-        { discipline: 'ENDURANCE', class: 'CEI 1*', distanceKm: 80, startsAt: `${day(40)}T07:00` },
-      ],
-    })
-    .expect(201);
-  const competitionId: string = event.competitions[0].id;
-  const base = `/organiser/events/${event.id}/competitions/${competitionId}`;
-  const { body: course } = await api()
-    .put(`${base}/course`)
-    .set('Cookie', as)
-    .send({
-      loops: [
-        { distanceKm: 40, restMinutes: 40 },
-        { distanceKm: 40, restMinutes: 0 },
-      ],
-      checkpoints: [{ distanceKm: 20 }],
-      rules: { heartRateLimit: 64, presentationMinutes: 15 },
-    })
-    .expect(200);
-  const [checkpoint, vetGate, finish] = (course.gates as { id: string }[]).map((g) => g.id);
-  const gates: Record<Gate, string> = {
-    checkpoint: checkpoint!,
-    vetGate: vetGate!,
-    finish: finish!,
-  };
-  const horses: Record<string, string> = {};
-  for (const [bib, letter] of ['A', 'B', 'C'].entries()) {
-    const { body } = await api()
-      .post(`${base}/entries`)
-      .set('Cookie', as)
-      .send({
-        bib: bib + 1,
-        rider: { name: `Rider ${letter}` },
-        horse: { name: `Horse ${letter}` },
-        club: null,
-      })
-      .expect(201);
-    horses[letter] = body.id;
-  }
-  // The ride already happened: the API only lets organisers plan future events.
-  await db.competition.update({
-    where: { id: competitionId },
-    data: { startsAt: new Date(START) },
-  });
-
-  async function official(gate: Gate) {
-    const number = freshNumber();
-    const { body: invited } = await api()
-      .post(`${base}/officials`)
-      .set('Cookie', as)
-      .send({ phoneNumber: number, gateId: gates[gate] })
-      .expect(201);
-    const { cookie } = await signInByPhone(app, inbox, number);
-    await api().post(`/me/assignments/${invited.id}/accept`).set('Cookie', cookie).expect(200);
-    const record = (records: object[], gateId = gates[gate]) =>
-      api()
-        .post(`/official/competitions/${competitionId}/gates/${gateId}/records`)
-        .set('Cookie', cookie)
-        .send({ records });
-    return { record, cookie };
-  }
-
-  /** A record as a phone sends it, with no clock correction. */
-  const rec = (horse: string, kind: string, hhmm: string, extra: object = {}) => ({
-    id: randomUUID(),
-    entryId: horses[horse],
-    kind,
-    officialTime: at(hhmm),
-    deviceTime: at(hhmm),
-    clockOffsetMs: 0,
-    handTyped: false,
-    ...extra,
-  });
-  const standings = async () =>
-    (await api().get(`/competitions/${competitionId}/standings`).expect(200)).body;
-  const byHorse = (body: { standings: Row[] }) =>
-    Object.fromEntries(body.standings.map((s) => [s.entry.horse.name.en.slice(-1), s])) as Record<
-      string,
-      Row
-    >;
-
-  return {
-    competitionId,
-    gates,
-    horses,
-    official,
-    rec,
-    standings,
-    byHorse,
-    organiser: { as, base, eventId: event.id as string, details },
-  };
-}
+const ride = rides(() => ({ app, db, inbox }));
 
 beforeAll(async () => {
   app = await createTestApp({ sms: inbox.sms });
@@ -150,7 +25,7 @@ afterAll(async () => {
 describe('recording at a gate', () => {
   it('stores a record once, however often it is sent, and answers with the server time', async () => {
     const r = await ride();
-    const { record } = await r.official('vetGate');
+    const { record } = await r.official('VET_GATE');
     const arrival = r.rec('A', 'ARRIVAL', '09:12');
 
     const before = Date.now();
@@ -166,18 +41,18 @@ describe('recording at a gate', () => {
     const standings = await r.standings();
     expect(r.byHorse(standings).A).toMatchObject({
       distanceKm: 40,
-      gates: [{ gateId: r.gates.vetGate, arrival: at('09:12') }],
+      gates: [{ gateId: r.gate('VET_GATE'), arrival: at('09:12') }],
     });
   });
 
   it('takes records only at the official’s own gate, and only what that gate records', async () => {
     const r = await ride();
-    const checkpoint = await r.official('checkpoint');
-    const vetGate = await r.official('vetGate');
+    const checkpoint = await r.official('CHECKPOINT');
+    const vetGate = await r.official('VET_GATE');
 
-    await vetGate.record([r.rec('A', 'ARRIVAL', '11:50')], r.gates.finish).expect(404);
+    await vetGate.record([r.rec('A', 'ARRIVAL', '11:50')], r.gate('FINISH')).expect(404);
     await api()
-      .post(`/official/competitions/${r.competitionId}/gates/${r.gates.vetGate}/records`)
+      .post(`/official/competitions/${r.competitionId}/gates/${r.gate('VET_GATE')}/records`)
       .send({ records: [r.rec('A', 'ARRIVAL', '09:12')] })
       .expect(401);
 
@@ -212,8 +87,8 @@ describe('recording at a gate', () => {
 describe('standings', () => {
   it('rank horses by how far they have come, then by when they got there', async () => {
     const r = await ride();
-    const checkpoint = await r.official('checkpoint');
-    const vetGate = await r.official('vetGate');
+    const checkpoint = await r.official('CHECKPOINT');
+    const vetGate = await r.official('VET_GATE');
     await checkpoint
       .record([
         r.rec('A', 'ARRIVAL', '08:00'),
@@ -281,11 +156,11 @@ describe('standings', () => {
     ]);
   });
 
-  it('leave the time in hold out of the ride time, rank finishers by arrival, and put horses that are out last', async () => {
+  it('leave the rest out of the ride time, rank finishers by arrival, and put horses that are out last', async () => {
     const r = await ride();
-    const checkpoint = await r.official('checkpoint');
-    const vetGate = await r.official('vetGate');
-    const finish = await r.official('finish');
+    const checkpoint = await r.official('CHECKPOINT');
+    const vetGate = await r.official('VET_GATE');
+    const finish = await r.official('FINISH');
     await checkpoint
       .record([
         r.rec('A', 'ARRIVAL', '08:00'),
@@ -297,10 +172,8 @@ describe('standings', () => {
       .record([
         r.rec('B', 'ARRIVAL', '09:10'),
         r.rec('A', 'ARRIVAL', '09:12'),
-        r.rec('A', 'PRESENTATION', '09:16'),
-        r.rec('A', 'RESULT', '09:17', { result: 'PASS' }),
-        r.rec('B', 'PRESENTATION', '09:20'),
-        r.rec('B', 'RESULT', '09:21', { result: 'PASS' }),
+        ...r.presented('A', '09:16', 52),
+        ...r.presented('B', '09:20', 58),
         r.rec('C', 'ARRIVAL', '09:40'),
         r.rec('C', 'PRESENTATION', '09:55'),
         r.rec('C', 'HEART_RATE', '09:55', { heartRate: 70 }),
@@ -310,7 +183,12 @@ describe('standings', () => {
       ])
       .expect(200);
     await finish
-      .record([r.rec('A', 'ARRIVAL', '11:56'), r.rec('B', 'ARRIVAL', '12:10')])
+      .record([
+        r.rec('A', 'ARRIVAL', '11:56'),
+        ...r.presented('A', '12:05', 58),
+        r.rec('B', 'ARRIVAL', '12:10'),
+        ...r.presented('B', '12:20', 60),
+      ])
       .expect(200);
 
     const body = await r.standings();
@@ -320,15 +198,16 @@ describe('standings', () => {
       position: 1,
       state: 'FINISHED',
       distanceKm: 80,
-      rideTimeMs: minutes(252), // 2:12 to the vet gate, then 2:00 from leaving it
+      // 4:56 from the start to the finish line, less the 40 minutes' rest
+      rideTimeMs: minutes(256),
       gapMs: 0,
       positionChange: 1,
     });
-    expect(A.averageSpeedKmh).toBeCloseTo(19.05, 2);
+    expect(A.averageSpeedKmh).toBeCloseTo(18.75, 2);
     expect(B).toMatchObject({
       position: 2,
       state: 'FINISHED',
-      rideTimeMs: minutes(260),
+      rideTimeMs: minutes(270),
       gapMs: minutes(14),
       positionChange: -1,
     });
@@ -336,20 +215,17 @@ describe('standings', () => {
       position: null,
       state: 'OUT',
       reason: 'ME',
-      outAtGateId: r.gates.vetGate,
+      outAtGateId: r.gate('VET_GATE'),
       distanceKm: 40,
       lastHeartRate: 70,
       gapMs: null,
     });
   });
 
-  it('show every horse as not started before the start', async () => {
-    const r = await ride();
-    await db.competition.update({
-      where: { id: r.competitionId },
-      data: { startsAt: new Date(Date.now() + 3_600_000) },
-    });
+  it('show every horse as not started until the organiser starts the competition', async () => {
+    const r = await ride({ start: false });
     const body = await r.standings();
+    expect(body.status).toBe('SCHEDULED');
     expect(
       body.standings.map((s: { state: string; position: number | null }) => [s.state, s.position]),
     ).toEqual([
@@ -368,9 +244,10 @@ describe('standings', () => {
 describe('a ride with timing records', () => {
   it('keeps its gates and competitions: the organiser can’t remove them', async () => {
     const r = await ride();
-    const checkpoint = await r.official('checkpoint');
+    const checkpoint = await r.official('CHECKPOINT');
     await checkpoint.record([r.rec('A', 'ARRIVAL', '08:00')]).expect(200);
-    const { as, base, eventId, details } = r.organiser;
+    const { as, base, details } = r.organiser;
+    const { eventId } = r;
 
     const { body: refused } = await api()
       .put(`${base}/course`)

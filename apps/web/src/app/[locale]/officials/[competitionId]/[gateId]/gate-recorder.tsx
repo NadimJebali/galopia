@@ -22,6 +22,8 @@ export type GateRow = {
   withdrawn: boolean;
   /** Out of the ride at a gate before this one: nothing more to record here. */
   outEarlier: boolean;
+  /** Put out here by the rules (late, or over the heart-rate limit), with the reason. */
+  outHere?: Reason | null;
   passage: Passage | null;
 };
 
@@ -30,12 +32,15 @@ export type GateRow = {
  * records it at this phone's time. Timers and working offline come with the officials' app.
  */
 export function GateRecorder({
+  live,
   competitionId,
   gateId,
   gateKind,
   rows,
   locale,
 }: {
+  /** Records are taken only while the competition is live. */
+  live: boolean;
   competitionId: string;
   gateId: string;
   gateKind: GateKind;
@@ -108,18 +113,20 @@ export function GateRecorder({
                   )}
                   {vets && (
                     <td className={td}>
-                      {p?.result === 'PASS'
-                        ? t('passResult')
-                        : p?.result === 'OUT'
-                          ? t('outResult', { reason: p.reason ? t(`reasons.${p.reason}`) : '' })
-                          : '—'}
+                      {row.outHere !== undefined
+                        ? t('outResult', { reason: row.outHere ? t(`reasons.${row.outHere}`) : '' })
+                        : p?.result === 'PASS'
+                          ? t('passResult')
+                          : p?.result === 'OUT'
+                            ? t('outResult', { reason: p.reason ? t(`reasons.${p.reason}`) : '' })
+                            : '—'}
                     </td>
                   )}
                   {gateKind === 'VET_GATE' && (
                     <td className={cn(td, 'tabular-nums')}>{clock(p?.departure)}</td>
                   )}
                   <td className={td}>
-                    {!row.withdrawn && !row.outEarlier && (
+                    {live && !row.withdrawn && !row.outEarlier && row.outHere === undefined && (
                       <NextStep
                         row={row}
                         gateKind={gateKind}
@@ -134,7 +141,7 @@ export function GateRecorder({
           </tbody>
         </table>
       </div>
-      <p className="text-[13px] text-muted-foreground">{t('timesNote')}</p>
+      <p className="text-[13px] text-muted-foreground">{t(live ? 'timesNote' : 'notLive')}</p>
     </div>
   );
 }

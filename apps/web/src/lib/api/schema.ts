@@ -383,6 +383,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/organiser/events/{id}/competitions/{competitionId}/start": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Starts a competition: it shows as live, ride times count from now, and officials can record. */
+        post: operations["CompetitionStateController_start"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/organiser/events/{id}/competitions/{competitionId}/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Closes a live competition: recording stops and an endurance ride's results become final. */
+        post: operations["CompetitionStateController_close"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/users": {
         parameters: {
             query?: never;
@@ -440,6 +474,10 @@ export interface components {
             /** @enum {string} */
             status: "ENTRIES_OPEN" | "START_LISTS_OUT" | "LIVE" | "FINISHED";
             isSample: boolean;
+            winner: {
+                horse: components["schemas"]["LocalizedText"];
+                rider: components["schemas"]["LocalizedText"];
+            } | null;
         };
         LocalizedText: {
             en: string;
@@ -464,6 +502,10 @@ export interface components {
             /** @enum {string} */
             status: "ENTRIES_OPEN" | "START_LISTS_OUT" | "LIVE" | "FINISHED";
             isSample: boolean;
+            winner: {
+                horse: components["schemas"]["LocalizedText"];
+                rider: components["schemas"]["LocalizedText"];
+            } | null;
             description: components["schemas"]["LocalizedText"];
             competitions: {
                 /** Format: uuid */
@@ -474,6 +516,8 @@ export interface components {
                 distanceKm: number | null;
                 /** Format: date-time */
                 startsAt: string;
+                /** @enum {string} */
+                status: "SCHEDULED" | "LIVE" | "CLOSED";
                 course: components["schemas"]["Course"] | null;
                 entries: components["schemas"]["Entry"][];
             }[];
@@ -561,6 +605,8 @@ export interface components {
                 class: string;
                 distanceKm: number | null;
                 startsAt: string;
+                /** @enum {string} */
+                status: "SCHEDULED" | "LIVE" | "CLOSED";
             }[];
         };
         /** @enum {string} */
@@ -745,6 +791,16 @@ export interface components {
             bib: number | null;
             /** @enum {string} */
             status: "ENTERED" | "WITHDRAWN";
+            result: {
+                position: number | null;
+                /** @enum {string} */
+                outcome: "FINISHED" | "OUT";
+                /** @enum {string|null} */
+                reason: "GA" | "ME" | "GA_ME" | "RET" | "FTC" | "OT" | "DSQ" | null;
+                distanceKm: number;
+                rideTimeMs: number | null;
+                averageSpeedKmh: number | null;
+            } | null;
         };
         RiderSummary: {
             /** Format: uuid */
@@ -894,9 +950,16 @@ export interface components {
         Standings: {
             /** Format: uuid */
             competitionId: string;
+            /** @enum {string} */
+            status: "SCHEDULED" | "LIVE" | "CLOSED";
             /** Format: date-time */
             startsAt: string;
+            /** Format: date-time */
+            startedAt: string | null;
+            /** Format: date-time */
+            closedAt: string | null;
             heartRateLimit: number;
+            presentationMinutes: number;
             gates: {
                 /** Format: uuid */
                 id: string;
@@ -957,6 +1020,17 @@ export interface components {
             reason: "GA" | "ME" | "GA_ME" | "RET" | "FTC" | "OT" | "DSQ" | null;
             /** Format: date-time */
             departure: string | null;
+            speedKmh: number | null;
+        };
+        CompetitionState: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            status: "SCHEDULED" | "LIVE" | "CLOSED";
+            /** Format: date-time */
+            startedAt: string | null;
+            /** Format: date-time */
+            closedAt: string | null;
         };
         AdminUser: {
             id: string;
@@ -1585,6 +1659,50 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Standings"];
+                };
+            };
+        };
+    };
+    CompetitionStateController_start: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                competitionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompetitionState"];
+                };
+            };
+        };
+    };
+    CompetitionStateController_close: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                competitionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompetitionState"];
                 };
             };
         };

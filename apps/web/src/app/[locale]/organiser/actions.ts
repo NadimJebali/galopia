@@ -162,3 +162,26 @@ export async function removeOfficial(
   refresh();
   return null;
 }
+
+/**
+ * Starts or closes a competition. Closing an endurance ride freezes its standings as the final
+ * results. Answers 'conflict' when the competition was already started or closed meanwhile.
+ */
+export async function changeCompetition(
+  eventId: string,
+  competitionId: string,
+  change: 'start' | 'close',
+): Promise<{ error: 'conflict' | 'invalid' | 'generic'; message?: string } | null> {
+  const api = await apiAsVisitor();
+  const { response, error } = await api.POST(
+    `/organiser/events/{id}/competitions/{competitionId}/${change}`,
+    at(eventId, competitionId),
+  );
+  if (!response.ok) {
+    const message = (error as { message?: string } | undefined)?.message;
+    if (response.status === 409) return { error: 'conflict', message };
+    return response.status === 400 ? { error: 'invalid', message } : { error: 'generic' };
+  }
+  refresh();
+  return null;
+}
