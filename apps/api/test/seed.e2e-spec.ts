@@ -124,6 +124,86 @@ describe('pnpm --filter @galopia/db seed', () => {
     );
   });
 
+  it('closes the past Kairouan ride with final results that its records bear out', async () => {
+    seed();
+    seed(); // re-seeding replaces the records too
+    const server = request(app.getHttpServer());
+    const { body: event } = await server.get('/events/kairouan-nov').expect(200);
+    const [ride] = event.competitions;
+    expect(ride.status).toBe('CLOSED');
+    const { body: standings } = await server.get(`/competitions/${ride.id}/standings`).expect(200);
+    expect(standings.status).toBe('CLOSED');
+    // Last updated during the ride, not when the seed ran.
+    expect(Date.parse(standings.updatedAt)).toBeLessThan(Date.parse(standings.closedAt));
+
+    // The stored results are what the timing engine makes of the seeded records.
+    const db = testDb();
+    const results = await db.enduranceResult.findMany({ where: { competitionId: ride.id } });
+    await db.$disconnect();
+    const byEntry = new Map(results.map((r) => [r.entryId, r]));
+    type Row = {
+      entry: { id: string; horse: { name: { en: string } } };
+      state: string;
+      position: number | null;
+      reason: string | null;
+      rideTimeMs: number | null;
+    };
+    const rows = standings.standings as Row[];
+    expect(rows).toHaveLength(8);
+    for (const row of rows) {
+      const stored = byEntry.get(row.entry.id);
+      expect(stored, row.entry.horse.name.en).toMatchObject({
+        outcome: row.state,
+        position: row.position,
+        reason: row.reason,
+        rideTimeMs: row.rideTimeMs,
+      });
+    }
+    expect(rows.filter((r) => r.state === 'FINISHED').length).toBeGreaterThanOrEqual(5);
+    expect(rows.filter((r) => r.state === 'OUT').map((r) => r.reason)).toEqual(
+      expect.arrayContaining(['FTQ_GA', 'FTQ_ME']),
+    );
+
+    // The calendar names the winner, and the winner's profile shows the placing.
+    const { body: listed } = await server
+      .get('/events')
+      .query({ from: tunisDay(-60), to: tunisDay(0) })
+      .expect(200);
+    const winner = rows.find((r) => r.position === 1)!;
+    expect(listed.find((e: Listed) => e.slug === 'kairouan-nov').winner.horse.en).toBe(
+      winner.entry.horse.name.en,
+    );
+  });
+
+  it('puts the live Tozeur ride part-way through, timed from when the seed runs', async () => {
+    const before = Date.now();
+    seed();
+    const server = request(app.getHttpServer());
+    const { body: event } = await server.get('/events/tozeur').expect(200);
+    const { body: standings } = await server
+      .get(`/competitions/${event.competitions[0].id}/standings`)
+      .expect(200);
+    expect(standings.status).toBe('LIVE');
+    const startedAgo = before - Date.parse(standings.startedAt);
+    expect(startedAgo).toBeGreaterThan(3 * 3_600_000);
+    expect(startedAgo).toBeLessThan(6 * 3_600_000);
+
+    type Row = {
+      state: string;
+      reason: string | null;
+      gates: { arrival: string | null; reinspection: boolean }[];
+    };
+    const rows = standings.standings as Row[];
+    const states = new Set(rows.map((r) => r.state));
+    for (const state of ['RIDING', 'ON_HOLD', 'OUT']) expect(states, state).toContain(state);
+    expect(rows.some((r) => r.gates.some((g) => g.reinspection))).toBe(true);
+    // Nothing recorded after the seed ran.
+    const arrivals = rows.flatMap((r) =>
+      r.gates.flatMap((g) => (g.arrival ? [Date.parse(g.arrival)] : [])),
+    );
+    expect(Math.max(...arrivals)).toBeLessThanOrEqual(Date.now());
+  });
+
   it('gives the sample horses and riders the prototype’s facts', async () => {
     seed();
     const server = request(app.getHttpServer());

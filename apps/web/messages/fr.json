@@ -332,7 +332,8 @@
     "panelHeartRate": "bpm",
     "panelSpeed": "km/h",
     "maxSpeedRule": "Aucune boucle à plus de {speed} km/h.",
-    "timeLimitRule": "Temps limite {time} de course."
+    "timeLimitRule": "Temps limite {time} de course.",
+    "panelTable": "Passage par passage"
   },
   "course": {
     "link": "Parcours et règles",

@@ -332,7 +332,8 @@
     "panelHeartRate": "bpm",
     "panelSpeed": "km/h",
     "maxSpeedRule": "No loop faster than {speed} km/h.",
-    "timeLimitRule": "Time limit {time} of ride time."
+    "timeLimitRule": "Time limit {time} of ride time.",
+    "panelTable": "Gate by gate"
   },
   "course": {
     "link": "Course and rules",

@@ -332,7 +332,8 @@
     "panelHeartRate": "ن/د",
     "panelSpeed": "كم/س",
     "maxSpeedRule": "لا تتجاوز أي حلقة {speed} كم/س.",
-    "timeLimitRule": "الوقت الأقصى {time} من زمن السباق."
+    "timeLimitRule": "الوقت الأقصى {time} من زمن السباق.",
+    "panelTable": "بوابةً ببوابة"
   },
   "course": {
     "link": "المسلك والقواعد",

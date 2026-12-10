@@ -109,7 +109,7 @@
   --indigo: #4656b0;
   --indigo-deep: #2b3780;
   --link: #3546a3;
-  --recovery: #1e7a45;
+  --recovery: #1a6e3e; /* 4.5:1 or more on the selected row's tint */
   --logo: #c8372d; /* the horseshoe turns madder by day: saffron is too faint on warm white */
 }
 

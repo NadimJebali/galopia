@@ -3,6 +3,8 @@
 // Dates are stored as days from today, so the demo stays current: Tozeur is always live today.
 // The prototype's riders, horses and clubs are seeded too, with the Tozeur ride's entries. They
 // keep fixed ids, so re-seeding updates them in place (an organiser's entries may use them).
+// The past Kairouan ride is closed with its final results, and the Tozeur ride is part-way
+// through: its records are timed back from when the seed runs, so it looks live just after.
 import { readFileSync } from 'node:fs';
 import {
   createPrismaClient,
@@ -13,6 +15,8 @@ import {
   type HorseColour,
   type HorseSex,
   type LocalizedText,
+  type OutReason,
+  type Prisma,
 } from '../dist/src/index.js';
 
 type SampleEvent = {
@@ -56,6 +60,141 @@ const people: SamplePeople = JSON.parse(
   readFileSync(new URL('./sample-entries.json', import.meta.url), 'utf8'),
 );
 
+/**
+ * One horse at one gate: minutes ridden since the loop started (the start, or the end of the rest
+ * before it), minutes to presentation (two if presented again) with the heart rate(s), and the
+ * vets' reason if they put it out. Over the limit on the last presentation: out, metabolic.
+ */
+type Pass = [ride: number, recovery: number | number[], bpm: number | number[], out?: OutReason];
+type SampleTiming = {
+  timekeeper: { id: string; name: string; email: string };
+  /** By event slug, for its first competition; passes by bib. */
+  rides: Record<
+    string,
+    { closed?: boolean; startedMinutesAgo?: number; passes: Record<string, Pass[]> }
+  >;
+};
+
+const timing: SampleTiming = JSON.parse(
+  readFileSync(new URL('./sample-timing.json', import.meta.url), 'utf8'),
+);
+
+const MINUTE = 60_000;
+
+/**
+ * Gate records for a sample ride, as officials would have made them, and for a closed ride its
+ * final results. Records after `now` are left out: a live ride stops where the clock is.
+ */
+async function seedTiming(tx: Prisma.TransactionClient, now: number) {
+  const { timekeeper, rides } = timing;
+  await tx.user.upsert({ where: { id: timekeeper.id }, update: {}, create: timekeeper });
+  for (const [slug, ride] of Object.entries(rides)) {
+    const competition = await tx.competition.findFirstOrThrow({
+      where: { event: { slug } },
+      orderBy: { position: 'asc' },
+      include: {
+        loops: { orderBy: { position: 'asc' } },
+        gates: { orderBy: { distanceKm: 'asc' } },
+        entries: true,
+      },
+    });
+    const startedAt =
+      ride.startedMinutesAgo === undefined
+        ? competition.startsAt.getTime()
+        : now - ride.startedMinutesAgo * MINUTE;
+    const records: Prisma.GateRecordCreateManyInput[] = [];
+    const finishers: { entryId: string; arrival: number; bib: number }[] = [];
+    const results: Prisma.EnduranceResultCreateManyInput[] = [];
+
+    for (const [bib, passes] of Object.entries(ride.passes)) {
+      const entry = competition.entries.find((e) => e.bib === Number(bib))!;
+      const record = (
+        gateId: string,
+        kind: Prisma.GateRecordCreateManyInput['kind'],
+        at: number,
+        extra: Partial<Prisma.GateRecordCreateManyInput> = {},
+      ) =>
+        records.push({
+          id: crypto.randomUUID(),
+          competitionId: competition.id,
+          gateId,
+          entryId: entry.id,
+          kind,
+          officialTime: new Date(at),
+          deviceTime: new Date(at),
+          receivedAt: new Date(at), // as if sent the moment it was taken
+          clockOffsetMs: 0,
+          recordedById: timekeeper.id,
+          ...extra,
+        });
+      let loopStart = startedAt;
+      let rideTime = 0; // ride time at each arrival: rests left out, recovery counted
+      let out: OutReason | null = null;
+      let arrival = 0;
+      for (const [i, [rideMinutes, recovery, bpm, reason]] of passes.entries()) {
+        const gate = competition.gates[i]!;
+        arrival = loopStart + rideMinutes * MINUTE;
+        rideTime += rideMinutes * MINUTE;
+        record(gate.id, 'ARRIVAL', arrival);
+        const recoveries = [recovery].flat();
+        const rates = [bpm].flat();
+        recoveries.forEach((r, j) => {
+          record(gate.id, 'PRESENTATION', arrival + r * MINUTE);
+          record(gate.id, 'HEART_RATE', arrival + r * MINUTE, { heartRate: rates[j] });
+        });
+        const presented = arrival + recoveries.at(-1)! * MINUTE;
+        if (reason) {
+          record(gate.id, 'RESULT', presented, { result: 'OUT', reason });
+          out = reason;
+        } else if (rates.at(-1)! > competition.heartRateLimit) {
+          out = 'FTQ_ME'; // the rules put it out: no result recorded
+        } else {
+          record(gate.id, 'RESULT', presented, { result: 'PASS' });
+        }
+        if (out) break;
+        if (gate.kind === 'VET_GATE') {
+          const rest = competition.loops[i]!.restMinutes * MINUTE;
+          record(gate.id, 'DEPARTURE', presented + rest);
+          loopStart = presented + rest;
+          rideTime += recoveries.at(-1)! * MINUTE;
+        }
+      }
+      if (!ride.closed) continue;
+      const reached = competition.gates[passes.length - 1]!;
+      if (!out && reached.kind !== 'FINISH') throw new Error(`Bib ${bib} never finished`);
+      if (!out) finishers.push({ entryId: entry.id, arrival, bib: Number(bib) });
+      results.push({
+        competitionId: competition.id,
+        entryId: entry.id,
+        outcome: out ? 'OUT' : 'FINISHED',
+        reason: out,
+        distanceKm: reached.distanceKm,
+        rideTimeMs: rideTime,
+        averageSpeedKmh: reached.distanceKm / (rideTime / 3_600_000),
+      });
+    }
+
+    const kept = records.filter((r) => (r.officialTime as Date).getTime() <= now);
+    await tx.gateRecord.createMany({ data: kept });
+    // Finishers rank by their arrival at the finish, then by bib.
+    finishers.sort((a, b) => a.arrival - b.arrival || a.bib - b.bib);
+    for (const r of results) {
+      const place = finishers.findIndex((f) => f.entryId === r.entryId);
+      r.position = place === -1 ? null : place + 1;
+    }
+    const last = Math.max(...kept.map((r) => (r.officialTime as Date).getTime()));
+    await tx.competition.update({
+      where: { id: competition.id },
+      data: {
+        status: ride.closed ? 'CLOSED' : 'LIVE',
+        startedAt: new Date(startedAt),
+        closedAt: ride.closed ? new Date(last + 30 * MINUTE) : null,
+      },
+    });
+    if (results.length) await tx.enduranceResult.createMany({ data: results });
+  }
+}
+
 /** Today's date in Tunisia (UTC+1 all year), shifted by a number of days, at a Tunis time. */
 function tunisTime(dayOffset: number, time: string) {
   const today = new Date(Date.now() + 60 * 60 * 1000).toISOString().slice(0, 10);
@@ -66,7 +205,10 @@ function tunisTime(dayOffset: number, time: string) {
 const db = createPrismaClient();
 try {
   await db.$transaction(async (tx) => {
-    await tx.event.deleteMany({ where: { isSample: true } }); // their competitions and courses go too
+    // Gate records hold on to their competition, so they go first; then the events take their
+    // competitions, courses, entries and results with them.
+    await tx.gateRecord.deleteMany({ where: { competition: { event: { isSample: true } } } });
+    await tx.event.deleteMany({ where: { isSample: true } });
     for (const { day, time, course, ...sample } of samples) {
       const event = await tx.event.create({
         data: { ...sample, startsAt: tunisTime(day, time), isSample: true },
@@ -146,6 +288,7 @@ try {
         });
       }
     }
+    await seedTiming(tx, Date.now());
   });
   console.log(
     `Seeded ${samples.length} sample events, ${people.riders.length} riders and ${people.horses.length} horses.`,
