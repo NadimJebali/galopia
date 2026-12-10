@@ -5,7 +5,7 @@ import { notFound } from 'next/navigation';
 import { connection } from 'next/server';
 import { Suspense } from 'react';
 import { DisciplineTag, StatusChip } from '@/components/event-labels';
-import { LiveTiming } from '@/components/live/live-timing';
+import { LiveStandings } from '@/components/live/live-standings';
 import { Link } from '@/i18n/navigation';
 import type { Locale } from '@/i18n/routing';
 import { api, type EventDetail } from '@/lib/api/client';
@@ -211,7 +211,7 @@ async function CourseTable({ course }: { course: NonNullable<Competition['course
   );
 }
 
-/** Each endurance competition's timing table, from the standings at the time of the visit. */
+/** Each endurance competition's timing table, rendered as it stands and then kept up to date. */
 async function Live({
   competitions,
   slug,
@@ -238,7 +238,7 @@ async function Live({
         <section key={c.id} className="grid gap-3" aria-labelledby={`live-${c.id}`}>
           <CompetitionHeading id={`live-${c.id}`} competition={c} />
           {standings[i] ? (
-            <LiveTiming
+            <LiveStandings
               standings={standings[i]}
               slug={slug}
               selected={selected}

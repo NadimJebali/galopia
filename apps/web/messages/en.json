@@ -333,7 +333,8 @@
     "panelSpeed": "km/h",
     "maxSpeedRule": "No loop faster than {speed} km/h.",
     "timeLimitRule": "Time limit {time} of ride time.",
-    "panelTable": "Gate by gate"
+    "panelTable": "Gate by gate",
+    "reconnecting": "Reconnecting…"
   },
   "course": {
     "link": "Course and rules",

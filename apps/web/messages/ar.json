@@ -333,7 +333,8 @@
     "panelSpeed": "كم/س",
     "maxSpeedRule": "لا تتجاوز أي حلقة {speed} كم/س.",
     "timeLimitRule": "الوقت الأقصى {time} من زمن السباق.",
-    "panelTable": "بوابةً ببوابة"
+    "panelTable": "بوابةً ببوابة",
+    "reconnecting": "جارٍ إعادة الاتصال…"
   },
   "course": {
     "link": "المسلك والقواعد",

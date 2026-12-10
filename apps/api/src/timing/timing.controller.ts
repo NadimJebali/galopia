@@ -1,6 +1,17 @@
 import { AllowAnonymous, Roles, Session, type UserSession } from '@thallesp/nestjs-better-auth';
-import { Body, Controller, Get, HttpCode, Param, ParseUUIDPipe, Post } from '@nestjs/common';
-import { ApiOkResponse } from '@nestjs/swagger';
+import {
+  Body,
+  Controller,
+  Get,
+  Headers,
+  HttpCode,
+  Param,
+  ParseUUIDPipe,
+  Post,
+  Sse,
+} from '@nestjs/common';
+import { ApiHeader, ApiOkResponse, ApiProduces } from '@nestjs/swagger';
+import { LiveStandings } from './live-standings.js';
 import {
   CompetitionState,
   GateRecordBatch,
@@ -38,6 +49,30 @@ export class StandingsController {
   @ApiOkResponse({ standardSchema: Standings })
   standings(@Param('id', ParseUUIDPipe) id: string) {
     return this.timing.standings(id);
+  }
+}
+
+@AllowAnonymous()
+@Controller('competitions/:id/stream')
+export class StandingsStreamController {
+  constructor(private readonly live: LiveStandings) {}
+
+  /**
+   * An endurance competition's standings as Server-Sent Events: the standings on connect, then
+   * the whole standings again, numbered, at every change. Public.
+   */
+  @Sse()
+  @ApiProduces('text/event-stream')
+  @ApiHeader({
+    name: 'Last-Event-ID',
+    required: false,
+    description: 'The number of the last update seen: only newer standings are sent.',
+  })
+  @ApiOkResponse({
+    description: 'Events of type `standings`, each an `id` and the Standings as JSON `data`.',
+  })
+  stream(@Param('id', ParseUUIDPipe) id: string, @Headers('last-event-id') lastEventId?: string) {
+    return this.live.watch(id, lastEventId);
   }
 }
 
