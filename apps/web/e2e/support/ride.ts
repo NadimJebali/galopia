@@ -84,6 +84,11 @@ export async function officialAtGate(
   number: ReturnType<typeof freshNumber>,
   gate = 'Vet gate · 40 km',
 ) {
+  // Each official signs in from their own phone, so from their own address: the suite would
+  // otherwise use up one address's hourly allowance of codes. (A documentation range, RFC 5737.)
+  await page.setExtraHTTPHeaders({
+    'X-Forwarded-For': `203.0.113.${1 + Math.floor(Math.random() * 254)}`,
+  });
   await page.goto('/en/officials');
   await main(page).getByLabel('Mobile number').filter({ visible: true }).fill(number.spaced);
   await main(page).getByRole('button', { name: 'Send code' }).click();

@@ -1020,6 +1020,8 @@ export interface components {
                     id: string;
                     name: components["schemas"]["LocalizedText"];
                 };
+                /** Format: uuid */
+                clubId: string | null;
             };
             position: number | null;
             /** @enum {string} */

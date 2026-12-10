@@ -334,7 +334,11 @@
     "maxSpeedRule": "No loop faster than {speed} km/h.",
     "timeLimitRule": "Time limit {time} of ride time.",
     "panelTable": "Gate by gate",
-    "reconnecting": "Reconnecting…"
+    "reconnecting": "Reconnecting…",
+    "trackLabel": "Course track: where each rider is on the {km} km course, and how far the leader has ridden",
+    "trackGate": "{gate} · {km} km",
+    "trackLeader": "LEADER",
+    "trackLeaderLine": "{km} km · {speed} km/h · gate HR {hr}"
   },
   "course": {
     "link": "Course and rules",

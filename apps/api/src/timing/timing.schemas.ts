@@ -120,6 +120,8 @@ export const Standing = z
       bib: z.int().nullable(),
       rider: z.object({ id: z.uuid(), name: LocalizedText }),
       horse: z.object({ id: z.uuid(), name: LocalizedText }),
+      /** The stable (club) named on the entry, which gives the rider's colour on the course. */
+      clubId: z.uuid().nullable(),
     }),
     /** Null until a horse reaches a gate, and for horses that are out or didn't start. */
     position: z.int().nullable(),

@@ -21,6 +21,9 @@
   --color-indigo-deep: var(--indigo-deep);
   --color-link: var(--link);
   --color-recovery: var(--recovery);
+  --color-dim-a: var(--dim-a);
+  --color-dim-b: var(--dim-b);
+  --color-tick: var(--tick);
   --color-logo: var(--logo);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
@@ -106,6 +109,10 @@
   --live-text: #b3261e;
   --gold: #e2a72e;
   --gold-text: #8a5a00;
+  /* The unwoven part of the course track, and its km ticks. */
+  --dim-a: #eae2d3;
+  --dim-b: #d6cab3;
+  --tick: #b5aa95;
   --indigo: #4656b0;
   --indigo-deep: #2b3780;
   --link: #3546a3;
@@ -153,6 +160,9 @@
   --live-text: #f06a5e;
   --gold: #e2a72e;
   --gold-text: #e2a72e;
+  --dim-a: #24273c;
+  --dim-b: #33374f;
+  --tick: #4a4f6a;
   --indigo: #4656b0;
   --indigo-deep: #2b3780;
   --link: #9aa7f2;

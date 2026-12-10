@@ -334,7 +334,11 @@
     "maxSpeedRule": "لا تتجاوز أي حلقة {speed} كم/س.",
     "timeLimitRule": "الوقت الأقصى {time} من زمن السباق.",
     "panelTable": "بوابةً ببوابة",
-    "reconnecting": "جارٍ إعادة الاتصال…"
+    "reconnecting": "جارٍ إعادة الاتصال…",
+    "trackLabel": "مسار السباق: موقع كل فارس على مسلك {km} كم، والمسافة التي قطعها المتصدّر",
+    "trackGate": "{gate} · {km} كم",
+    "trackLeader": "المتصدّر",
+    "trackLeaderLine": "{km} كم · {speed} كم/س · نبض البوابة {hr}"
   },
   "course": {
     "link": "المسلك والقواعد",
