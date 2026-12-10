@@ -84,7 +84,13 @@ export function HorsePanel({
               limit: t('chartLimit', { limit: s.heartRateLimit }),
             }}
           />
-          <div className="overflow-x-auto">
+          {/* Focusable, so keyboard users can scroll it when it is wider than the panel. */}
+          <div
+            role="region"
+            aria-label={t('panelTable')}
+            tabIndex={0}
+            className="overflow-x-auto rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
             <table className="w-full border-collapse text-[13.5px]">
               <thead>
                 <tr>

@@ -706,6 +706,16 @@
       [18, "anis", "sultan"],
       [22, "hichem", "barq"],
       [25, "nour", "nasim"]
+    ],
+    "kairouan-nov": [
+      [1, "salma", "layla"],
+      [2, "mariem", "zahra"],
+      [3, "oussama", "faris"],
+      [4, "rania", "ghazal"],
+      [5, "yassine", "rih"],
+      [6, "anis", "sultan"],
+      [7, "hichem", "barq"],
+      [8, "nour", "nasim"]
     ]
   }
 }
