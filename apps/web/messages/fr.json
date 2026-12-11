@@ -1202,5 +1202,43 @@
   "lists": {
     "shown": "{shown} affichés sur {total}",
     "failed": "La suite n’a pas pu être chargée. Réessayez."
+  },
+  "notifications": {
+    "title": "Notifications",
+    "intro": "Les nouvelles des chevaux, cavaliers et événements que vous suivez : vet gates passés, chevaux éliminés, arrivées et résultats.",
+    "loading": "Chargement de vos notifications…",
+    "unavailable": "Vos notifications ne peuvent pas être affichées pour le moment. Réessayez dans un instant.",
+    "empty": "Aucune notification pour l’instant. Suivez des chevaux, cavaliers et événements pour savoir comment ils s’en sortent.",
+    "whatYouFollow": "Ce que vous suivez",
+    "bellUnread": "Notifications : {count} non lues",
+    "new": "Nouveau",
+    "pages": "Plus de notifications",
+    "older": "Notifications plus anciennes",
+    "newest": "Notifications les plus récentes",
+    "at": {
+      "VET_GATE": "le vet gate à {distance}",
+      "FINISH": "l’inspection finale",
+      "CHECKPOINT": "le point de contrôle à {distance}"
+    },
+    "gatePassed": "<b>{horse}</b> a passé {where}",
+    "outAt": "<b>{horse}</b> est éliminé à {where} : {reason}",
+    "out": "<b>{horse}</b> est éliminé : {reason}",
+    "finishedPlace": "<b>{horse}</b> a terminé {place}",
+    "finished": "<b>{horse}</b> a terminé",
+    "ridden": "Monté par {rider}",
+    "results": "Les résultats sont publiés",
+    "resultsCorrected": "Les résultats ont été corrigés",
+    "placing": "{horse} avec {rider} : {place}",
+    "notPlaced": "non classé",
+    "settings": {
+      "title": "Notifications",
+      "hint": "Ce que vous apprenez des chevaux, cavaliers et événements que vous suivez.",
+      "gatePassed": "Un cheval passe un vet gate",
+      "out": "Un cheval est éliminé",
+      "finished": "Un cheval termine",
+      "results": "Les résultats sont publiés",
+      "saved": "Enregistré",
+      "failed": "Échec de l’enregistrement. Réessayez."
+    }
   }
 }

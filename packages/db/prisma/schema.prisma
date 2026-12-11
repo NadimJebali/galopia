@@ -94,6 +94,9 @@ model Competition {
   distanceM                Int?
   going                    Going?
   raceResults              RaceResult[]
+  resultsNotifiedAt        DateTime?            @db.Timestamptz // the close whose results were last announced
+  moments                  HorseMoment[]
+  notifications            Notification[]
 
   @@index([eventId, position])
 }
@@ -130,6 +133,7 @@ model Gate {
   loop          Loop?                @relation(fields: [loopId], references: [id], onDelete: Cascade)
   officials     OfficialAssignment[]
   records       GateRecord[]
+  notifications Notification[]
 
   @@index([competitionId, distanceKm])
 }
@@ -246,6 +250,8 @@ model Entry {
   silkSecondColour String? // #RRGGBB, for the pattern
   silkPattern      SilkPattern?
   raceResult       RaceResult?
+  moments          HorseMoment[]
+  notifications    Notification[]
 
   @@unique([competitionId, bib])
   @@unique([competitionId, startOrder])
@@ -257,25 +263,27 @@ model Entry {
 // ---- Sign-in (Better Auth's tables; see apps/api/src/auth) ----
 
 model User {
-  id                  String               @id
-  name                String
-  email               String               @unique
-  emailVerified       Boolean              @default(false)
-  image               String?
+  id                   String                @id
+  name                 String
+  email                String                @unique
+  emailVerified        Boolean               @default(false)
+  image                String?
   /// +216 and 8 digits, for accounts that sign in with a texted code.
-  phoneNumber         String?              @unique
-  phoneNumberVerified Boolean?
+  phoneNumber          String?               @unique
+  phoneNumberVerified  Boolean?
   /// Comma-separated roles: fan (everyone), rider, owner, organiser, official, admin.
-  role                String               @default("fan")
-  createdAt           DateTime             @default(now()) @db.Timestamptz
-  updatedAt           DateTime             @updatedAt @db.Timestamptz
-  sessions            Session[]
-  accounts            Account[]
-  events              Event[]
-  assignments         OfficialAssignment[]
-  gateRecords         GateRecord[]
-  changes             Change[]
-  follows             Follow[]
+  role                 String                @default("fan")
+  createdAt            DateTime              @default(now()) @db.Timestamptz
+  updatedAt            DateTime              @updatedAt @db.Timestamptz
+  sessions             Session[]
+  accounts             Account[]
+  events               Event[]
+  assignments          OfficialAssignment[]
+  gateRecords          GateRecord[]
+  changes              Change[]
+  follows              Follow[]
+  notifications        Notification[]
+  notificationSettings NotificationSettings?
 }
 
 /// One row per sign-in code requested: the API counts recent rows to limit codes per number
@@ -658,4 +666,57 @@ model Follow {
   @@index([eventId])
   @@index([horseId])
   @@index([riderId])
+}
+
+enum NotificationKind {
+  GATE_PASSED
+  OUT
+  FINISHED
+  RESULTS
+  RESULTS_CORRECTED
+}
+
+/// A moment of a horse's ride already announced (passed a vet gate, out, finished): each once.
+model HorseMoment {
+  id            String      @id @default(uuid()) @db.Uuid
+  competitionId String      @db.Uuid
+  competition   Competition @relation(fields: [competitionId], references: [id], onDelete: Cascade)
+  entryId       String      @db.Uuid
+  entry         Entry       @relation(fields: [entryId], references: [id], onDelete: Cascade)
+  key           String // GATE_PASSED:<gate id>, OUT or FINISHED
+  createdAt     DateTime    @default(now()) @db.Timestamptz
+
+  @@unique([entryId, key])
+  @@index([competitionId])
+}
+
+/// News for one account, stored as facts and worded in the reader's language when shown.
+model Notification {
+  id            String           @id @default(uuid()) @db.Uuid
+  userId        String
+  user          User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kind          NotificationKind
+  competitionId String           @db.Uuid
+  competition   Competition      @relation(fields: [competitionId], references: [id], onDelete: Cascade)
+  entryId       String?          @db.Uuid // a horse's moment
+  entry         Entry?           @relation(fields: [entryId], references: [id], onDelete: Cascade)
+  gateId        String?          @db.Uuid
+  gate          Gate?            @relation(fields: [gateId], references: [id], onDelete: SetNull)
+  reason        OutReason?
+  position      Int?
+  placings      Json? // results: the placings of what the reader follows, names included
+  createdAt     DateTime         @default(now()) @db.Timestamptz(3) // to the millisecond, as the API shows it
+
+  @@index([userId, createdAt(sort: Desc), id(sort: Desc)])
+}
+
+/// What an account wants to hear about, and how far it has read; no row: everything, nothing read.
+model NotificationSettings {
+  userId     String    @id
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  gatePassed Boolean   @default(true)
+  out        Boolean   @default(true)
+  finished   Boolean   @default(true)
+  results    Boolean   @default(true)
+  readUpTo   DateTime? @db.Timestamptz(3)
 }

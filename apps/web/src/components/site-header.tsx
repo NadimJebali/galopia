@@ -3,6 +3,7 @@ import { Link } from '@/i18n/navigation';
 import { Suspense } from 'react';
 import { LanguageLinks, LanguageSwitch } from './language-switch';
 import { Logo } from './logo';
+import { NotificationBell } from './notifications/bell';
 import { ThemeToggle } from './theme-toggle';
 import { UserMenu } from './user-menu';
 
@@ -41,6 +42,7 @@ export function SiteHeader() {
             <LanguageSwitch />
           </Suspense>
           <ThemeToggle />
+          <NotificationBell />
           <UserMenu />
         </div>
       </div>
