@@ -180,6 +180,32 @@ export async function sync(key: string, send: Send, ask: Ask) {
 
 const TIMED = { ARRIVAL: 'arrival', PRESENTATION: 'presentation', DEPARTURE: 'departure' } as const;
 
+/** One of the official's own records at a gate, as the server or the phone has it. */
+export type OwnRecord = Pick<
+  GateRecordInput,
+  | 'id'
+  | 'kind'
+  | 'officialTime'
+  | 'handTyped'
+  | 'heartRate'
+  | 'result'
+  | 'reason'
+  | 'supersedes'
+  | 'void'
+>;
+
+/**
+ * The official's records of one horse here that count, to correct them: the server's (as of the
+ * latest render), with the phone's on top, less those corrected since or removed.
+ */
+export function currentRecords(server: OwnRecord[], queued: QueuedRecord[]): OwnRecord[] {
+  const all = [...server.filter((s) => !queued.some((q) => q.id === s.id)), ...queued];
+  const corrected = new Set(all.flatMap((r) => (r.supersedes ? [r.supersedes] : [])));
+  return all
+    .filter((r) => !corrected.has(r.id) && !r.void)
+    .toSorted((a, b) => a.officialTime.localeCompare(b.officialTime));
+}
+
 /** FEI: a horse that takes over ten minutes to recover is re-inspected before it leaves. */
 const REINSPECTION_AFTER_MS = 10 * 60_000;
 
@@ -211,7 +237,7 @@ export function withQueued(
         reinspection: false,
         speedKmh: null,
       };
-  for (const r of records.toSorted((a, b) => a.officialTime.localeCompare(b.officialTime))) {
+  const apply = (r: QueuedRecord) => {
     if (r.kind === 'HEART_RATE') p.heartRate = r.heartRate ?? null;
     else if (r.kind === 'RESULT') [p.result, p.reason] = [r.result ?? null, r.reason ?? null];
     else if (r.kind === 'REINSPECTION') {
@@ -219,10 +245,29 @@ export function withQueued(
       if (r.result === 'OUT') p.reason = r.reason ?? null;
     } else {
       p[TIMED[r.kind]] = r.officialTime;
-      if (r.kind === 'PRESENTATION') p.presentations += 1;
+      if (r.kind === 'PRESENTATION' && !r.supersedes) p.presentations += 1;
       p.handTyped = p.handTyped.filter((k) => k !== r.kind);
       if (r.handTyped) p.handTyped.push(r.kind);
     }
+  };
+  /** A removed record: what it said no longer stands (near enough until the server says). */
+  const remove = (r: QueuedRecord) => {
+    if (r.kind === 'HEART_RATE') p.heartRate = null;
+    else if (r.kind === 'RESULT') [p.result, p.reason] = [null, null];
+    else if (r.kind === 'REINSPECTION') p.reinspected = null;
+    else {
+      if (r.kind === 'PRESENTATION') p.presentations = Math.max(0, p.presentations - 1);
+      if (r.kind !== 'PRESENTATION' || !p.presentations) p[TIMED[r.kind]] = null;
+      p.handTyped = p.handTyped.filter((k) => k !== r.kind);
+    }
+  };
+  const corrected = new Set(records.flatMap((r) => (r.supersedes ? [r.supersedes] : [])));
+  // New records in time order, less those corrected since; then the latest corrections.
+  for (const r of records.toSorted((a, b) => a.officialTime.localeCompare(b.officialTime))) {
+    if (!r.supersedes && !corrected.has(r.id)) apply(r);
+  }
+  for (const r of records) {
+    if (r.supersedes && !corrected.has(r.id)) (r.void ? remove : apply)(r);
   }
   p.recoveryMs =
     p.arrival && p.presentation ? Date.parse(p.presentation) - Date.parse(p.arrival) : null;

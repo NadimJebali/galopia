@@ -211,10 +211,112 @@
       "start": "Start",
       "startHint": "Starting shows the competition as live; ride times count from that moment, and officials can record.",
       "close": "Close",
-      "closeWarning": "Closing stops timing and publishes the final results. Horses still on the course are recorded as not completing. This can’t be undone.",
+      "closeWarning": "Closing stops timing and publishes the final results. Horses still on the course are recorded as not completing. Only an admin can reopen it.",
       "closeConfirm": "Close and publish the results",
       "cancel": "Cancel",
-      "failed": "That didn’t work. Check the connection and try again."
+      "failed": "That didn’t work. Check the connection and try again.",
+      "records": "Gate records",
+      "recordsLabel": "Gate records: {name}"
+    },
+    "records": {
+      "back": "Back to the event",
+      "title": "Gate records",
+      "intro": "Every time, heart rate and result recorded at the gates, oldest first. A correction is a new record: the one it replaces stays here, marked corrected.",
+      "notLive": "Records can be corrected while the competition is live. Once it is closed, an admin can reopen it.",
+      "empty": "Nothing has been recorded at the gates yet.",
+      "time": "Time",
+      "gate": "Gate",
+      "record": "Record",
+      "recordedBy": "Recorded by",
+      "correction": "Correction",
+      "removed": "Removed",
+      "correctionOf": "Correction",
+      "corrected": "Corrected",
+      "correct": "Correct",
+      "correctLabel": "Correct: {kind}, bib {bib}",
+      "remove": "Remove this record",
+      "timeLabel": "Time (hh:mm:ss)",
+      "heartRate": "Heart rate (bpm)",
+      "reason": "Reason",
+      "note": "Why (optional)",
+      "save": "Save the correction",
+      "cancel": "Cancel",
+      "failed": "The correction couldn’t be saved. Try again.",
+      "reasonMissing": "Choose the FEI reason for the horse being out."
+    },
+    "history": {
+      "link": "Change history",
+      "back": "Back to the event",
+      "title": "Change history",
+      "intro": "Who changed what in this event, and when, with the values before and after. Newest first.",
+      "empty": "No changes yet.",
+      "when": "When",
+      "who": "Who",
+      "what": "What",
+      "changes": "Changes",
+      "yes": "yes",
+      "no": "no",
+      "changed": "changed",
+      "bib": "bib {bib}",
+      "values": {
+        "SCHEDULED": "Scheduled",
+        "LIVE": "Live",
+        "CLOSED": "Closed",
+        "ENTERED": "Entered",
+        "WITHDRAWN": "Withdrawn",
+        "PASS": "Pass",
+        "OUT": "Out",
+        "ENTRIES_OPEN": "Entries open",
+        "START_LISTS_OUT": "Start lists out",
+        "FINISHED": "Finished"
+      },
+      "fields": {
+        "name": "Name",
+        "venue": "Venue",
+        "governorate": "Governorate",
+        "startDate": "First day",
+        "endDate": "Last day",
+        "description": "Description",
+        "competitions": "Competitions",
+        "status": "Status",
+        "bib": "Bib",
+        "officialTime": "Time",
+        "handTyped": "Typed by hand",
+        "heartRate": "Heart rate",
+        "result": "Result",
+        "reason": "Reason",
+        "void": "Removed",
+        "note": "Note",
+        "loops": "Loops",
+        "checkpoints": "Checkpoints",
+        "rules": "Rules",
+        "results": "Results",
+        "startedAt": "Started",
+        "closedAt": "Closed",
+        "rider": "Rider",
+        "horse": "Horse",
+        "club": "Club",
+        "gates": "Gates"
+      },
+      "actions": {
+        "EVENT": {
+          "CREATED": "Event created",
+          "UPDATED": "Event changed"
+        },
+        "COMPETITION": {
+          "UPDATED": "Course and rules changed",
+          "STARTED": "Competition started",
+          "CLOSED": "Competition closed",
+          "REOPENED": "Competition reopened"
+        },
+        "ENTRY": {
+          "CREATED": "Entry added",
+          "UPDATED": "Entry changed"
+        },
+        "GATE_RECORD": {
+          "CORRECTED": "Gate record corrected"
+        }
+      }
     }
   },
   "admin": {
@@ -236,7 +338,21 @@
     },
     "makeOrganiser": "Make organiser",
     "removeOrganiser": "Remove organiser",
-    "failed": "That change didn’t go through. Please try again."
+    "failed": "That change didn’t go through. Please try again.",
+    "closed": {
+      "title": "Closed competitions",
+      "intro": "Reopening a competition withdraws its results and opens timing again, for corrections and records still on officials’ phones. Closing it again makes the results anew.",
+      "closedAt": "Closed {at}",
+      "empty": "No competition is closed.",
+      "reopen": "Reopen",
+      "reopenLabel": "Reopen: {name}",
+      "warning": "Its results are withdrawn until it is closed again. Officials can record and correct times meanwhile. This is logged in the event’s history.",
+      "confirm": "Reopen the competition",
+      "cancel": "Cancel",
+      "reopened": "{name} is live again.",
+      "notClosed": "That competition isn’t closed any more.",
+      "failed": "The competition couldn’t be reopened. Try again."
+    }
   },
   "eventPage": {
     "tabs": "Event sections",
@@ -650,7 +766,11 @@
         "heartRateMissing": "the heart rate is missing",
         "resultMissing": "the result is missing",
         "reasonMissing": "choose a reason",
-        "presentationLimit": "no presentation left"
+        "presentationLimit": "no presentation left",
+        "supersededUnknown": "the record to correct isn’t one of yours here",
+        "alreadySuperseded": "that record was corrected since",
+        "correctionMismatch": "a correction must keep the record’s horse and kind",
+        "voidOnlyCorrections": "only a correction can remove a record"
       },
       "reasons": {
         "FTQ_GA": "Irregular gait",
@@ -704,7 +824,28 @@
       "reinspectOutLabel": "Out at re-inspection: bib {bib}",
       "timeLeft": "{left} left",
       "dueAt": "Due {time}",
-      "outAt": "Out at {time}"
+      "outAt": "Out at {time}",
+      "correctButton": "Correct",
+      "correctLabel": "Correct: bib {bib}",
+      "yourRecords": "Your records: bib {bib}",
+      "correctionsNote": "A correction replaces your record. The original is kept, and the organiser can see both.",
+      "kinds": {
+        "ARRIVAL": "Arrival",
+        "PRESENTATION": "Presentation",
+        "HEART_RATE": "Heart rate",
+        "RESULT": "Result",
+        "REINSPECTION": "Re-inspection",
+        "DEPARTURE": "Departure"
+      },
+      "changeTime": "Change time",
+      "changeTimeLabel": "Change time: {kind}, bib {bib}",
+      "newTimeLabel": "New time: {kind}, bib {bib}",
+      "saveTimeLabel": "Save the time: {kind}, bib {bib}",
+      "newHeartRateLabel": "New heart rate: bib {bib}",
+      "saveHeartRateLabel": "Save the heart rate: bib {bib}",
+      "save": "Save",
+      "remove": "Remove",
+      "removeLabel": "Remove: {kind}, bib {bib}"
     },
     "app": {
       "name": "Galopia Officials",

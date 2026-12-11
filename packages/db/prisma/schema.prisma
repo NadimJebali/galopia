@@ -40,6 +40,7 @@ model Event {
   organiserId  String? // null for sample events
   organiser    User?         @relation(fields: [organiserId], references: [id], onDelete: SetNull)
   competitions Competition[]
+  changes      Change[]
   createdAt    DateTime      @default(now()) @db.Timestamptz
   updatedAt    DateTime      @updatedAt @db.Timestamptz
 
@@ -242,6 +243,7 @@ model User {
   events              Event[]
   assignments         OfficialAssignment[]
   gateRecords         GateRecord[]
+  changes             Change[]
 }
 
 /// One row per sign-in code requested: the API counts recent rows to limit codes per number
@@ -392,6 +394,14 @@ model GateRecord {
   recordedById  String
   recordedBy    User           @relation(fields: [recordedById], references: [id])
   receivedAt    DateTime       @default(now()) @db.Timestamptz(3)
+  /// A correction supersedes one earlier record of the same horse and kind, which is kept.
+  /// A record is superseded at most once, so corrections form a chain; its last one counts.
+  supersedesId  String?        @unique @db.Uuid
+  supersedes    GateRecord?    @relation("Correction", fields: [supersedesId], references: [id], onDelete: NoAction)
+  supersededBy  GateRecord?    @relation("Correction")
+  /// A correction that cancels the record it supersedes: nothing of it counts.
+  void          Boolean        @default(false)
+  note          String?
 
   @@index([competitionId, officialTime])
   @@index([entryId])
@@ -418,4 +428,37 @@ model EnduranceResult {
   averageSpeedKmh Float?
 
   @@index([competitionId, position])
+}
+
+enum ChangeSubject {
+  EVENT
+  COMPETITION
+  ENTRY
+  GATE_RECORD
+}
+
+enum ChangeAction {
+  CREATED
+  UPDATED
+  CORRECTED
+  STARTED
+  CLOSED
+  REOPENED
+}
+
+/// The change history of an event: who changed what, when, with the values before and after.
+model Change {
+  id        String        @id @default(uuid()) @db.Uuid
+  eventId   String        @db.Uuid
+  event     Event         @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  at        DateTime      @default(now()) @db.Timestamptz(3)
+  actorId   String
+  actor     User          @relation(fields: [actorId], references: [id])
+  subject   ChangeSubject
+  subjectId String        @db.Uuid
+  action    ChangeAction
+  before    Json?
+  after     Json?
+
+  @@index([eventId, at])
 }

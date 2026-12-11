@@ -122,7 +122,7 @@ export async function officialOnPhone(
     phoneOptions,
   }: { setUp?: (p: Page) => Promise<void>; phoneOptions?: BrowserContextOptions } = {},
 ) {
-  const { competition, number } = await rideUnderWay(page);
+  const { event, competition, base, number } = await rideUnderWay(page);
   const phone = await browser.newContext(phoneOptions);
   const official = await phone.newPage();
   await setUp?.(official);
@@ -133,5 +133,5 @@ export async function officialOnPhone(
     const { standings } = await res.json();
     return standings.find((s: { entry: { bib: number } }) => s.entry.bib === bib);
   };
-  return { phone, official, gate: main(official), horse };
+  return { phone, official, gate: main(official), horse, event, competition, base };
 }

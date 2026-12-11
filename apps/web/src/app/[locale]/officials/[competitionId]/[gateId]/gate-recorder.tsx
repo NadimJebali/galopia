@@ -1,7 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { Fragment, useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { useOfflineReady, useOnline } from '@/components/officials/offline-app';
 import { primaryButton, quietButton } from '@/components/organiser/styles';
 import type { Locale } from '@/i18n/routing';
@@ -11,6 +11,7 @@ import { formatDuration } from '@/lib/durations';
 import { describeReason, OUT_REASON_GROUPS, type OutReason as Reason } from '@/lib/fei';
 import { cn } from '@/lib/utils';
 import {
+  currentRecords,
   gateKey,
   keep,
   settle,
@@ -21,6 +22,7 @@ import {
   useLatest,
   withQueued,
   type GateStore,
+  type OwnRecord,
 } from '@/lib/officials/gate-queue';
 import { recordAtGate, serverClock } from '../../actions';
 
@@ -38,7 +40,15 @@ export type GateRow = {
   /** Put out here by the rules (late, or over the heart-rate limit), with the reason. */
   outHere?: Reason | null;
   passage: Passage | null;
+  /** The official's own records of the horse here that count, as the server has them. */
+  mine: OwnRecord[];
 };
+
+/** A correction of one of the official's records: a new time or heart rate, or removing it. */
+type Correct = (
+  record: OwnRecord,
+  change: { typed?: string; heartRate?: number; void?: true },
+) => void;
 
 /** A horse's next deadline at this gate: presenting to the vets, or the end of its rest. */
 type Deadline = { kind: 'present' | 'rest'; at: number };
@@ -154,6 +164,7 @@ export function GateRecorder({
       return {
         ...merged,
         passage,
+        current: currentRecords(row.mine, mine),
         deadline: deadlineOf(merged, passage),
         notSent: mine.some((r) => r.sentAt === undefined),
         refused: store.refused.find((f) => f.entryId === row.entryId)?.problem,
@@ -192,6 +203,31 @@ export function GateRecorder({
       );
       syncNow();
     };
+  /** Corrections go through the phone like any record, so they work with no signal too. */
+  const correct =
+    (entryId: string): Correct =>
+    (record, change) => {
+      const now = timeOf(clockState);
+      const time = change.typed
+        ? timeOf(clockState, change.typed)
+        : { ...now, officialTime: record.officialTime, handTyped: record.handTyped };
+      keep(key, [
+        {
+          id: crypto.randomUUID(),
+          entryId,
+          kind: record.kind,
+          ...time,
+          heartRate: change.heartRate ?? record.heartRate,
+          result: record.result,
+          reason: record.reason,
+          supersedes: record.id,
+          void: change.void,
+        },
+      ]);
+      syncNow();
+    };
+  const [correcting, setCorrecting] = useState<string | null>(null);
+  const columns = 4 + (vets ? 2 : 0) + (gateKind === 'VET_GATE' ? 1 : 0);
   const reasonText = (r: Reason | null | undefined) =>
     r ? describeReason(t(`reasons.${r}`), r) : '';
   const th = 'px-3 py-2.5 text-start text-[12.5px] font-bold tracking-wide text-ink-soft uppercase';
@@ -250,84 +286,109 @@ export function GateRecorder({
           <tbody>
             {rows.map((row) => {
               const p = row.passage;
+              const open = correcting === row.entryId && live && row.current.length > 0;
               return (
-                <tr
-                  key={row.entryId}
-                  className={cn((row.withdrawn || row.outEarlier) && 'text-muted-foreground')}
-                >
-                  <td
-                    className={cn(td, 'text-end font-heading text-[18px] font-bold tabular-nums')}
-                  >
-                    {row.bib ?? '—'}
-                  </td>
-                  <td className={td}>
-                    <span className={cn('block font-semibold', row.withdrawn && 'line-through')}>
-                      {row.horse}
-                    </span>
-                    <span className="text-[13.5px] text-muted-foreground">
-                      {row.rider}
-                      {row.withdrawn && <> · {t('withdrawn')}</>}
-                      {row.outEarlier && <> · {t('outEarlier')}</>}
-                    </span>
-                    {live && row.deadline && officialNow !== null && (
-                      <Countdown
-                        deadline={row.deadline}
-                        now={officialNow}
-                        bib={row.bib}
-                        clock={clock}
-                      />
-                    )}
-                    {row.notSent && (
-                      <span className="block text-[13px] font-semibold whitespace-nowrap text-gold-text">
-                        {t('notSent')}
-                      </span>
-                    )}
-                  </td>
-                  <td className={cn(td, 'tabular-nums')}>{timeCell(p, 'ARRIVAL')}</td>
-                  {vets && (
-                    <td className={cn(td, 'tabular-nums')}>
-                      {timeCell(p, 'PRESENTATION')}
-                      {p?.heartRate != null && (
-                        <span className="block font-heading text-[17px] font-bold">
-                          {p.heartRate} bpm
-                        </span>
-                      )}
+                <Fragment key={row.entryId}>
+                  <tr className={cn((row.withdrawn || row.outEarlier) && 'text-muted-foreground')}>
+                    <td
+                      className={cn(td, 'text-end font-heading text-[18px] font-bold tabular-nums')}
+                    >
+                      {row.bib ?? '—'}
                     </td>
-                  )}
-                  {vets && (
                     <td className={td}>
-                      {row.outHere !== undefined
-                        ? t('outResult', { reason: reasonText(row.outHere) })
-                        : p?.result === 'OUT' || p?.reinspected === 'OUT'
-                          ? t('outResult', { reason: reasonText(p.reason) })
-                          : p?.result === 'PASS'
-                            ? t('passResult')
-                            : '—'}
-                      {p?.reinspection && !p.reinspected && !outHere(row, p) && (
-                        <span className="mt-1 block text-[13px] font-semibold text-gold-text">
-                          {t('reinspection')}
+                      <span className={cn('block font-semibold', row.withdrawn && 'line-through')}>
+                        {row.horse}
+                      </span>
+                      <span className="text-[13.5px] text-muted-foreground">
+                        {row.rider}
+                        {row.withdrawn && <> · {t('withdrawn')}</>}
+                        {row.outEarlier && <> · {t('outEarlier')}</>}
+                      </span>
+                      {live && row.deadline && officialNow !== null && (
+                        <Countdown
+                          deadline={row.deadline}
+                          now={officialNow}
+                          bib={row.bib}
+                          clock={clock}
+                        />
+                      )}
+                      {row.notSent && (
+                        <span className="block text-[13px] font-semibold whitespace-nowrap text-gold-text">
+                          {t('notSent')}
                         </span>
                       )}
                     </td>
-                  )}
-                  {gateKind === 'VET_GATE' && (
-                    <td className={cn(td, 'tabular-nums')}>{timeCell(p, 'DEPARTURE')}</td>
-                  )}
-                  <td className={td}>
-                    {live && !row.withdrawn && !row.outEarlier && !outHere(row, p) && (
-                      <NextStep
-                        row={row}
-                        heartRateLimit={heartRateLimit}
-                        gateKind={gateKind}
-                        make={make(row.entryId)}
-                        refused={row.refused}
-                        restEnd={row.deadline?.kind === 'rest' ? row.deadline.at : null}
-                        timeAt={(typed) => Date.parse(timeOf(clockState, typed).officialTime)}
-                        clock={clock}
-                      />
+                    <td className={cn(td, 'tabular-nums')}>{timeCell(p, 'ARRIVAL')}</td>
+                    {vets && (
+                      <td className={cn(td, 'tabular-nums')}>
+                        {timeCell(p, 'PRESENTATION')}
+                        {p?.heartRate != null && (
+                          <span className="block font-heading text-[17px] font-bold">
+                            {p.heartRate} bpm
+                          </span>
+                        )}
+                      </td>
                     )}
-                  </td>
-                </tr>
+                    {vets && (
+                      <td className={td}>
+                        {row.outHere !== undefined
+                          ? t('outResult', { reason: reasonText(row.outHere) })
+                          : p?.result === 'OUT' || p?.reinspected === 'OUT'
+                            ? t('outResult', { reason: reasonText(p.reason) })
+                            : p?.result === 'PASS'
+                              ? t('passResult')
+                              : '—'}
+                        {p?.reinspection && !p.reinspected && !outHere(row, p) && (
+                          <span className="mt-1 block text-[13px] font-semibold text-gold-text">
+                            {t('reinspection')}
+                          </span>
+                        )}
+                      </td>
+                    )}
+                    {gateKind === 'VET_GATE' && (
+                      <td className={cn(td, 'tabular-nums')}>{timeCell(p, 'DEPARTURE')}</td>
+                    )}
+                    <td className={td}>
+                      {live && !row.withdrawn && !row.outEarlier && !outHere(row, p) && (
+                        <NextStep
+                          row={row}
+                          heartRateLimit={heartRateLimit}
+                          gateKind={gateKind}
+                          make={make(row.entryId)}
+                          refused={row.refused}
+                          restEnd={row.deadline?.kind === 'rest' ? row.deadline.at : null}
+                          timeAt={(typed) => Date.parse(timeOf(clockState, typed).officialTime)}
+                          clock={clock}
+                        />
+                      )}
+                      {live && row.current.length > 0 && (
+                        <button
+                          type="button"
+                          aria-expanded={open}
+                          aria-controls={`correct-${row.entryId}`}
+                          aria-label={t('correctLabel', { bib: row.bib ?? '—' })}
+                          onClick={() => setCorrecting(open ? null : row.entryId)}
+                          className="mt-2 block text-[13px] font-semibold text-link hover:underline"
+                        >
+                          {t('correctButton')}
+                        </button>
+                      )}
+                    </td>
+                  </tr>
+                  {open && (
+                    <tr id={`correct-${row.entryId}`}>
+                      <td colSpan={columns} className="border-t bg-muted px-3 py-3">
+                        <Corrections
+                          records={row.current}
+                          bib={row.bib}
+                          correct={correct(row.entryId)}
+                          clock={clock}
+                          reasonText={reasonText}
+                        />
+                      </td>
+                    </tr>
+                  )}
+                </Fragment>
               );
             })}
           </tbody>
@@ -555,6 +616,159 @@ function NextStep({
         </span>
       )}
     </span>
+  );
+}
+
+/**
+ * The official's records of one horse here, each with what can be corrected: the time of a
+ * time, the value of a heart rate, or removing it. A removed result can then be recorded anew.
+ */
+function Corrections({
+  records,
+  bib: number,
+  correct,
+  clock,
+  reasonText,
+}: {
+  records: OwnRecord[];
+  bib: number | null;
+  correct: Correct;
+  clock: (iso: string) => string;
+  reasonText: (r: Reason | null | undefined) => string;
+}) {
+  const t = useTranslations('officials.gatePage');
+  const bib = number ?? '—';
+  const [editing, setEditing] = useState<string | null>(null);
+  const [value, setValue] = useState('');
+  const [error, setError] = useState<string | null>(null);
+  const field =
+    'h-10 rounded-md border bg-background px-2 text-[15px] outline-none focus-visible:ring-2 focus-visible:ring-ring';
+  const done = () => {
+    setEditing(null);
+    setValue('');
+    setError(null);
+  };
+  return (
+    // Pinned to the visible width: the gate's table scrolls sideways on a phone.
+    <div
+      role="group"
+      aria-label={t('yourRecords', { bib })}
+      className="sticky start-3 grid w-[min(36rem,calc(100vw-5rem))] gap-3"
+    >
+      <p className="text-[13px] text-muted-foreground">{t('correctionsNote')}</p>
+      <ul className="grid gap-3">
+        {records.map((r) => {
+          const kind = t(`kinds.${r.kind}`);
+          const timed = r.kind === 'ARRIVAL' || r.kind === 'PRESENTATION' || r.kind === 'DEPARTURE';
+          const shown =
+            r.kind === 'HEART_RATE'
+              ? `${r.heartRate} bpm`
+              : r.kind === 'RESULT' || r.kind === 'REINSPECTION'
+                ? r.result === 'OUT'
+                  ? t('outResult', { reason: reasonText(r.reason) })
+                  : t('passResult')
+                : clock(r.officialTime);
+          return (
+            <li key={r.id} className="grid gap-1.5">
+              <span>
+                <b className="font-semibold">{kind}</b> ·{' '}
+                <span className="tabular-nums">{shown}</span>
+              </span>
+              <span className="flex flex-wrap items-center gap-2">
+                {timed && editing !== r.id && (
+                  <button
+                    type="button"
+                    aria-label={t('changeTimeLabel', { kind, bib })}
+                    onClick={() => {
+                      setEditing(r.id);
+                      setValue('');
+                      setError(null);
+                    }}
+                    className={quietButton}
+                  >
+                    {t('changeTime')}
+                  </button>
+                )}
+                {timed && editing === r.id && (
+                  <span className="flex flex-wrap items-center gap-2">
+                    <input
+                      inputMode="numeric"
+                      value={value}
+                      onChange={(e) => setValue(e.target.value)}
+                      aria-label={t('newTimeLabel', { kind, bib })}
+                      placeholder="hh:mm:ss"
+                      className={cn(field, 'w-28 tabular-nums')}
+                    />
+                    <button
+                      type="button"
+                      aria-label={t('saveTimeLabel', { kind, bib })}
+                      onClick={() => {
+                        const typed = typedTime(value);
+                        if (!typed) return setError(t('typedMissing'));
+                        correct(r, { typed });
+                        done();
+                      }}
+                      className={primaryButton}
+                    >
+                      {t('save')}
+                    </button>
+                  </span>
+                )}
+                {r.kind === 'HEART_RATE' && (
+                  <span className="flex flex-wrap items-center gap-2">
+                    <input
+                      type="number"
+                      inputMode="numeric"
+                      min={20}
+                      max={250}
+                      value={editing === r.id ? value : ''}
+                      onChange={(e) => {
+                        setEditing(r.id);
+                        setValue(e.target.value);
+                      }}
+                      aria-label={t('newHeartRateLabel', { bib })}
+                      placeholder="bpm"
+                      className={cn(field, 'w-20')}
+                    />
+                    <button
+                      type="button"
+                      aria-label={t('saveHeartRateLabel', { bib })}
+                      onClick={() => {
+                        const bpm = Number(editing === r.id ? value : '');
+                        if (!Number.isInteger(bpm) || bpm < 20 || bpm > 250) {
+                          return setError(t('hrMissing'));
+                        }
+                        correct(r, { heartRate: bpm });
+                        done();
+                      }}
+                      className={primaryButton}
+                    >
+                      {t('save')}
+                    </button>
+                  </span>
+                )}
+                <button
+                  type="button"
+                  aria-label={t('removeLabel', { kind, bib })}
+                  onClick={() => {
+                    correct(r, { void: true });
+                    done();
+                  }}
+                  className={quietButton}
+                >
+                  {t('remove')}
+                </button>
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+      {error && (
+        <p role="alert" className="text-[13.5px] font-semibold text-live-text">
+          {error}
+        </p>
+      )}
+    </div>
   );
 }
 

@@ -3,6 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { useState, useTransition } from 'react';
 import { changeCompetition } from '@/app/[locale]/organiser/actions';
+import { Link } from '@/i18n/navigation';
 import { cn } from '@/lib/utils';
 import { primaryButton, quietButton } from './styles';
 
@@ -17,11 +18,14 @@ export function CompetitionDay({
   competitionId,
   name,
   status,
+  timed,
 }: {
   eventId: string;
   competitionId: string;
   name: string;
   status: Status;
+  /** Timed at gates (endurance): its gate records can be checked and corrected. */
+  timed: boolean;
 }) {
   const t = useTranslations('organiser.day');
   const [confirming, setConfirming] = useState(false);
@@ -56,6 +60,15 @@ export function CompetitionDay({
           >
             {t(`status.${status}`)}
           </span>
+          {timed && status !== 'SCHEDULED' && (
+            <Link
+              href={`/organiser/events/${eventId}/competitions/${competitionId}/records`}
+              aria-label={t('recordsLabel', { name })}
+              className="text-[14px] font-semibold text-link hover:underline"
+            >
+              {t('records')}
+            </Link>
+          )}
         </span>
         {status === 'SCHEDULED' && (
           <button

@@ -356,7 +356,8 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /** The official's own records at this gate that count, for the phone to correct them. */
+        get: operations["GateRecordsController_mine"];
         put?: never;
         /** Stores a batch of records; sending one again is harmless. */
         post: operations["GateRecordsController_record"];
@@ -420,6 +421,43 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/organiser/events/{id}/competitions/{competitionId}/records": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Every gate record of the competition, corrected ones included, in time order. */
+        get: operations["CompetitionStateController_records"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/organiser/events/{id}/competitions/{competitionId}/records/{recordId}/correction": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Corrects a gate record while the competition is live: a new record supersedes it, keeping
+         *     what isn't sent. 409 if it has been corrected since, or the competition isn't live.
+         */
+        post: operations["CompetitionStateController_correct"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/organiser/events/{id}/competitions/{competitionId}/close": {
         parameters: {
             query?: never;
@@ -431,6 +469,43 @@ export interface paths {
         put?: never;
         /** Closes a live competition: recording stops and an endurance ride's results become final. */
         post: operations["CompetitionStateController_close"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/competitions/closed": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The most recently closed competitions, at most 50. */
+        get: operations["AdminCompetitionsController_closed"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/competitions/{id}/reopen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Reopens a closed competition: its results are withdrawn and timing reopens, for corrections
+         *     and records still to come. Logged in the event's change history. 409 unless it is closed.
+         */
+        post: operations["AdminCompetitionsController_reopen"];
         delete?: never;
         options?: never;
         head?: never;
@@ -467,6 +542,23 @@ export interface paths {
         post?: never;
         /** Takes a role from an account; taking one it lacks changes nothing. */
         delete: operations["AdminController_remove"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/organiser/events/{id}/changes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Who changed what in the event, when, with the values before and after; newest first. */
+        get: operations["ChangesController_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -944,6 +1036,36 @@ export interface components {
             };
             entries: components["schemas"]["Entry"][];
         };
+        GateRecord: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            gateId: string;
+            /** Format: uuid */
+            entryId: string;
+            /** @enum {string} */
+            kind: "ARRIVAL" | "PRESENTATION" | "HEART_RATE" | "RESULT" | "REINSPECTION" | "DEPARTURE";
+            /** Format: date-time */
+            officialTime: string;
+            handTyped: boolean;
+            heartRate: number | null;
+            /** @enum {string|null} */
+            result: "PASS" | "OUT" | null;
+            /** @enum {string|null} */
+            reason: "FTQ_GA" | "FTQ_ME" | "FTQ_GA_ME" | "FTQ_MI" | "FTQ_SI_MUSCU" | "FTQ_SI_META" | "FTQ_CI" | "FTQ_SP" | "FTQ_OT" | "FTQ_FTC" | "RET" | "DSQ_LP" | "DSQ_HA" | "DSQ_HYPO" | "DSQ_UW" | "DSQ_HNP" | null;
+            void: boolean;
+            note: string | null;
+            /** Format: uuid */
+            supersedesId: string | null;
+            /** Format: uuid */
+            supersededById: string | null;
+            recordedBy: {
+                id: string;
+                name: string;
+            };
+            /** Format: date-time */
+            receivedAt: string;
+        };
         GateRecordBatch: {
             records: components["schemas"]["GateRecordInput"][];
         };
@@ -966,6 +1088,10 @@ export interface components {
             result?: "PASS" | "OUT";
             /** @enum {string} */
             reason?: "FTQ_GA" | "FTQ_ME" | "FTQ_GA_ME" | "FTQ_MI" | "FTQ_SI_MUSCU" | "FTQ_SI_META" | "FTQ_CI" | "FTQ_SP" | "FTQ_OT" | "FTQ_FTC" | "RET" | "DSQ_LP" | "DSQ_HA" | "DSQ_HYPO" | "DSQ_UW" | "DSQ_HNP";
+            /** Format: uuid */
+            supersedes?: string;
+            void?: boolean;
+            note?: string;
         };
         GateRecordReceipt: {
             results: {
@@ -974,7 +1100,7 @@ export interface components {
                 /** @enum {string} */
                 status: "stored" | "duplicate" | "rejected";
                 /** @enum {string} */
-                problem?: "idTaken" | "entryUnknown" | "entryWithdrawn" | "kindNotAtGate" | "heartRateMissing" | "resultMissing" | "reasonMissing" | "presentationLimit";
+                problem?: "idTaken" | "entryUnknown" | "entryWithdrawn" | "kindNotAtGate" | "heartRateMissing" | "resultMissing" | "reasonMissing" | "presentationLimit" | "supersededUnknown" | "alreadySuperseded" | "correctionMismatch" | "voidOnlyCorrections";
             }[];
             /** Format: date-time */
             serverTime: string;
@@ -1073,11 +1199,55 @@ export interface components {
             /** Format: date-time */
             closedAt: string | null;
         };
+        CorrectionInput: {
+            /** Format: date-time */
+            officialTime?: string;
+            heartRate?: number;
+            /** @enum {string} */
+            result?: "PASS" | "OUT";
+            /** @enum {string} */
+            reason?: "FTQ_GA" | "FTQ_ME" | "FTQ_GA_ME" | "FTQ_MI" | "FTQ_SI_MUSCU" | "FTQ_SI_META" | "FTQ_CI" | "FTQ_SP" | "FTQ_OT" | "FTQ_FTC" | "RET" | "DSQ_LP" | "DSQ_HA" | "DSQ_HYPO" | "DSQ_UW" | "DSQ_HNP";
+            void?: boolean;
+            note?: string;
+        };
+        ClosedCompetition: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            eventId: string;
+            event: components["schemas"]["LocalizedText"];
+            class: string;
+            distanceKm: number | null;
+            /** Format: date-time */
+            closedAt: string;
+        };
         AdminUser: {
             id: string;
             name: string;
             contact: string;
             roles: ("fan" | "rider" | "owner" | "organiser" | "official" | "admin")[];
+        };
+        Change: {
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            at: string;
+            actor: {
+                id: string;
+                name: string;
+            };
+            /** @enum {string} */
+            subject: "EVENT" | "COMPETITION" | "ENTRY" | "GATE_RECORD";
+            /** Format: uuid */
+            subjectId: string;
+            /** @enum {string} */
+            action: "CREATED" | "UPDATED" | "CORRECTED" | "STARTED" | "CLOSED" | "REOPENED";
+            before: {
+                [key: string]: unknown;
+            } | null;
+            after: {
+                [key: string]: unknown;
+            } | null;
         };
     };
     responses: never;
@@ -1657,6 +1827,28 @@ export interface operations {
             };
         };
     };
+    GateRecordsController_mine: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                competitionId: string;
+                gateId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GateRecord"][];
+                };
+            };
+        };
+    };
     GateRecordsController_record: {
         parameters: {
             query?: never;
@@ -1749,6 +1941,55 @@ export interface operations {
             };
         };
     };
+    CompetitionStateController_records: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                competitionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GateRecord"][];
+                };
+            };
+        };
+    };
+    CompetitionStateController_correct: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                competitionId: string;
+                recordId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CorrectionInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GateRecord"];
+                };
+            };
+        };
+    };
     CompetitionStateController_close: {
         parameters: {
             query?: never;
@@ -1756,6 +1997,46 @@ export interface operations {
             path: {
                 id: string;
                 competitionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompetitionState"];
+                };
+            };
+        };
+    };
+    AdminCompetitionsController_closed: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClosedCompetition"][];
+                };
+            };
+        };
+    };
+    AdminCompetitionsController_reopen: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
             };
             cookie?: never;
         };
@@ -1829,6 +2110,27 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    ChangesController_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Change"][];
+                };
             };
         };
     };

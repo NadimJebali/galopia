@@ -1,16 +1,22 @@
-import type { Gate } from '@galopia/db';
+import type { Gate, LocalizedText, Prisma } from '@galopia/db';
 import {
   BadRequestException,
   ConflictException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import { randomUUID } from 'node:crypto';
+import { logChanges, type ChangeInput } from '../changes/changes.js';
+import { conflict } from '../database/conflict.js';
 import { DatabaseService } from '../database/database.service.js';
 import { OfficialsService } from '../officials/officials.service.js';
 import { LiveStandings } from './live-standings.js';
 import { readStandings, standingsOf, withTiming } from './standings.js';
 import type {
+  ClosedCompetition,
   CompetitionState,
+  CorrectionInput,
+  GateRecordView,
   GateRecordBatch,
   GateRecordInput,
   GateRecordReceipt,
@@ -31,17 +37,52 @@ const verdict = (r: Pick<GateRecordInput, 'kind'>) =>
 
 /** The fields a record keeps for its kind; anything else sent with it is dropped. */
 function columns(r: GateRecordInput) {
+  const counts = !r.void;
   return {
     kind: r.kind,
     officialTime: new Date(r.officialTime),
     deviceTime: new Date(r.deviceTime),
     clockOffsetMs: r.clockOffsetMs,
     handTyped: r.handTyped,
-    heartRate: r.kind === 'HEART_RATE' ? (r.heartRate ?? null) : null,
-    result: verdict(r) ? (r.result ?? null) : null,
-    reason: verdict(r) && r.result === 'OUT' ? (r.reason ?? null) : null,
+    heartRate: counts && r.kind === 'HEART_RATE' ? (r.heartRate ?? null) : null,
+    result: counts && verdict(r) ? (r.result ?? null) : null,
+    reason: counts && verdict(r) && r.result === 'OUT' ? (r.reason ?? null) : null,
+    supersedesId: r.supersedes ?? null,
+    void: r.void ?? false,
+    note: r.note || null,
   };
 }
+
+/** Records that count: neither corrected since nor void. */
+export const counting = {
+  void: false,
+  supersededBy: { is: null },
+} satisfies Prisma.GateRecordWhereInput;
+
+/** What a gate record says, as the change history shows it. */
+export const recordValues = (r: {
+  kind: string;
+  entryId: string;
+  gateId: string;
+  officialTime: Date;
+  handTyped: boolean;
+  heartRate: number | null;
+  result: string | null;
+  reason: string | null;
+  void: boolean;
+  note: string | null;
+}) => ({
+  kind: r.kind,
+  entryId: r.entryId,
+  gateId: r.gateId,
+  officialTime: r.officialTime,
+  handTyped: r.handTyped,
+  heartRate: r.heartRate,
+  result: r.result,
+  reason: r.reason,
+  void: r.void,
+  note: r.note,
+});
 
 /**
  * What makes two records the same, to tell a record sent again from another one reusing its id.
@@ -50,7 +91,10 @@ function columns(r: GateRecordInput) {
 const fingerprint = (
   gateId: string,
   entryId: string,
-  r: Pick<ReturnType<typeof columns>, 'kind' | 'officialTime' | 'heartRate' | 'result' | 'reason'>,
+  r: Pick<
+    ReturnType<typeof columns>,
+    'kind' | 'officialTime' | 'heartRate' | 'result' | 'reason' | 'supersedesId' | 'void'
+  >,
 ) =>
   JSON.stringify([
     gateId,
@@ -60,6 +104,8 @@ const fingerprint = (
     r.heartRate,
     r.result,
     r.reason,
+    r.supersedesId,
+    r.void,
   ]);
 
 @Injectable()
@@ -81,15 +127,16 @@ export class TimingService {
     { records }: GateRecordBatch,
   ): Promise<GateRecordReceipt> {
     const gate = await this.officials.assignedGate(userId, competitionId, gateId);
-    const { status } = await this.db.client.competition.findUniqueOrThrow({
+    const { status, eventId } = await this.db.client.competition.findUniqueOrThrow({
       where: { id: competitionId },
-      select: { status: true },
+      select: { status: true, eventId: true },
     });
     if (status !== 'LIVE') {
       throw new ConflictException('The competition isn’t live: timing opens when it starts');
     }
     const ids = records.map((r) => r.id);
-    const [entries, stored, presented] = await Promise.all([
+    const corrected = records.flatMap((r) => (r.supersedes ? [r.supersedes] : []));
+    const [entries, stored, presented, targets] = await Promise.all([
       this.db.client.entry.findMany({
         where: { competitionId, id: { in: records.map((r) => r.entryId) } },
         select: { id: true, status: true },
@@ -97,8 +144,18 @@ export class TimingService {
       this.db.client.gateRecord.findMany({ where: { id: { in: ids } } }),
       this.db.client.gateRecord.groupBy({
         by: ['entryId'],
-        where: { gateId, kind: 'PRESENTATION', entryId: { in: records.map((r) => r.entryId) } },
+        where: {
+          gateId,
+          kind: 'PRESENTATION',
+          entryId: { in: records.map((r) => r.entryId) },
+          ...counting,
+        },
         _count: true,
+      }),
+      // Officials correct only their own records, at their own gate.
+      this.db.client.gateRecord.findMany({
+        where: { id: { in: corrected }, gateId, recordedById: userId },
+        include: { supersededBy: { select: { id: true } } },
       }),
     ]);
     const statusOf = new Map(entries.map((e) => [e.id, e.status]));
@@ -107,22 +164,38 @@ export class TimingService {
     const maxPresentations = gate.kind === 'FINISH' ? 1 : 2;
     // Records already stored, then those earlier in this batch, by id.
     const seen = new Map(stored.map((r) => [r.id, fingerprint(r.gateId, r.entryId, r)]));
+    // Records that can be corrected, and those already corrected, as the batch goes.
+    const correctable = new Map(targets.map((t) => [t.id, recordValues(t)] as const));
+    const superseded = new Set(targets.flatMap((t) => (t.supersededBy ? [t.id] : [])));
 
     const problem = (r: GateRecordInput): RecordProblem | undefined => {
       const status = statusOf.get(r.entryId);
       if (!status) return 'entryUnknown';
       if (status === 'WITHDRAWN') return 'entryWithdrawn';
       if (!KINDS_AT[gate.kind].includes(r.kind)) return 'kindNotAtGate';
+      if (r.supersedes) {
+        const target = correctable.get(r.supersedes);
+        if (!target) return 'supersededUnknown';
+        if (target.entryId !== r.entryId || target.kind !== r.kind) return 'correctionMismatch';
+        if (superseded.has(r.supersedes)) return 'alreadySuperseded';
+      } else if (r.void) return 'voidOnlyCorrections';
+      if (r.void) return undefined;
       if (r.kind === 'HEART_RATE' && r.heartRate === undefined) return 'heartRateMissing';
       if (verdict(r) && !r.result) return 'resultMissing';
       if (verdict(r) && r.result === 'OUT' && !r.reason) return 'reasonMissing';
-      if (r.kind === 'PRESENTATION' && (presentations.get(r.entryId) ?? 0) >= maxPresentations) {
+      // A correction replaces a presentation: it adds none.
+      if (
+        r.kind === 'PRESENTATION' &&
+        !r.supersedes &&
+        (presentations.get(r.entryId) ?? 0) >= maxPresentations
+      ) {
         return 'presentationLimit';
       }
       return undefined;
     };
 
     const toStore: GateRecordInput[] = [];
+    const changes: ChangeInput[] = [];
     const results = records.map((r): GateRecordReceipt['results'][number] => {
       const print = fingerprint(gateId, r.entryId, columns(r));
       const earlier = seen.get(r.id);
@@ -134,23 +207,40 @@ export class TimingService {
       if (found) return { id: r.id, status: 'rejected', problem: found };
       toStore.push(r);
       seen.set(r.id, print);
-      if (r.kind === 'PRESENTATION') {
+      const values = recordValues({ ...columns(r), entryId: r.entryId, gateId });
+      correctable.set(r.id, values);
+      if (r.supersedes) {
+        superseded.add(r.supersedes);
+        changes.push({
+          eventId,
+          actorId: userId,
+          subject: 'GATE_RECORD',
+          subjectId: r.id,
+          action: 'CORRECTED',
+          before: correctable.get(r.supersedes),
+          after: values,
+        });
+      } else if (r.kind === 'PRESENTATION') {
         presentations.set(r.entryId, (presentations.get(r.entryId) ?? 0) + 1);
       }
       return { id: r.id, status: 'stored' };
     });
 
     if (toStore.length) {
-      await this.db.client.gateRecord.createMany({
-        data: toStore.map((r) => ({
-          id: r.id,
-          competitionId,
-          gateId,
-          entryId: r.entryId,
-          recordedById: userId,
-          ...columns(r),
-        })),
-        skipDuplicates: true, // the same batch sent twice at once
+      await this.db.client.$transaction(async (tx) => {
+        const { count } = await tx.gateRecord.createMany({
+          data: toStore.map((r) => ({
+            id: r.id,
+            competitionId,
+            gateId,
+            entryId: r.entryId,
+            recordedById: userId,
+            ...columns(r),
+          })),
+          skipDuplicates: true, // the same batch sent twice at once
+        });
+        // Logged once, by whichever of the two sends stored the records.
+        if (count) await logChanges(tx, changes);
       });
       this.live.changed(competitionId);
     }
@@ -177,7 +267,21 @@ export class TimingService {
       });
       if (!count) throw new ConflictException('The competition has already started');
       await tx.event.update({ where: { id: eventId }, data: { status: 'LIVE' } });
-      return toState(await tx.competition.findUniqueOrThrow({ where: { id: competitionId } }));
+      const state = toState(
+        await tx.competition.findUniqueOrThrow({ where: { id: competitionId } }),
+      );
+      await logChanges(tx, [
+        {
+          eventId,
+          actorId: organiserId,
+          subject: 'COMPETITION',
+          subjectId: competitionId,
+          action: 'STARTED',
+          before: toState(competition),
+          after: state,
+        },
+      ]);
+      return state;
     });
     this.live.changed(competitionId);
     return state;
@@ -188,7 +292,7 @@ export class TimingService {
    * standings become its final results. The event is over once all its competitions are closed.
    */
   async close(organiserId: string, eventId: string, competitionId: string) {
-    await this.organisers(organiserId, eventId, competitionId);
+    const before = toState(await this.organisers(organiserId, eventId, competitionId));
     const state = await this.db.client.$transaction(async (tx) => {
       const closedAt = new Date();
       const { count } = await tx.competition.updateMany({
@@ -200,33 +304,206 @@ export class TimingService {
         where: { id: competitionId },
         include: withTiming,
       });
+      let results: Prisma.EnduranceResultCreateManyInput[] = [];
       if (competition.discipline === 'ENDURANCE') {
         const { standings } = standingsOf(competition);
-        await tx.enduranceResult.createMany({
-          data: standings.flatMap((s) =>
-            s.state === 'FINISHED' || s.state === 'OUT'
-              ? [
-                  {
-                    competitionId,
-                    entryId: s.entry.id,
-                    position: s.position,
-                    outcome: s.state,
-                    reason: s.reason,
-                    distanceKm: s.distanceKm,
-                    rideTimeMs: s.rideTimeMs,
-                    averageSpeedKmh: s.averageSpeedKmh,
-                  },
-                ]
-              : [],
-          ),
-        });
+        results = standings.flatMap((s) =>
+          s.state === 'FINISHED' || s.state === 'OUT'
+            ? [
+                {
+                  competitionId,
+                  entryId: s.entry.id,
+                  position: s.position,
+                  outcome: s.state,
+                  reason: s.reason,
+                  distanceKm: s.distanceKm,
+                  rideTimeMs: s.rideTimeMs,
+                  averageSpeedKmh: s.averageSpeedKmh,
+                },
+              ]
+            : [],
+        );
+        await tx.enduranceResult.createMany({ data: results });
       }
       const open = await tx.competition.count({ where: { eventId, status: { not: 'CLOSED' } } });
       if (!open) await tx.event.update({ where: { id: eventId }, data: { status: 'FINISHED' } });
-      return toState(competition);
+      const state = toState(competition);
+      await logChanges(tx, [
+        {
+          eventId,
+          actorId: organiserId,
+          subject: 'COMPETITION',
+          subjectId: competitionId,
+          action: 'CLOSED',
+          before: { ...before, status: 'LIVE' },
+          after: { ...state, results },
+        },
+      ]);
+      return state;
     });
     this.live.changed(competitionId);
     return state;
+  }
+
+  /**
+   * Reopens a closed competition, for an admin: its results are withdrawn and timing reopens, so
+   * records can be corrected and sent; closing it again makes the results anew.
+   */
+  async reopen(adminId: string, competitionId: string) {
+    const state = await this.db.client.$transaction(async (tx) => {
+      const competition = await tx.competition.findUnique({ where: { id: competitionId } });
+      if (!competition) throw new NotFoundException('No such competition');
+      const { count } = await tx.competition.updateMany({
+        where: { id: competitionId, status: 'CLOSED' },
+        data: { status: 'LIVE', closedAt: null },
+      });
+      if (!count) throw new ConflictException('Only a closed competition can be reopened');
+      const results = await tx.enduranceResult.findMany({
+        where: { competitionId },
+        orderBy: { position: 'asc' },
+      });
+      await tx.enduranceResult.deleteMany({ where: { competitionId } });
+      await tx.event.update({ where: { id: competition.eventId }, data: { status: 'LIVE' } });
+      const state = toState(
+        await tx.competition.findUniqueOrThrow({ where: { id: competitionId } }),
+      );
+      await logChanges(tx, [
+        {
+          eventId: competition.eventId,
+          actorId: adminId,
+          subject: 'COMPETITION',
+          subjectId: competitionId,
+          action: 'REOPENED',
+          before: { ...toState(competition), results },
+          after: state,
+        },
+      ]);
+      return state;
+    });
+    this.live.changed(competitionId);
+    return state;
+  }
+
+  /** The most recently closed competitions, at most 50, for an admin. */
+  async closed(): Promise<ClosedCompetition[]> {
+    const rows = await this.db.client.competition.findMany({
+      where: { status: 'CLOSED' },
+      include: { event: { select: { name: true } } },
+      orderBy: { closedAt: 'desc' },
+      take: 50,
+    });
+    return rows.map((c) => ({
+      id: c.id,
+      eventId: c.eventId,
+      event: c.event.name as LocalizedText,
+      class: c.class,
+      distanceKm: c.distanceKm,
+      closedAt: c.closedAt!.toISOString(),
+    }));
+  }
+
+  /** An official's records at their gate that count (not corrected since, not void). */
+  async ownRecords(userId: string, competitionId: string, gateId: string) {
+    await this.officials.assignedGate(userId, competitionId, gateId);
+    const rows = await this.db.client.gateRecord.findMany({
+      where: { competitionId, gateId, recordedById: userId, ...counting },
+      include: withLinks,
+      orderBy: [{ officialTime: 'asc' }, { receivedAt: 'asc' }],
+    });
+    return rows.map(toRecordView);
+  }
+
+  /** Every gate record of an organiser's competition, corrected ones included, in time order. */
+  async records(organiserId: string, eventId: string, competitionId: string) {
+    await this.organisers(organiserId, eventId, competitionId);
+    const rows = await this.db.client.gateRecord.findMany({
+      where: { competitionId },
+      include: withLinks,
+      orderBy: [{ officialTime: 'asc' }, { receivedAt: 'asc' }],
+    });
+    return rows.map(toRecordView);
+  }
+
+  /**
+   * An organiser's correction of any gate record of their live competition: a new record that
+   * supersedes it, keeping what isn't changed. Only the latest of a chain can be corrected.
+   */
+  async correct(
+    organiserId: string,
+    eventId: string,
+    competitionId: string,
+    recordId: string,
+    input: CorrectionInput,
+  ): Promise<GateRecordView> {
+    const competition = await this.organisers(organiserId, eventId, competitionId);
+    if (competition.status !== 'LIVE') {
+      throw new ConflictException(
+        'Records are corrected while the competition is live: an admin can reopen it',
+      );
+    }
+    const old = await this.db.client.gateRecord.findFirst({
+      where: { id: recordId, competitionId },
+      include: withLinks,
+    });
+    if (!old) throw new NotFoundException('No such record in this competition');
+    if (old.supersededBy) {
+      throw new ConflictException('This record has been corrected since: correct the latest');
+    }
+    const officialTime = input.officialTime ?? old.officialTime.toISOString();
+    const result = input.result ?? old.result ?? undefined;
+    const r: GateRecordInput = {
+      id: randomUUID(),
+      entryId: old.entryId,
+      kind: old.kind,
+      officialTime,
+      deviceTime: officialTime,
+      clockOffsetMs: 0,
+      handTyped: input.officialTime ? true : old.handTyped,
+      heartRate: input.heartRate ?? old.heartRate ?? undefined,
+      result,
+      reason: result === 'OUT' ? (input.reason ?? old.reason ?? undefined) : undefined,
+      supersedes: old.id,
+      void: input.void,
+      note: input.note,
+    };
+    if (!r.void && verdict(r) && r.result === 'OUT' && !r.reason) {
+      throw new BadRequestException('Give the FEI reason for the horse being out');
+    }
+    const values = columns(r);
+    try {
+      await this.db.client.$transaction(async (tx) => {
+        await tx.gateRecord.create({
+          data: {
+            id: r.id,
+            competitionId,
+            gateId: old.gateId,
+            entryId: old.entryId,
+            recordedById: organiserId,
+            ...values,
+          },
+        });
+        await logChanges(tx, [
+          {
+            eventId,
+            actorId: organiserId,
+            subject: 'GATE_RECORD',
+            subjectId: r.id,
+            action: 'CORRECTED',
+            before: recordValues(old),
+            after: recordValues({ ...values, entryId: old.entryId, gateId: old.gateId }),
+          },
+        ]);
+      });
+    } catch (error) {
+      throw conflict(error, 'This record has been corrected since: correct the latest');
+    }
+    this.live.changed(competitionId);
+    return toRecordView(
+      await this.db.client.gateRecord.findUniqueOrThrow({
+        where: { id: r.id },
+        include: withLinks,
+      }),
+    );
   }
 
   /** The competition, if it belongs to one of this organiser's events (404 otherwise). */
@@ -239,6 +516,31 @@ export class TimingService {
     return competition;
   }
 }
+
+const withLinks = {
+  recordedBy: { select: { id: true, name: true } },
+  supersededBy: { select: { id: true } },
+} satisfies Prisma.GateRecordInclude;
+
+const toRecordView = (
+  r: Prisma.GateRecordGetPayload<{ include: typeof withLinks }>,
+): GateRecordView => ({
+  id: r.id,
+  gateId: r.gateId,
+  entryId: r.entryId,
+  kind: r.kind,
+  officialTime: r.officialTime.toISOString(),
+  handTyped: r.handTyped,
+  heartRate: r.heartRate,
+  result: r.result,
+  reason: r.reason,
+  void: r.void,
+  note: r.note,
+  supersedesId: r.supersedesId,
+  supersededById: r.supersededBy?.id ?? null,
+  recordedBy: r.recordedBy,
+  receivedAt: r.receivedAt.toISOString(),
+});
 
 const toState = (c: {
   id: string;

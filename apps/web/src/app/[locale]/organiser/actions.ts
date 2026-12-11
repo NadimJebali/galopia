@@ -6,6 +6,7 @@ import { redirect } from '@/i18n/navigation';
 import { routing } from '@/i18n/routing';
 import {
   apiAsVisitor,
+  type CorrectionInput,
   type CourseInput,
   type EntryChange,
   type EntryInput,
@@ -181,6 +182,31 @@ export async function changeCompetition(
     const message = (error as { message?: string } | undefined)?.message;
     if (response.status === 409) return { error: 'conflict', message };
     return response.status === 400 ? { error: 'invalid', message } : { error: 'generic' };
+  }
+  refresh();
+  return null;
+}
+
+/**
+ * Corrects a gate record of a live competition: a new record supersedes it. Answers 'conflict'
+ * when it was corrected meanwhile or the competition isn't live, with the API's reason.
+ */
+export async function correctRecord(
+  eventId: string,
+  competitionId: string,
+  recordId: string,
+  correction: CorrectionInput,
+): Promise<{ error: 'conflict' | 'generic'; message?: string } | null> {
+  const api = await apiAsVisitor();
+  const { response, error } = await api.POST(
+    '/organiser/events/{id}/competitions/{competitionId}/records/{recordId}/correction',
+    { params: { path: { id: eventId, competitionId, recordId } }, body: correction },
+  );
+  if (!response.ok) {
+    const message = (error as { message?: string } | undefined)?.message;
+    return response.status === 409 || response.status === 400
+      ? { error: 'conflict', message }
+      : { error: 'generic' };
   }
   refresh();
   return null;

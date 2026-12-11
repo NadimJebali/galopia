@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { OfficialsModule } from '../officials/officials.module.js';
 import {
+  AdminCompetitionsController,
   CompetitionStateController,
   GateRecordsController,
   StandingsController,
@@ -16,6 +17,7 @@ import { TimingService } from './timing.service.js';
     StandingsController,
     StandingsStreamController,
     CompetitionStateController,
+    AdminCompetitionsController,
   ],
   providers: [TimingService, LiveStandings],
 })

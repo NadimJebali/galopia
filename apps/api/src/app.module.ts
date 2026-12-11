@@ -4,6 +4,7 @@ import { AppController } from './app.controller.js';
 import { AdminModule } from './admin/admin.module.js';
 import { AppService } from './app.service.js';
 import { AuthModule } from './auth/auth.module.js';
+import { ChangesModule } from './changes/changes.module.js';
 import { DatabaseModule } from './database/database.module.js';
 import { EventsModule } from './events/events.module.js';
 import { EntriesModule } from './entries/entries.module.js';
@@ -33,6 +34,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     OfficialsModule,
     TimingModule,
     AdminModule,
+    ChangesModule,
   ],
   controllers: [AppController],
   providers: [AppService],

@@ -7,6 +7,7 @@ import type { Locale } from '@/i18n/routing';
 import { apiAsVisitor, type OfficialGate, type Passage, type Standing } from '@/lib/api/client';
 import { requireSignIn } from '@/lib/api/session';
 import { formatDate } from '@/lib/dates';
+import type { OwnRecord } from '@/lib/officials/gate-queue';
 import { GateRecorder } from './gate-recorder';
 
 type Props = PageProps<'/[locale]/officials/[competitionId]/[gateId]'>;
@@ -27,11 +28,15 @@ async function Gate({ params }: Pick<Props, 'params'>) {
   const { competitionId, gateId } = await params;
   await requireSignIn(`/officials/${competitionId}/${gateId}`, 'phone');
   const api = await apiAsVisitor();
-  const [{ data: gate }, { data: standings }, t, locale] = await Promise.all([
+  const [{ data: gate }, { data: standings }, { data: mine }, t, locale] = await Promise.all([
     api.GET('/official/competitions/{competitionId}/gates/{gateId}', {
       params: { path: { competitionId, gateId } },
     }),
     api.GET('/competitions/{id}/standings', { params: { path: { id: competitionId } } }),
+    // The official's own records here, to correct them.
+    api.GET('/official/competitions/{competitionId}/gates/{gateId}/records', {
+      params: { path: { competitionId, gateId } },
+    }),
     getTranslations('officials.gatePage'),
     getLocale() as Promise<Locale>,
   ]);
@@ -65,9 +70,24 @@ async function Gate({ params }: Pick<Props, 'params'>) {
       return p ? [[st.entry.id, p] as const] : [];
     }),
   );
+  const own = Map.groupBy(
+    (mine ?? []).map((r): OwnRecord & { entryId: string } => ({
+      id: r.id,
+      entryId: r.entryId,
+      kind: r.kind,
+      officialTime: r.officialTime,
+      handTyped: r.handTyped,
+      heartRate: r.heartRate ?? undefined,
+      result: r.result ?? undefined,
+      reason: r.reason ?? undefined,
+      supersedes: r.supersedesId ?? undefined,
+    })),
+    (r) => r.entryId,
+  );
   return (
     <GateView
       gate={gate}
+      own={own}
       passages={passages}
       outEarlier={outEarlier}
       outHere={outHere}
@@ -88,6 +108,7 @@ async function Gate({ params }: Pick<Props, 'params'>) {
 
 function GateView({
   gate,
+  own,
   passages,
   outEarlier,
   outHere,
@@ -100,6 +121,7 @@ function GateView({
   renderedAt,
 }: {
   gate: OfficialGate;
+  own: Map<string, OwnRecord[]>;
   passages: Map<string, Passage>;
   outEarlier: Set<string>;
   outHere: Map<string, Standing['reason']>;
@@ -154,6 +176,7 @@ function GateView({
               outEarlier: outEarlier.has(e.id),
               outHere: outHere.has(e.id) ? (outHere.get(e.id) ?? null) : undefined,
               passage: passages.get(e.id) ?? null,
+              mine: own.get(e.id) ?? [],
             }))}
           />
         )}
