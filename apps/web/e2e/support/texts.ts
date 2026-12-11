@@ -12,10 +12,11 @@ export async function latestCodeFor(phoneNumber: string): Promise<string> {
 }
 
 /** A number no other test uses: +216 9 and 7 digits. */
+// Counted rather than random, so numbers made in the same millisecond (a ride's vet-gate and
+// finish officials) never match; each test worker starts the count somewhere else.
+let count = Math.floor(Math.random() * 100);
 export const freshNumber = () => {
-  const digits = `9${String(Date.now()).slice(-5)}${Math.floor(Math.random() * 100)
-    .toString()
-    .padStart(2, '0')}`;
+  const digits = `9${String(Date.now()).slice(-5)}${String(count++ % 100).padStart(2, '0')}`;
   return {
     digits,
     e164: `+216${digits}`,

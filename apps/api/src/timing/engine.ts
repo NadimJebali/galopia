@@ -18,6 +18,8 @@ export type EngineRecord = {
   kind: Kind;
   officialTime: Date;
   receivedAt: Date;
+  /** Typed in by the official rather than tapped. */
+  handTyped: boolean;
   heartRate: number | null;
   result: 'PASS' | 'OUT' | null;
   reason: Reason | null;
@@ -34,8 +36,12 @@ type Seen = {
   result?: 'PASS' | 'OUT';
   reason?: Reason | null;
   departure?: Date;
+  /** The hand-typed times recorded here, as `KIND@ms`. */
+  typed: Set<string>;
 };
 
+/** The times a passage shows, which an official may have typed by hand. */
+const TIMED = ['ARRIVAL', 'PRESENTATION', 'DEPARTURE'] as const;
 const iso = (d: Date | undefined) => d?.toISOString() ?? null;
 const ms = (from: Date, to: Date) => to.getTime() - from.getTime();
 
@@ -113,8 +119,9 @@ export function computeStandings({
   for (const r of ordered) {
     const byGate = seen.get(r.entryId) ?? new Map<string, Seen>();
     seen.set(r.entryId, byGate);
-    const at = byGate.get(r.gateId) ?? { presentations: [], heartRates: [] };
+    const at = byGate.get(r.gateId) ?? { presentations: [], heartRates: [], typed: new Set() };
     byGate.set(r.gateId, at);
+    if (r.handTyped) at.typed.add(`${r.kind}@${r.officialTime.getTime()}`);
     if (r.kind === 'ARRIVAL') at.arrival = r.officialTime;
     if (r.kind === 'PRESENTATION') at.presentations.push(r.officialTime);
     if (r.kind === 'DEPARTURE') at.departure = r.officialTime;
@@ -274,6 +281,14 @@ export function computeStandings({
           result: at.result ?? null,
           reason: at.reason ?? null,
           departure: iso(at.departure),
+          handTyped: TIMED.filter((kind) => {
+            const time = {
+              ARRIVAL: at.arrival,
+              PRESENTATION: at.presentation,
+              DEPARTURE: at.departure,
+            }[kind];
+            return time && at.typed.has(`${kind}@${time.getTime()}`);
+          }),
           reinspection:
             g.kind === 'VET_GATE' && recoveryMs !== null && recoveryMs > REINSPECTION_AFTER_MS,
           speedKmh: passed.includes(g) ? (measures.get(g.id)?.loopSpeedKmh ?? null) : null,

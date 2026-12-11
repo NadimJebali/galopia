@@ -14,12 +14,15 @@ export async function acceptAssignment(id: string): Promise<'failed' | null> {
   return null;
 }
 
-/** Sends records made at the official's gate; each comes back stored, duplicate or rejected. */
+/**
+ * Sends records made at the official's gate; each comes back stored, duplicate or rejected, with
+ * the server's time for the phone to set its clock by.
+ */
 export async function recordAtGate(
   competitionId: string,
   gateId: string,
   records: GateRecordInput[],
-): Promise<GateRecordReceipt['results'] | 'failed'> {
+): Promise<GateRecordReceipt | 'failed'> {
   const api = await apiAsVisitor();
   const { data } = await api.POST('/official/competitions/{competitionId}/gates/{gateId}/records', {
     params: { path: { competitionId, gateId } },
@@ -27,5 +30,10 @@ export async function recordAtGate(
   });
   if (!data) return 'failed';
   refresh();
-  return data.results;
+  return data;
+}
+
+/** The server's time, for an official's phone with nothing to send to set its clock by. */
+export async function serverClock(): Promise<{ serverTime: string }> {
+  return { serverTime: new Date().toISOString() };
 }

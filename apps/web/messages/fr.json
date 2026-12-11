@@ -671,7 +671,7 @@
         "DSQ_HNP": "Cheval non présenté"
       },
       "chooseReason": "Motif…",
-      "timesNote": "Les heures sont prises sur ce téléphone au moment où vous touchez.",
+      "timesNote": "Les heures viennent de l’horloge officielle quand vous touchez, ou de l’heure que vous saisissez.",
       "record": "Enregistrer",
       "outEarlier": "Éliminé à un poste précédent",
       "notLive": "L’enregistrement est ouvert pendant l’épreuve : l’organisateur la lance le jour J et la clôture une fois les résultats définitifs.",
@@ -684,7 +684,26 @@
       "hrAgainLabel": "Nouvelle fréquence cardiaque (bpm) : dossard {bib}",
       "presentedAgainLabel": "Représenté : dossard {bib}",
       "presentedAgainButton": "Représenté",
-      "reinspection": "Contre-visite à faire pendant le repos"
+      "reinspection": "Contre-visite à faire pendant le repos",
+      "notSent": "Pas encore envoyé",
+      "typeTime": "Saisir l’heure",
+      "typeTimeLabel": "Saisir l’heure : dossard {bib}",
+      "typedLabel": "Heure saisie à la main : dossard {bib}",
+      "typedByHand": "saisie à la main",
+      "typedMissing": "Saisissez l’heure au format hh:mm:ss, par exemple 09:12:30."
+    },
+    "app": {
+      "name": "Galopia Officiels",
+      "shortName": "Officiels",
+      "description": "Saisir les temps aux contrôles, avec ou sans réseau."
+    },
+    "sync": {
+      "officialTime": "Heure officielle",
+      "offline": "Pas de connexion : les saisies restent sur ce téléphone",
+      "ready": "Prêt à fonctionner hors ligne",
+      "waiting": "{n, plural, =0 {Toutes les saisies sont envoyées} one {# saisie en attente d’envoi} other {# saisies en attente d’envoi}}",
+      "lastSync": "Dernière synchro {time}",
+      "neverSynced": "Pas encore synchronisé"
     }
   }
 }
