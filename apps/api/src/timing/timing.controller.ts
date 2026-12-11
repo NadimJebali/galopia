@@ -13,6 +13,7 @@ import {
 import { ApiCreatedResponse, ApiHeader, ApiOkResponse, ApiProduces } from '@nestjs/swagger';
 import { LiveStandings } from './live-standings.js';
 import {
+  ClosedCompetitionList,
   CompetitionState,
   CorrectionInput,
   GateRecordBatch,
@@ -27,6 +28,17 @@ import { TimingService } from './timing.service.js';
 @Controller('official/competitions/:competitionId/gates/:gateId/records')
 export class GateRecordsController {
   constructor(private readonly timing: TimingService) {}
+
+  /** The official's own records at this gate that count, for the phone to correct them. */
+  @Get()
+  @ApiOkResponse({ standardSchema: GateRecordList })
+  mine(
+    @Session() session: UserSession,
+    @Param('competitionId', ParseUUIDPipe) competitionId: string,
+    @Param('gateId', ParseUUIDPipe) gateId: string,
+  ) {
+    return this.timing.ownRecords(session.user.id, competitionId, gateId);
+  }
 
   /** Stores a batch of records; sending one again is harmless. */
   @Post()
@@ -82,15 +94,22 @@ export class StandingsStreamController {
 /** Starting and closing an organiser's competition. */
 /** Competitions as admins manage them. */
 @Roles(['admin'])
-@Controller('admin/competitions/:id')
+@Controller('admin/competitions')
 export class AdminCompetitionsController {
   constructor(private readonly timing: TimingService) {}
+
+  /** The most recently closed competitions, at most 50. */
+  @Get('closed')
+  @ApiOkResponse({ standardSchema: ClosedCompetitionList })
+  closed() {
+    return this.timing.closed();
+  }
 
   /**
    * Reopens a closed competition: its results are withdrawn and timing reopens, for corrections
    * and records still to come. Logged in the event's change history. 409 unless it is closed.
    */
-  @Post('reopen')
+  @Post(':id/reopen')
   @HttpCode(200)
   @ApiOkResponse({ standardSchema: CompetitionState })
   reopen(@Session() session: UserSession, @Param('id', ParseUUIDPipe) id: string) {

@@ -6,6 +6,7 @@ import { AccessNotice } from '@/components/access-notice';
 import { CompetitionDay } from '@/components/organiser/competition-day';
 import { EventForm } from '@/components/organiser/event-form';
 import { formOptions } from '@/components/organiser/form-options';
+import { Link } from '@/i18n/navigation';
 import { apiAsVisitor } from '@/lib/api/client';
 import { requireRole } from '@/lib/api/session';
 import { saveEvent } from '../../actions';
@@ -41,6 +42,14 @@ async function EditEvent({
       <h1 className="pb-6 text-[44px] leading-tight font-bold max-[900px]:text-[32px]">
         {t('editTitle')}
       </h1>
+      <p className="-mt-3 pb-6">
+        <Link
+          href={`/organiser/events/${event.id}/history`}
+          className="font-semibold text-link hover:underline"
+        >
+          {t('history.link')}
+        </Link>
+      </p>
       <section aria-labelledby="on-the-day" className="mb-8 grid gap-3">
         <h2 id="on-the-day" className="text-[26px] font-bold">
           {t('day.title')}
@@ -57,6 +66,7 @@ async function EditEvent({
                   : c.class
               }
               status={c.status}
+              timed={c.discipline === 'ENDURANCE'}
             />
           ))}
         </ul>

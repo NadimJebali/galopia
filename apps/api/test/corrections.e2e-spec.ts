@@ -26,7 +26,7 @@ const outcomes = (body: Receipt) => body.results.map((x) => x.problem ?? x.statu
 describe('corrections', () => {
   it('an official corrects their own records: each correction supersedes one, and the old ones are kept', async () => {
     const r = await ride();
-    const { record } = await r.official('VET_GATE');
+    const { record, cookie } = await r.official('VET_GATE');
     const arrival = r.rec('A', 'ARRIVAL', '09:12');
     const [presentation, ...rest] = r.presented('A', '09:20', 56);
     await record([arrival, presentation!, ...rest]).expect(200);
@@ -67,6 +67,20 @@ describe('corrections', () => {
       'correctionMismatch',
       'supersededUnknown',
     ]);
+    // The phone lists the official's records that count, to correct them.
+    const { body: mine } = await api()
+      .get(`/official/competitions/${r.competitionId}/gates/${r.gate('VET_GATE')}/records`)
+      .set('Cookie', cookie)
+      .expect(200);
+    expect(mine.map((m: { id: string }) => m.id).sort()).toEqual(
+      [again.id, ...rest.map((x) => x.id)].sort(),
+    );
+    expect(mine.find((m: { id: string }) => m.id === again.id)).toMatchObject({
+      kind: 'ARRIVAL',
+      officialTime: at('09:11'),
+      supersedesId: fixed.id,
+    });
+
     // Sending a correction again is harmless, like any record.
     expect(outcomes((await record([again]).expect(200)).body)).toEqual(['duplicate']);
 
@@ -221,7 +235,25 @@ describe('reopening', () => {
 
     await api().post(reopen).set('Cookie', r.organiser.cookie).expect(403);
     const admin = await account(app, db, 'Amel Admin', 'fan,admin');
+    // Admins find closed competitions to reopen, most recently closed first.
+    await api().get('/admin/competitions/closed').set('Cookie', r.organiser.cookie).expect(403);
+    const { body: closed } = await api()
+      .get('/admin/competitions/closed')
+      .set('Cookie', admin.cookie)
+      .expect(200);
+    expect(closed[0]).toMatchObject({
+      id: r.competitionId,
+      eventId: r.eventId,
+      event: { en: expect.any(String) },
+      class: expect.any(String),
+      closedAt: expect.any(String),
+    });
     await api().post(reopen).set('Cookie', admin.cookie).expect(200);
+    const { body: after } = await api()
+      .get('/admin/competitions/closed')
+      .set('Cookie', admin.cookie)
+      .expect(200);
+    expect(after.map((c: { id: string }) => c.id)).not.toContain(r.competitionId);
     expect((await r.standings()).status).toBe('LIVE');
     expect(await db.enduranceResult.count({ where: { competitionId: r.competitionId } })).toBe(0);
     await record([r.rec('A', 'ARRIVAL', '09:13')]).expect(200);

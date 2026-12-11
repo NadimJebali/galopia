@@ -211,10 +211,112 @@
       "start": "Lancer",
       "startHint": "Lancer l’épreuve l’affiche en cours ; les temps de course partent de ce moment et les officiels peuvent enregistrer.",
       "close": "Clôturer",
-      "closeWarning": "Clôturer arrête le chronométrage et publie les résultats définitifs. Les chevaux encore en course sont enregistrés comme n’ayant pas terminé. C’est irréversible.",
+      "closeWarning": "La clôture arrête le chronométrage et publie les résultats définitifs. Les chevaux encore sur le parcours sont enregistrés comme n’ayant pas terminé. Seul un administrateur peut la rouvrir.",
       "closeConfirm": "Clôturer et publier les résultats",
       "cancel": "Annuler",
-      "failed": "Cela n’a pas fonctionné. Vérifiez la connexion et réessayez."
+      "failed": "Cela n’a pas fonctionné. Vérifiez la connexion et réessayez.",
+      "records": "Relevés aux portes",
+      "recordsLabel": "Relevés aux portes : {name}"
+    },
+    "records": {
+      "back": "Retour à l’événement",
+      "title": "Relevés aux portes",
+      "intro": "Chaque heure, fréquence cardiaque et résultat relevés aux portes, du plus ancien au plus récent. Une correction est un nouveau relevé : celui qu’elle remplace reste ici, marqué corrigé.",
+      "notLive": "Les relevés se corrigent pendant que l’épreuve est en direct. Une fois clôturée, un administrateur peut la rouvrir.",
+      "empty": "Rien n’a encore été relevé aux portes.",
+      "time": "Heure",
+      "gate": "Porte",
+      "record": "Relevé",
+      "recordedBy": "Relevé par",
+      "correction": "Correction",
+      "removed": "Supprimé",
+      "correctionOf": "Correction",
+      "corrected": "Corrigé",
+      "correct": "Corriger",
+      "correctLabel": "Corriger : {kind}, dossard {bib}",
+      "remove": "Supprimer ce relevé",
+      "timeLabel": "Heure (hh:mm:ss)",
+      "heartRate": "Fréquence cardiaque (bpm)",
+      "reason": "Motif",
+      "note": "Pourquoi (facultatif)",
+      "save": "Enregistrer la correction",
+      "cancel": "Annuler",
+      "failed": "La correction n’a pas pu être enregistrée. Réessayez.",
+      "reasonMissing": "Choisissez le motif FEI de l’élimination."
+    },
+    "history": {
+      "link": "Historique des modifications",
+      "back": "Retour à l’événement",
+      "title": "Historique des modifications",
+      "intro": "Qui a modifié quoi dans cet événement, et quand, avec les valeurs avant et après. Les plus récentes d’abord.",
+      "empty": "Aucune modification pour l’instant.",
+      "when": "Quand",
+      "who": "Qui",
+      "what": "Quoi",
+      "changes": "Modifications",
+      "yes": "oui",
+      "no": "non",
+      "changed": "modifié",
+      "bib": "dossard {bib}",
+      "values": {
+        "SCHEDULED": "Programmée",
+        "LIVE": "En direct",
+        "CLOSED": "Clôturée",
+        "ENTERED": "Engagé",
+        "WITHDRAWN": "Retiré",
+        "PASS": "Accepté",
+        "OUT": "Éliminé",
+        "ENTRIES_OPEN": "Engagements ouverts",
+        "START_LISTS_OUT": "Listes de départ publiées",
+        "FINISHED": "Terminé"
+      },
+      "fields": {
+        "name": "Nom",
+        "venue": "Lieu",
+        "governorate": "Gouvernorat",
+        "startDate": "Premier jour",
+        "endDate": "Dernier jour",
+        "description": "Description",
+        "competitions": "Épreuves",
+        "status": "Statut",
+        "bib": "Dossard",
+        "officialTime": "Heure",
+        "handTyped": "Saisie à la main",
+        "heartRate": "Fréquence cardiaque",
+        "result": "Résultat",
+        "reason": "Motif",
+        "void": "Supprimé",
+        "note": "Note",
+        "loops": "Boucles",
+        "checkpoints": "Points de contrôle",
+        "rules": "Règles",
+        "results": "Résultats",
+        "startedAt": "Lancée",
+        "closedAt": "Clôturée",
+        "rider": "Cavalier",
+        "horse": "Cheval",
+        "club": "Club",
+        "gates": "Portes"
+      },
+      "actions": {
+        "EVENT": {
+          "CREATED": "Événement créé",
+          "UPDATED": "Événement modifié"
+        },
+        "COMPETITION": {
+          "UPDATED": "Parcours et règles modifiés",
+          "STARTED": "Épreuve lancée",
+          "CLOSED": "Épreuve clôturée",
+          "REOPENED": "Épreuve rouverte"
+        },
+        "ENTRY": {
+          "CREATED": "Engagement ajouté",
+          "UPDATED": "Engagement modifié"
+        },
+        "GATE_RECORD": {
+          "CORRECTED": "Relevé corrigé"
+        }
+      }
     }
   },
   "admin": {
@@ -236,7 +338,21 @@
     },
     "makeOrganiser": "Nommer organisateur",
     "removeOrganiser": "Retirer le rôle d’organisateur",
-    "failed": "Ce changement n’a pas abouti. Veuillez réessayer."
+    "failed": "Ce changement n’a pas abouti. Veuillez réessayer.",
+    "closed": {
+      "title": "Épreuves clôturées",
+      "intro": "Rouvrir une épreuve retire ses résultats et rouvre le chronométrage, pour les corrections et les relevés encore sur les téléphones des officiels. La clôturer à nouveau refait les résultats.",
+      "closedAt": "Clôturée le {at}",
+      "empty": "Aucune épreuve n’est clôturée.",
+      "reopen": "Rouvrir",
+      "reopenLabel": "Rouvrir : {name}",
+      "warning": "Ses résultats sont retirés jusqu’à sa nouvelle clôture. Les officiels peuvent entre-temps relever et corriger les heures. C’est consigné dans l’historique de l’événement.",
+      "confirm": "Rouvrir l’épreuve",
+      "cancel": "Annuler",
+      "reopened": "{name} est de nouveau en direct.",
+      "notClosed": "Cette épreuve n’est plus clôturée.",
+      "failed": "L’épreuve n’a pas pu être rouverte. Réessayez."
+    }
   },
   "eventPage": {
     "tabs": "Sections de l’événement",
@@ -650,7 +766,11 @@
         "heartRateMissing": "la fréquence cardiaque manque",
         "resultMissing": "le résultat manque",
         "reasonMissing": "choisissez un motif",
-        "presentationLimit": "plus de présentation possible"
+        "presentationLimit": "plus de présentation possible",
+        "supersededUnknown": "le relevé à corriger n’est pas l’un des vôtres ici",
+        "alreadySuperseded": "ce relevé a été corrigé depuis",
+        "correctionMismatch": "une correction doit garder le cheval et le type du relevé",
+        "voidOnlyCorrections": "seule une correction peut supprimer un relevé"
       },
       "reasons": {
         "FTQ_GA": "Allures irrégulières",
@@ -704,7 +824,28 @@
       "reinspectOutLabel": "Éliminé à la réinspection : dossard {bib}",
       "timeLeft": "reste {left}",
       "dueAt": "Prévu à {time}",
-      "outAt": "Sortie à {time}"
+      "outAt": "Sortie à {time}",
+      "correctButton": "Corriger",
+      "correctLabel": "Corriger : dossard {bib}",
+      "yourRecords": "Vos relevés : dossard {bib}",
+      "correctionsNote": "Une correction remplace votre relevé. L’original est conservé, et l’organisateur voit les deux.",
+      "kinds": {
+        "ARRIVAL": "Arrivée",
+        "PRESENTATION": "Présentation",
+        "HEART_RATE": "Fréquence cardiaque",
+        "RESULT": "Résultat",
+        "REINSPECTION": "Réinspection",
+        "DEPARTURE": "Départ"
+      },
+      "changeTime": "Changer l’heure",
+      "changeTimeLabel": "Changer l’heure : {kind}, dossard {bib}",
+      "newTimeLabel": "Nouvelle heure : {kind}, dossard {bib}",
+      "saveTimeLabel": "Enregistrer l’heure : {kind}, dossard {bib}",
+      "newHeartRateLabel": "Nouvelle fréquence cardiaque : dossard {bib}",
+      "saveHeartRateLabel": "Enregistrer la fréquence cardiaque : dossard {bib}",
+      "save": "Enregistrer",
+      "remove": "Supprimer",
+      "removeLabel": "Supprimer : {kind}, dossard {bib}"
     },
     "app": {
       "name": "Galopia Officiels",

@@ -1,4 +1,4 @@
-import type { Gate, Prisma } from '@galopia/db';
+import type { Gate, LocalizedText, Prisma } from '@galopia/db';
 import {
   BadRequestException,
   ConflictException,
@@ -13,6 +13,7 @@ import { OfficialsService } from '../officials/officials.service.js';
 import { LiveStandings } from './live-standings.js';
 import { readStandings, standingsOf, withTiming } from './standings.js';
 import type {
+  ClosedCompetition,
   CompetitionState,
   CorrectionInput,
   GateRecordView,
@@ -47,7 +48,7 @@ function columns(r: GateRecordInput) {
     result: counts && verdict(r) ? (r.result ?? null) : null,
     reason: counts && verdict(r) && r.result === 'OUT' ? (r.reason ?? null) : null,
     supersedesId: r.supersedes ?? null,
-    void: r.void,
+    void: r.void ?? false,
     note: r.note || null,
   };
 }
@@ -276,7 +277,7 @@ export class TimingService {
           subject: 'COMPETITION',
           subjectId: competitionId,
           action: 'STARTED',
-          before: { status: 'SCHEDULED' },
+          before: toState(competition),
           after: state,
         },
       ]);
@@ -291,7 +292,7 @@ export class TimingService {
    * standings become its final results. The event is over once all its competitions are closed.
    */
   async close(organiserId: string, eventId: string, competitionId: string) {
-    await this.organisers(organiserId, eventId, competitionId);
+    const before = toState(await this.organisers(organiserId, eventId, competitionId));
     const state = await this.db.client.$transaction(async (tx) => {
       const closedAt = new Date();
       const { count } = await tx.competition.updateMany({
@@ -334,7 +335,7 @@ export class TimingService {
           subject: 'COMPETITION',
           subjectId: competitionId,
           action: 'CLOSED',
-          before: { status: 'LIVE' },
+          before: { ...before, status: 'LIVE' },
           after: { ...state, results },
         },
       ]);
@@ -381,6 +382,35 @@ export class TimingService {
     });
     this.live.changed(competitionId);
     return state;
+  }
+
+  /** The most recently closed competitions, at most 50, for an admin. */
+  async closed(): Promise<ClosedCompetition[]> {
+    const rows = await this.db.client.competition.findMany({
+      where: { status: 'CLOSED' },
+      include: { event: { select: { name: true } } },
+      orderBy: { closedAt: 'desc' },
+      take: 50,
+    });
+    return rows.map((c) => ({
+      id: c.id,
+      eventId: c.eventId,
+      event: c.event.name as LocalizedText,
+      class: c.class,
+      distanceKm: c.distanceKm,
+      closedAt: c.closedAt!.toISOString(),
+    }));
+  }
+
+  /** An official's records at their gate that count (not corrected since, not void). */
+  async ownRecords(userId: string, competitionId: string, gateId: string) {
+    await this.officials.assignedGate(userId, competitionId, gateId);
+    const rows = await this.db.client.gateRecord.findMany({
+      where: { competitionId, gateId, recordedById: userId, ...counting },
+      include: withLinks,
+      orderBy: [{ officialTime: 'asc' }, { receivedAt: 'asc' }],
+    });
+    return rows.map(toRecordView);
   }
 
   /** Every gate record of an organiser's competition, corrected ones included, in time order. */

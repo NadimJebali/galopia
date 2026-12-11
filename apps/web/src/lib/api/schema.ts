@@ -356,7 +356,8 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /** The official's own records at this gate that count, for the phone to correct them. */
+        get: operations["GateRecordsController_mine"];
         put?: never;
         /** Stores a batch of records; sending one again is harmless. */
         post: operations["GateRecordsController_record"];
@@ -468,6 +469,23 @@ export interface paths {
         put?: never;
         /** Closes a live competition: recording stops and an endurance ride's results become final. */
         post: operations["CompetitionStateController_close"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/competitions/closed": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The most recently closed competitions, at most 50. */
+        get: operations["AdminCompetitionsController_closed"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1018,6 +1036,36 @@ export interface components {
             };
             entries: components["schemas"]["Entry"][];
         };
+        GateRecord: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            gateId: string;
+            /** Format: uuid */
+            entryId: string;
+            /** @enum {string} */
+            kind: "ARRIVAL" | "PRESENTATION" | "HEART_RATE" | "RESULT" | "REINSPECTION" | "DEPARTURE";
+            /** Format: date-time */
+            officialTime: string;
+            handTyped: boolean;
+            heartRate: number | null;
+            /** @enum {string|null} */
+            result: "PASS" | "OUT" | null;
+            /** @enum {string|null} */
+            reason: "FTQ_GA" | "FTQ_ME" | "FTQ_GA_ME" | "FTQ_MI" | "FTQ_SI_MUSCU" | "FTQ_SI_META" | "FTQ_CI" | "FTQ_SP" | "FTQ_OT" | "FTQ_FTC" | "RET" | "DSQ_LP" | "DSQ_HA" | "DSQ_HYPO" | "DSQ_UW" | "DSQ_HNP" | null;
+            void: boolean;
+            note: string | null;
+            /** Format: uuid */
+            supersedesId: string | null;
+            /** Format: uuid */
+            supersededById: string | null;
+            recordedBy: {
+                id: string;
+                name: string;
+            };
+            /** Format: date-time */
+            receivedAt: string;
+        };
         GateRecordBatch: {
             records: components["schemas"]["GateRecordInput"][];
         };
@@ -1042,8 +1090,7 @@ export interface components {
             reason?: "FTQ_GA" | "FTQ_ME" | "FTQ_GA_ME" | "FTQ_MI" | "FTQ_SI_MUSCU" | "FTQ_SI_META" | "FTQ_CI" | "FTQ_SP" | "FTQ_OT" | "FTQ_FTC" | "RET" | "DSQ_LP" | "DSQ_HA" | "DSQ_HYPO" | "DSQ_UW" | "DSQ_HNP";
             /** Format: uuid */
             supersedes?: string;
-            /** @default false */
-            void: boolean;
+            void?: boolean;
             note?: string;
         };
         GateRecordReceipt: {
@@ -1152,36 +1199,6 @@ export interface components {
             /** Format: date-time */
             closedAt: string | null;
         };
-        GateRecord: {
-            /** Format: uuid */
-            id: string;
-            /** Format: uuid */
-            gateId: string;
-            /** Format: uuid */
-            entryId: string;
-            /** @enum {string} */
-            kind: "ARRIVAL" | "PRESENTATION" | "HEART_RATE" | "RESULT" | "REINSPECTION" | "DEPARTURE";
-            /** Format: date-time */
-            officialTime: string;
-            handTyped: boolean;
-            heartRate: number | null;
-            /** @enum {string|null} */
-            result: "PASS" | "OUT" | null;
-            /** @enum {string|null} */
-            reason: "FTQ_GA" | "FTQ_ME" | "FTQ_GA_ME" | "FTQ_MI" | "FTQ_SI_MUSCU" | "FTQ_SI_META" | "FTQ_CI" | "FTQ_SP" | "FTQ_OT" | "FTQ_FTC" | "RET" | "DSQ_LP" | "DSQ_HA" | "DSQ_HYPO" | "DSQ_UW" | "DSQ_HNP" | null;
-            void: boolean;
-            note: string | null;
-            /** Format: uuid */
-            supersedesId: string | null;
-            /** Format: uuid */
-            supersededById: string | null;
-            recordedBy: {
-                id: string;
-                name: string;
-            };
-            /** Format: date-time */
-            receivedAt: string;
-        };
         CorrectionInput: {
             /** Format: date-time */
             officialTime?: string;
@@ -1190,9 +1207,19 @@ export interface components {
             result?: "PASS" | "OUT";
             /** @enum {string} */
             reason?: "FTQ_GA" | "FTQ_ME" | "FTQ_GA_ME" | "FTQ_MI" | "FTQ_SI_MUSCU" | "FTQ_SI_META" | "FTQ_CI" | "FTQ_SP" | "FTQ_OT" | "FTQ_FTC" | "RET" | "DSQ_LP" | "DSQ_HA" | "DSQ_HYPO" | "DSQ_UW" | "DSQ_HNP";
-            /** @default false */
-            void: boolean;
+            void?: boolean;
             note?: string;
+        };
+        ClosedCompetition: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            eventId: string;
+            event: components["schemas"]["LocalizedText"];
+            class: string;
+            distanceKm: number | null;
+            /** Format: date-time */
+            closedAt: string;
         };
         AdminUser: {
             id: string;
@@ -1800,6 +1827,28 @@ export interface operations {
             };
         };
     };
+    GateRecordsController_mine: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                competitionId: string;
+                gateId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GateRecord"][];
+                };
+            };
+        };
+    };
     GateRecordsController_record: {
         parameters: {
             query?: never;
@@ -1959,6 +2008,25 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CompetitionState"];
+                };
+            };
+        };
+    };
+    AdminCompetitionsController_closed: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClosedCompetition"][];
                 };
             };
         };

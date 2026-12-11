@@ -55,7 +55,7 @@ export const GateRecordInput = z
      */
     supersedes: z.uuid().optional(),
     /** A correction that cancels the record it supersedes. */
-    void: z.boolean().default(false),
+    void: z.boolean().optional(),
     /** Why the correction was made. */
     note: z.string().trim().max(200).optional(),
   })
@@ -108,6 +108,20 @@ export const GateRecordView = z
 export type GateRecordView = z.infer<typeof GateRecordView>;
 export const GateRecordList = z.array(GateRecordView);
 
+/** A closed competition, for an admin to find and reopen. */
+export const ClosedCompetition = z
+  .object({
+    id: z.uuid(),
+    eventId: z.uuid(),
+    event: LocalizedText,
+    class: z.string(),
+    distanceKm: z.number().nullable(),
+    closedAt: z.iso.datetime(),
+  })
+  .meta({ id: 'ClosedCompetition' });
+export type ClosedCompetition = z.infer<typeof ClosedCompetition>;
+export const ClosedCompetitionList = z.array(ClosedCompetition);
+
 /** An organiser's correction of a record: what changes, the rest is kept. */
 export const CorrectionInput = z
   .object({
@@ -116,7 +130,7 @@ export const CorrectionInput = z
     result: z.enum(['PASS', 'OUT']).optional(),
     reason: OutReason.optional(),
     /** Cancels the record: nothing of it counts. */
-    void: z.boolean().default(false),
+    void: z.boolean().optional(),
     note: z.string().trim().max(200).optional(),
   })
   .meta({ id: 'CorrectionInput' });

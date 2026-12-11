@@ -5,8 +5,11 @@ import Form from 'next/form';
 import { Suspense } from 'react';
 import { AccessNotice } from '@/components/access-notice';
 import { control, fieldLabel, primaryButton } from '@/components/organiser/styles';
+import type { Locale } from '@/i18n/routing';
 import { apiAsVisitor } from '@/lib/api/client';
+import { formatDate } from '@/lib/dates';
 import { requireRole } from '@/lib/api/session';
+import { ClosedCompetitions } from './closed-competitions';
 import { OrganiserButton } from './role-button';
 
 export default function AdminPage({ searchParams }: PageProps<'/[locale]/admin'>) {
@@ -33,10 +36,13 @@ async function Accounts({
   ]);
   const q = typeof params.q === 'string' ? params.q.trim() : '';
   const api = await apiAsVisitor();
-  const users =
+  const [users, closed, te] = await Promise.all([
     q.length >= 2
-      ? ((await api.GET('/admin/users', { params: { query: { q } } })).data ?? [])
-      : null;
+      ? api.GET('/admin/users', { params: { query: { q } } }).then((r) => r.data ?? [])
+      : null,
+    api.GET('/admin/competitions/closed').then((r) => r.data ?? []),
+    getTranslations('eventPage'),
+  ]);
 
   return (
     <>
@@ -103,6 +109,27 @@ async function Accounts({
           ))}
         </ul>
       )}
+
+      <section aria-labelledby="closed" className="mt-12 grid gap-3">
+        <h2 id="closed" className="text-[26px] font-bold">
+          {t('closed.title')}
+        </h2>
+        <p className="text-muted-foreground">{t('closed.intro')}</p>
+        <ClosedCompetitions
+          items={closed.map((c) => ({
+            id: c.id,
+            name: `${c.event[locale as Locale]} · ${c.class}${c.distanceKm !== null ? ` · ${te('km', { value: c.distanceKm })}` : ''}`,
+            closed: t('closed.closedAt', {
+              at: formatDate(locale, c.closedAt, {
+                day: 'numeric',
+                month: 'long',
+                hour: '2-digit',
+                minute: '2-digit',
+              }),
+            }),
+          }))}
+        />
+      </section>
     </>
   );
 }
