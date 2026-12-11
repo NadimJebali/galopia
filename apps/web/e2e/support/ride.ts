@@ -1,4 +1,4 @@
-import { expect, type Page } from '@playwright/test';
+import { expect, type Browser, type BrowserContextOptions, type Page } from '@playwright/test';
 import { signUpAs } from './accounts';
 import { db } from './db';
 import { API_PORT } from './env';
@@ -13,8 +13,12 @@ export const API = `http://localhost:${API_PORT}`;
  * An organiser's 80 km ride with a vet gate at 40 km, the finish, two horses (Chergui, bib 21,
  * and Ghibli, bib 22), and an official invited to each gate. Made through the API, with `page`
  * signed in as the organiser. Started `hoursAgo` hours ago (one by default) unless `start` is false.
+ * The vet gate's compulsory rest is `restMinutes` (40 by default).
  */
-export async function rideUnderWay(page: Page, { start = true, hoursAgo = 1 } = {}) {
+export async function rideUnderWay(
+  page: Page,
+  { start = true, hoursAgo = 1, restMinutes = 40 } = {},
+) {
   await signUpAs(page.request, 'Karim Organiser', 'fan,organiser');
   const name = `Kebili Ride ${Date.now()}`;
   const res = await page.request.post(`${API}/organiser/events`, {
@@ -38,7 +42,7 @@ export async function rideUnderWay(page: Page, { start = true, hoursAgo = 1 } = 
     await page.request.put(`${base}/course`, {
       data: {
         loops: [
-          { distanceKm: 40, restMinutes: 40 },
+          { distanceKm: 40, restMinutes },
           { distanceKm: 40, restMinutes: 0 },
         ],
         checkpoints: [],
@@ -100,4 +104,34 @@ export async function officialAtGate(
   await main(page).getByRole('button', { name: 'Accept' }).click();
   await main(page).getByRole('link', { name: 'Open the gate' }).click();
   await expect(main(page).getByRole('heading', { level: 1 })).toHaveText(gate);
+}
+
+/** Tunisia's wall-clock time (UTC+1 all year) at a moment, as the app shows it. */
+export const tunisClock = (ms: number, seconds = true) =>
+  new Date(ms + 3_600_000).toISOString().slice(11, seconds ? 19 : 16);
+
+/**
+ * A ride under way (`page` signed in as its organiser), and its vet-gate official signed in on
+ * a phone of their own. `setUp` runs on the phone's page before it opens anything.
+ */
+export async function officialOnPhone(
+  page: Page,
+  browser: Browser,
+  {
+    setUp,
+    phoneOptions,
+  }: { setUp?: (p: Page) => Promise<void>; phoneOptions?: BrowserContextOptions } = {},
+) {
+  const { competition, number } = await rideUnderWay(page);
+  const phone = await browser.newContext(phoneOptions);
+  const official = await phone.newPage();
+  await setUp?.(official);
+  await officialAtGate(official, number);
+  /** A horse's standing on the server, by bib. */
+  const horse = async (bib: number) => {
+    const res = await page.request.get(`${API}/competitions/${competition.id}/standings`);
+    const { standings } = await res.json();
+    return standings.find((s: { entry: { bib: number } }) => s.entry.bib === bib);
+  };
+  return { phone, official, gate: main(official), horse };
 }

@@ -690,7 +690,21 @@
       "typeTimeLabel": "Type the time: bib {bib}",
       "typedLabel": "Time, typed by hand: bib {bib}",
       "typedByHand": "typed by hand",
-      "typedMissing": "Type the time as hh:mm:ss, for example 09:12:30."
+      "typedMissing": "Type the time as hh:mm:ss, for example 09:12:30.",
+      "presentationTimer": "Presentation: bib {bib}",
+      "restTimer": "Rest: bib {bib}",
+      "presentBy": "Present by {time}",
+      "overdue": "Overdue by {late}",
+      "canLeaveAt": "Can leave at {time}",
+      "canLeaveNow": "Can leave now",
+      "falseStart": "False start: out at {time}",
+      "reinspectBefore": "Re-inspection before leaving",
+      "reinspectPass": "Passed",
+      "reinspectPassLabel": "Re-inspection passed: bib {bib}",
+      "reinspectOutLabel": "Out at re-inspection: bib {bib}",
+      "timeLeft": "{left} left",
+      "dueAt": "Due {time}",
+      "outAt": "Out at {time}"
     },
     "app": {
       "name": "Galopia Officials",

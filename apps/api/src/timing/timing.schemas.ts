@@ -6,6 +6,7 @@ export const GATE_RECORD_KINDS = [
   'PRESENTATION',
   'HEART_RATE',
   'RESULT',
+  'REINSPECTION',
   'DEPARTURE',
 ] as const;
 /** FEI result codes (Annex 3): FTQ with its reason, RET, DSQ with its sub-reason. */
@@ -44,9 +45,9 @@ export const GateRecordInput = z
     handTyped: z.boolean().default(false),
     /** HEART_RATE, in bpm. */
     heartRate: z.int().min(20).max(250).optional(),
-    /** RESULT. */
+    /** RESULT and REINSPECTION. */
     result: z.enum(['PASS', 'OUT']).optional(),
-    /** RESULT OUT: the FEI code. */
+    /** RESULT or REINSPECTION OUT: the FEI code. */
     reason: OutReason.optional(),
   })
   .meta({ id: 'GateRecordInput' });
@@ -98,6 +99,8 @@ export const Passage = z
     result: z.enum(['PASS', 'OUT']).nullable(),
     reason: OutReason.nullable(),
     departure: instant,
+    /** How the re-inspection of a slow recovery went; null until the vets record it. */
+    reinspected: z.enum(['PASS', 'OUT']).nullable(),
     /** The times shown here that the official typed by hand rather than tapped. */
     handTyped: z.array(z.enum(['ARRIVAL', 'PRESENTATION', 'DEPARTURE'])),
     /** How many times the horse was presented here; the FEI allows two at a vet gate, one at the finish. */
@@ -173,7 +176,14 @@ export const Standings = z
     /** Minutes to present at the final inspection. */
     finalPresentationMinutes: z.int(),
     gates: z.array(
-      z.object({ id: z.uuid(), kind: GateKind, distanceKm: z.number(), loop: z.int() }),
+      z.object({
+        id: z.uuid(),
+        kind: GateKind,
+        distanceKm: z.number(),
+        loop: z.int(),
+        /** Compulsory rest after this gate, timed from the presentation that counts. */
+        restMinutes: z.int(),
+      }),
     ),
     standings: z.array(Standing),
     /** When the latest record arrived; null before any. */

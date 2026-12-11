@@ -1,12 +1,13 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { useOfflineReady, useOnline } from '@/components/officials/offline-app';
 import { primaryButton, quietButton } from '@/components/organiser/styles';
 import type { Locale } from '@/i18n/routing';
 import type { GateRecordInput, Passage } from '@/lib/api/client';
 import { formatDate } from '@/lib/dates';
+import { formatDuration } from '@/lib/durations';
 import { describeReason, OUT_REASON_GROUPS, type OutReason as Reason } from '@/lib/fei';
 import { cn } from '@/lib/utils';
 import {
@@ -39,6 +40,27 @@ export type GateRow = {
   passage: Passage | null;
 };
 
+/** A horse's next deadline at this gate: presenting to the vets, or the end of its rest. */
+type Deadline = { kind: 'present' | 'rest'; at: number };
+/** How close a presentation deadline is: amber in its last two minutes, red once past. */
+type Urgency = 'ok' | 'soon' | 'over';
+const SOON_MS = 2 * 60_000;
+const urgency = (at: number, now: number): Urgency =>
+  now > at ? 'over' : at - now <= SOON_MS ? 'soon' : 'ok';
+
+/** Over the limit at a vet gate with a presentation left: the FEI allows one more, in the time. */
+const mayPresentAgain = (p: Passage | null, gateKind: GateKind, heartRateLimit: number) =>
+  gateKind === 'VET_GATE' &&
+  !!p?.presentation &&
+  !p.result &&
+  p.presentations < 2 &&
+  p.heartRate !== null &&
+  p.heartRate > heartRateLimit;
+
+/** Out here, by the rules or by the vets (at the inspection or the re-inspection). */
+const outHere = (row: GateRow, p: Passage | null) =>
+  row.outHere !== undefined || p?.result === 'OUT' || p?.reinspected === 'OUT';
+
 /** Records for one horse, made now or at a time the official typed. */
 type Make = (
   kinds: { kind: Kind; heartRate?: number; result?: 'PASS' | 'OUT'; reason?: Reason }[],
@@ -60,6 +82,8 @@ export function GateRecorder({
   rows: freshRows,
   locale,
   renderedAt,
+  presentationMinutes,
+  restMinutes,
 }: {
   /** Records are taken only while the competition is live. */
   live: boolean;
@@ -71,6 +95,10 @@ export function GateRecorder({
   locale: Locale;
   /** When the server rendered these rows. */
   renderedAt: string;
+  /** Time to present to the vets after arriving at this gate. */
+  presentationMinutes: number;
+  /** Compulsory rest after this gate, from the presentation. */
+  restMinutes: number;
 }) {
   const t = useTranslations('officials.gatePage');
   const key = gateKey(competitionId, gateId);
@@ -96,15 +124,64 @@ export function GateRecorder({
     };
   }, [syncNow]);
 
-  const rows = latest.rows.map((row) => {
-    const mine = store.queue.filter((r) => r.entryId === row.entryId);
-    return {
-      ...row,
-      passage: withQueued(row.passage, gateId, mine),
-      notSent: mine.some((r) => r.sentAt === undefined),
-      refused: store.refused.find((f) => f.entryId === row.entryId)?.problem,
-    };
-  });
+  const vets = gateKind !== 'CHECKPOINT';
+  /** The next deadline a horse has here, if any. */
+  const deadlineOf = (row: GateRow, p: Passage | null): Deadline | null => {
+    if (!vets || !p?.arrival || row.withdrawn || row.outEarlier || outHere(row, p)) return null;
+    if (!p.presentation || mayPresentAgain(p, gateKind, heartRateLimit)) {
+      return { kind: 'present', at: Date.parse(p.arrival) + presentationMinutes * 60_000 };
+    }
+    if (gateKind === 'VET_GATE' && p.result === 'PASS' && !p.departure) {
+      return { kind: 'rest', at: Date.parse(p.presentation) + restMinutes * 60_000 };
+    }
+    return null;
+  };
+  // The gate overview: the nearest deadline first, then the rest as they came.
+  const rows = latest.rows
+    .map((row) => {
+      const mine = store.queue.filter((r) => r.entryId === row.entryId);
+      const passage = withQueued(row.passage, gateId, mine, gateKind === 'VET_GATE');
+      // Out for presenting late, as the server saw it: set aside while the phone knows of no
+      // presentation, or of one in time. An arrival typed in afterwards can reach the server
+      // before its presentation does.
+      const inTimeOrUnknown =
+        row.outHere === 'DSQ_LP' &&
+        !!passage?.arrival &&
+        (!passage.presentation ||
+          Date.parse(passage.presentation) <=
+            Date.parse(passage.arrival) + presentationMinutes * 60_000);
+      const merged = { ...row, outHere: inTimeOrUnknown ? undefined : row.outHere };
+      return {
+        ...merged,
+        passage,
+        deadline: deadlineOf(merged, passage),
+        notSent: mine.some((r) => r.sentAt === undefined),
+        refused: store.refused.find((f) => f.entryId === row.entryId)?.problem,
+      };
+    })
+    .sort((a, b) => (a.deadline?.at ?? Infinity) - (b.deadline?.at ?? Infinity));
+
+  // Timers run on the official clock: this phone's, set by the server's at the last sync.
+  const officialNow = useOfficialSecond(clockState.offsetMs);
+  // The phone buzzes when a presentation deadline turns amber, and again when it is missed.
+  const urgencies = new Map(
+    officialNow === null
+      ? []
+      : rows.flatMap((r) =>
+          r.deadline?.kind === 'present' ? [[r.entryId, urgency(r.deadline.at, officialNow)]] : [],
+        ),
+  );
+  const seen = useRef(new Map<string, Urgency>());
+  const urgencyKey = [...urgencies].join();
+  useEffect(() => {
+    for (const [id, u] of urgencies) {
+      const was = seen.current.get(id);
+      if (was && was !== u && u !== 'ok') navigator.vibrate?.([200, 100, 200]);
+    }
+    seen.current = urgencies;
+    // The map is rebuilt each render; its contents are what matter.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [urgencyKey]);
   const make =
     (entryId: string): Make =>
     (kinds, typed) => {
@@ -115,7 +192,6 @@ export function GateRecorder({
       );
       syncNow();
     };
-  const vets = gateKind !== 'CHECKPOINT';
   const reasonText = (r: Reason | null | undefined) =>
     r ? describeReason(t(`reasons.${r}`), r) : '';
   const th = 'px-3 py-2.5 text-start text-[12.5px] font-bold tracking-wide text-ink-soft uppercase';
@@ -193,6 +269,14 @@ export function GateRecorder({
                       {row.withdrawn && <> · {t('withdrawn')}</>}
                       {row.outEarlier && <> · {t('outEarlier')}</>}
                     </span>
+                    {live && row.deadline && officialNow !== null && (
+                      <Countdown
+                        deadline={row.deadline}
+                        now={officialNow}
+                        bib={row.bib}
+                        clock={clock}
+                      />
+                    )}
                     {row.notSent && (
                       <span className="block text-[13px] font-semibold whitespace-nowrap text-gold-text">
                         {t('notSent')}
@@ -214,12 +298,12 @@ export function GateRecorder({
                     <td className={td}>
                       {row.outHere !== undefined
                         ? t('outResult', { reason: reasonText(row.outHere) })
-                        : p?.result === 'PASS'
-                          ? t('passResult')
-                          : p?.result === 'OUT'
-                            ? t('outResult', { reason: reasonText(p.reason) })
+                        : p?.result === 'OUT' || p?.reinspected === 'OUT'
+                          ? t('outResult', { reason: reasonText(p.reason) })
+                          : p?.result === 'PASS'
+                            ? t('passResult')
                             : '—'}
-                      {p?.reinspection && row.outHere === undefined && p.result !== 'OUT' && (
+                      {p?.reinspection && !p.reinspected && !outHere(row, p) && (
                         <span className="mt-1 block text-[13px] font-semibold text-gold-text">
                           {t('reinspection')}
                         </span>
@@ -230,13 +314,16 @@ export function GateRecorder({
                     <td className={cn(td, 'tabular-nums')}>{timeCell(p, 'DEPARTURE')}</td>
                   )}
                   <td className={td}>
-                    {live && !row.withdrawn && !row.outEarlier && row.outHere === undefined && (
+                    {live && !row.withdrawn && !row.outEarlier && !outHere(row, p) && (
                       <NextStep
                         row={row}
                         heartRateLimit={heartRateLimit}
                         gateKind={gateKind}
                         make={make(row.entryId)}
                         refused={row.refused}
+                        restEnd={row.deadline?.kind === 'rest' ? row.deadline.at : null}
+                        timeAt={(typed) => Date.parse(timeOf(clockState, typed).officialTime)}
+                        clock={clock}
                       />
                     )}
                   </td>
@@ -258,6 +345,9 @@ function NextStep({
   gateKind,
   make,
   refused,
+  restEnd,
+  timeAt,
+  clock,
 }: {
   row: GateRow;
   heartRateLimit: number;
@@ -265,6 +355,11 @@ function NextStep({
   make: Make;
   /** Why the server refused this horse's last records, if it did. */
   refused?: GateStore['refused'][number]['problem'];
+  /** When the horse's rest here ends: it may not leave before. */
+  restEnd: number | null;
+  /** The official time now, or of a time typed by hand. */
+  timeAt: (typed?: string) => number;
+  clock: (iso: string) => string;
 }) {
   const t = useTranslations('officials.gatePage');
   const [heartRate, setHeartRate] = useState('');
@@ -285,17 +380,10 @@ function NextStep({
     setTyped('');
   };
 
-  // Over the limit at a vet gate with a presentation left: the FEI allows one more, in the time.
-  const again =
-    gateKind === 'VET_GATE' &&
-    !!p?.presentation &&
-    !p.result &&
-    p.presentations < 2 &&
-    p.heartRate !== null &&
-    p.heartRate > heartRateLimit;
+  const again = mayPresentAgain(p, gateKind, heartRateLimit);
 
-  /** The vets put a horse out with an FEI reason. */
-  const outControls = (
+  /** The vets put a horse out with an FEI reason, at the inspection or the re-inspection. */
+  const outControls = (kind: 'RESULT' | 'REINSPECTION') => (
     <span className="flex flex-wrap items-center gap-2">
       <select
         value={reason}
@@ -319,10 +407,10 @@ function NextStep({
       </select>
       <button
         type="button"
-        aria-label={t('outLabel', { bib })}
+        aria-label={t(kind === 'RESULT' ? 'outLabel' : 'reinspectOutLabel', { bib })}
         onClick={() =>
           reason
-            ? send([{ kind: 'RESULT', result: 'OUT', reason }])
+            ? send([{ kind, result: 'OUT', reason }])
             : setError(t('rejected', { problem: t('problems.reasonMissing') }))
         }
         className={quietButton}
@@ -378,7 +466,7 @@ function NextStep({
             {t(again ? 'presentedAgainButton' : 'presentedButton')}
           </button>
         </span>
-        {again && outControls}
+        {again && outControls('RESULT')}
       </span>
     );
   } else if (gateKind !== 'CHECKPOINT' && !p.result) {
@@ -392,7 +480,25 @@ function NextStep({
         >
           {t('pass')}
         </button>
-        {outControls}
+        {outControls('RESULT')}
+      </span>
+    );
+  } else if (gateKind === 'VET_GATE' && p.result === 'PASS' && p.reinspection && !p.reinspected) {
+    // A slow recovery: the vets see the horse again before it may leave.
+    step = (
+      <span className="grid justify-items-start gap-1.5">
+        <span className="text-[13px] font-semibold text-gold-text">{t('reinspectBefore')}</span>
+        <span className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            aria-label={t('reinspectPassLabel', { bib })}
+            onClick={() => send([{ kind: 'REINSPECTION', result: 'PASS' }])}
+            className={primaryButton}
+          >
+            {t('reinspectPass')}
+          </button>
+          {outControls('REINSPECTION')}
+        </span>
       </span>
     );
   } else if (gateKind === 'VET_GATE' && p.result === 'PASS' && !p.departure) {
@@ -400,7 +506,14 @@ function NextStep({
       <button
         type="button"
         aria-label={t('departedLabel', { bib })}
-        onClick={() => send([{ kind: 'DEPARTURE' }])}
+        onClick={() => {
+          // Leaving before the rest is over is a false start: refused, with the out time.
+          const time = typing ? typedTime(typed) : undefined;
+          if (time !== null && restEnd !== null && timeAt(time) < restEnd) {
+            return setError(t('falseStart', { time: clock(new Date(restEnd).toISOString()) }));
+          }
+          send([{ kind: 'DEPARTURE' }]);
+        }}
         className={primaryButton}
       >
         {t('departedButton')}
@@ -450,8 +563,63 @@ const subscribeTick = (changed: () => void) => {
   const id = setInterval(changed, 1000);
   return () => clearInterval(id);
 };
-// The current second: the same all through a render, and current whenever anything redraws.
-const readTick = () => Math.floor(Date.now() / 1000) * 1000;
+/**
+ * The official time (this phone's time plus its offset), to the second; null while rendering on
+ * the server. The same all through a render, and current whenever anything redraws.
+ */
+const useOfficialSecond = (offsetMs: number) =>
+  useSyncExternalStore(
+    subscribeTick,
+    () => Math.floor((Date.now() + offsetMs) / 1000) * 1000,
+    () => null,
+  );
+
+/**
+ * A horse's next deadline, counting down on the official clock: the presentation (amber in its
+ * last two minutes, red once missed), or the rest, ending in the time the horse can leave.
+ */
+function Countdown({
+  deadline,
+  now,
+  bib,
+  clock,
+}: {
+  deadline: Deadline;
+  now: number;
+  bib: number | null;
+  clock: (iso: string) => string;
+}) {
+  const t = useTranslations('officials.gatePage');
+  const time = clock(new Date(deadline.at).toISOString());
+  const left = formatDuration(Math.max(0, deadline.at - now));
+  const u = urgency(deadline.at, now);
+  const present = deadline.kind === 'present';
+  return (
+    <p
+      role="timer"
+      aria-label={t(present ? 'presentationTimer' : 'restTimer', { bib: bib ?? '—' })}
+      className={cn(
+        'mt-1.5 whitespace-nowrap tabular-nums',
+        present && u === 'soon' && 'text-gold-text',
+        present && u === 'over' && 'text-live-text',
+        !present && u === 'over' && 'text-recovery',
+      )}
+    >
+      <span className="block font-heading text-[19px] leading-tight font-bold">
+        {u === 'over'
+          ? present
+            ? t('overdue', { late: formatDuration(now - deadline.at) })
+            : t('canLeaveNow')
+          : t('timeLeft', { left })}
+      </span>
+      <span className="block text-[13px] font-semibold">
+        {present
+          ? t(u === 'over' ? 'dueAt' : 'presentBy', { time })
+          : t(u === 'over' ? 'outAt' : 'canLeaveAt', { time })}
+      </span>
+    </p>
+  );
+}
 
 /**
  * A time typed as hh:mm[:ss], or as 4 or 6 digits (a phone's number pad has no colon), in
@@ -478,7 +646,7 @@ function SyncStatus({
   const t = useTranslations('officials.sync');
   const online = useOnline();
   const ready = useOfflineReady();
-  const now = useSyncExternalStore(subscribeTick, readTick, () => null);
+  const now = useOfficialSecond(offsetMs);
   const time = (ms: number | string) =>
     formatDate(locale, new Date(ms), {
       hour: '2-digit',
@@ -497,7 +665,7 @@ function SyncStatus({
       <p role="timer" aria-label={t('officialTime')} className="text-[14px] text-muted-foreground">
         {t('officialTime')}{' '}
         <b className="font-heading text-[24px] font-bold text-foreground tabular-nums">
-          {now === null ? '--:--:--' : time(now + offsetMs)}
+          {now === null ? '--:--:--' : time(now)}
         </b>
       </p>
       <p

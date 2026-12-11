@@ -21,9 +21,13 @@ import type {
 /** What each kind of gate records: checkpoints only note who passed, the finish has no departure. */
 const KINDS_AT: Record<Gate['kind'], GateRecordInput['kind'][]> = {
   CHECKPOINT: ['ARRIVAL'],
-  VET_GATE: ['ARRIVAL', 'PRESENTATION', 'HEART_RATE', 'RESULT', 'DEPARTURE'],
+  VET_GATE: ['ARRIVAL', 'PRESENTATION', 'HEART_RATE', 'RESULT', 'REINSPECTION', 'DEPARTURE'],
   FINISH: ['ARRIVAL', 'PRESENTATION', 'HEART_RATE', 'RESULT'],
 };
+
+/** The vets' verdicts: the result of a presentation, and of a re-inspection. */
+const verdict = (r: Pick<GateRecordInput, 'kind'>) =>
+  r.kind === 'RESULT' || r.kind === 'REINSPECTION';
 
 /** The fields a record keeps for its kind; anything else sent with it is dropped. */
 function columns(r: GateRecordInput) {
@@ -34,8 +38,8 @@ function columns(r: GateRecordInput) {
     clockOffsetMs: r.clockOffsetMs,
     handTyped: r.handTyped,
     heartRate: r.kind === 'HEART_RATE' ? (r.heartRate ?? null) : null,
-    result: r.kind === 'RESULT' ? (r.result ?? null) : null,
-    reason: r.kind === 'RESULT' && r.result === 'OUT' ? (r.reason ?? null) : null,
+    result: verdict(r) ? (r.result ?? null) : null,
+    reason: verdict(r) && r.result === 'OUT' ? (r.reason ?? null) : null,
   };
 }
 
@@ -110,8 +114,8 @@ export class TimingService {
       if (status === 'WITHDRAWN') return 'entryWithdrawn';
       if (!KINDS_AT[gate.kind].includes(r.kind)) return 'kindNotAtGate';
       if (r.kind === 'HEART_RATE' && r.heartRate === undefined) return 'heartRateMissing';
-      if (r.kind === 'RESULT' && !r.result) return 'resultMissing';
-      if (r.kind === 'RESULT' && r.result === 'OUT' && !r.reason) return 'reasonMissing';
+      if (verdict(r) && !r.result) return 'resultMissing';
+      if (verdict(r) && r.result === 'OUT' && !r.reason) return 'reasonMissing';
       if (r.kind === 'PRESENTATION' && (presentations.get(r.entryId) ?? 0) >= maxPresentations) {
         return 'presentationLimit';
       }

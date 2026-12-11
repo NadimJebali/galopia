@@ -690,7 +690,21 @@
       "typeTimeLabel": "اكتب الوقت: الرقم {bib}",
       "typedLabel": "وقت مكتوب يدويًا: الرقم {bib}",
       "typedByHand": "مكتوب يدويًا",
-      "typedMissing": "اكتب الوقت بالصيغة hh:mm:ss، مثلًا 09:12:30."
+      "typedMissing": "اكتب الوقت بالصيغة hh:mm:ss، مثلًا 09:12:30.",
+      "presentationTimer": "التقديم: الرقم {bib}",
+      "restTimer": "الراحة: الرقم {bib}",
+      "presentBy": "التقديم قبل {time}",
+      "overdue": "متأخّر بـ {late}",
+      "canLeaveAt": "يمكنه المغادرة عند {time}",
+      "canLeaveNow": "يمكنه المغادرة الآن",
+      "falseStart": "انطلاق خاطئ: الخروج عند {time}",
+      "reinspectBefore": "إعادة فحص قبل المغادرة",
+      "reinspectPass": "ناجح",
+      "reinspectPassLabel": "نجح في إعادة الفحص: الرقم {bib}",
+      "reinspectOutLabel": "خارج عند إعادة الفحص: الرقم {bib}",
+      "timeLeft": "يتبقّى {left}",
+      "dueAt": "الموعد {time}",
+      "outAt": "الخروج عند {time}"
     },
     "app": {
       "name": "غالوبيا للمسؤولين",
