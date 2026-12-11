@@ -4,7 +4,97 @@ Tunisia's equestrian events, live. Galopia follows endurance rides, show jumping
 
 Languages: English, French and Arabic (right to left). Dark and light themes.
 
-> **Status:** set-up only. The repository, tools and local services are in place; no features are built yet. See [Build stages](#build-stages).
+> **Status:** stages 1 to 4 are built, apart from Google sign-in ([#7](https://github.com/NadimJebali/galopia/issues/7)) and in-app notifications ([#52](https://github.com/NadimJebali/galopia/pull/52), in review). Next are the home page ([#24](https://github.com/NadimJebali/galopia/issues/24)) and launch hardening ([#25](https://github.com/NadimJebali/galopia/issues/25)). See [Build stages](#build-stages).
+
+## Features
+
+What Galopia does today. The reasons behind each rule are in [`docs/decisions.md`](docs/decisions.md).
+
+### For everyone
+
+- **Three languages and two themes:**
+  - English, French and Arabic (right to left), with locale addresses (`/en`, `/fr`, `/ar`) and Western digits in every language.
+  - Dark (the default) and light themes.
+- **Events calendar:**
+  - upcoming events by month;
+  - past events with each one's winner;
+  - filters for discipline, governorate and status (live, entries open), kept in the address so a filtered list can be shared.
+- **Event pages:** an event's programme, entries and endurance course. Depending on its disciplines, it also has:
+  - a **live** tab for endurance;
+  - a **results** tab for endurance and show jumping;
+  - a **race card** and a **result** for racing.
+- **Live endurance:**
+  - standings that update without refreshing (Server-Sent Events), with position, distance, ride time, gap, speed and last heart rate;
+  - the carpet course track, a leader banner, and arrows for places gained or lost;
+  - each horse's gates, with heart-rate and speed charts that are also given as tables.
+- **Results:**
+  - **Endurance:** final placings, and the reason each horse is out, in words with its FEI code.
+  - **Show jumping:** FEI Table A against the clock with one jump-off, with penalties worked out from the rounds.
+  - **Racing:** the finishing order with distances behind and times, a finishing-ladder picture, and race cards with silks, draw, weight and form.
+  - There is no betting, odds or prices anywhere.
+- **Rider and horse profiles:**
+  - a profile for each rider and horse, with its history of results;
+  - horses and riders lists with search and filters, shown 30 at a time with "Show more".
+- **Accounts:**
+  - sign up and sign in with an email and password (with password reset by email) or a phone number and texted code;
+  - signing in returns you to the page that asked for it.
+- **Follows and My Galopia:**
+  - follow events, horses and riders;
+  - My Galopia lists everything you follow;
+  - the calendar's **Following** option shows the events you follow and those where a followed horse or rider is entered.
+- **Notifications** ([#52](https://github.com/NadimJebali/galopia/pull/52), in review):
+  - news of what you follow: a horse passing a vet gate, being out, or finishing, and results when a competition closes, or corrected after it reopens;
+  - a bell in the header with the unread count;
+  - a notifications page;
+  - four switches on My Galopia to choose what you hear about.
+
+### For organisers
+
+- **Events:** create and edit events with their competitions in programme order.
+- **Endurance course and rules:**
+  - loops, checkpoints and vet gates;
+  - the heart-rate limit, presentation times, rests, and an optional speed cap and time limit;
+  - defaults from the FEI Endurance Rules, with suggested rests.
+- **Entry lists:**
+  - add entries one by one, or import a CSV of up to 500 rows;
+  - the import checks every row before saving anything, and matches riders and horses to existing profiles by FEI, licence or passport number, or by name and club.
+- **Officials:** invite officials by mobile number to a gate; they accept after signing in with that number.
+- **Running a competition:** start it on the day and close it when the results are final. Closing freezes the results into profiles and the calendar.
+- **Show jumping:** the course (fences, optional arena plan, time allowed), a random start order you can adjust, and rounds entered as they happen.
+- **Racing:** the race card (silks, draw, weights, ratings, going) and the result in finishing order.
+- **Corrections and history:**
+  - correct any gate record while a competition is live, with a note;
+  - every change to an event is logged with who made it, when, and the values before and after;
+  - change history is shown 100 changes at a time.
+
+### For officials
+
+- **An installable app that works offline**, at `/officials`:
+  - records are queued on the phone and sent when signal returns, each counted once;
+  - the official clock is corrected for the phone's own clock.
+- **At the gate:**
+  - one-tap Arrived and Departed;
+  - presentation with heart rate, and pass or out with the FEI reason;
+  - re-inspection after a slow recovery.
+- **Timers:**
+  - a presentation countdown and a rest countdown for each horse;
+  - a false start is refused;
+  - an overview of the gate sorted by the nearest deadline.
+- **Corrections:** officials retime, change or remove their own records, even offline.
+
+### For admins
+
+- Find accounts and give or remove the organiser role.
+- Reopen a closed competition to correct it. Closing it again makes the results anew.
+
+### Sample data
+
+- `pnpm db:seed` loads sample events dated around the day it runs, labelled as sample data:
+  - a live endurance ride in Tozeur;
+  - a closed endurance ride in Kairouan with results;
+  - the La Soukra show-jumping class;
+  - the Ksar Saïd races;
+  - 27 horses and 24 riders.
 
 ## Design
 
@@ -78,7 +168,7 @@ infra/        local service configuration
 
 ## Build stages
 
-1. **Foundations:** database, sign-in (Google, email, phone code), three languages, themes, shadcn styled to the design.
+1. **Foundations:** database, sign-in (email, phone code; Google still to come), three languages, themes, shadcn styled to the design.
 2. **Data:** calendar, rider and horse profiles, organiser area, CSV entry-list import.
 3. **Live endurance:** officials' offline app with countdown timers, the timing engine, live updates, the live event page.
 4. **Results:** show-jumping and racing results, follows, notifications.
