@@ -40,7 +40,9 @@ test('an organiser makes the race card: distance, going, the draw, and each runn
   await main(page).getByLabel('Trainer of Zarzis').fill('Kamel Jaziri');
   await main(page).getByLabel('Weight for Zarzis (kg)').fill('56.5');
   await main(page).getByLabel('Rating for Zarzis').fill('80');
-  await main(page).getByLabel('Silks colour for Zarzis', { exact: true }).selectOption({ label: 'Royal blue' });
+  await main(page)
+    .getByLabel('Silks colour for Zarzis', { exact: true })
+    .selectOption({ label: 'Royal blue' });
   await main(page).getByLabel('Silks pattern for Zarzis').selectOption({ label: 'Sash' });
   await main(page).getByLabel('Second silks colour for Zarzis').selectOption({ label: 'Gold' });
   await expect(main(page).getByRole('img', { name: 'Silks: royal blue, gold sash' })).toBeVisible();
