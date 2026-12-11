@@ -195,6 +195,11 @@ describe('pnpm --filter @galopia/db seed', () => {
     };
     const rows = standings.standings as Row[];
     const states = new Set(rows.map((r) => r.state));
+    // Each rider's stable (club) comes with them, for the stable colours on the course track.
+    const clubs = (standings.standings as { entry: { clubId: string | null } }[]).map(
+      (r) => r.entry.clubId,
+    );
+    expect(clubs.every((id) => typeof id === 'string')).toBe(true);
     for (const state of ['RIDING', 'ON_HOLD', 'OUT']) expect(states, state).toContain(state);
     expect(rows.some((r) => r.gates.some((g) => g.reinspection))).toBe(true);
     // Nothing recorded after the seed ran.

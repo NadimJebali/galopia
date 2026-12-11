@@ -74,6 +74,7 @@ function timedStandingsOf(competition: Timed): TimedStandings {
             bib: e.bib,
             rider: { id: e.rider.id, name: e.rider.name as LocalizedText },
             horse: { id: e.horse.id, name: e.horse.name as LocalizedText },
+            clubId: e.clubId,
           },
           ...standing,
         };

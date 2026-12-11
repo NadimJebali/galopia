@@ -334,7 +334,11 @@
     "maxSpeedRule": "Aucune boucle à plus de {speed} km/h.",
     "timeLimitRule": "Temps limite {time} de course.",
     "panelTable": "Passage par passage",
-    "reconnecting": "Reconnexion…"
+    "reconnecting": "Reconnexion…",
+    "trackLabel": "Piste du parcours : la position de chaque cavalier sur les {km} km, et la progression du leader",
+    "trackGate": "{gate} · {km} km",
+    "trackLeader": "LEADER",
+    "trackLeaderLine": "{km} km · {speed} km/h · FC au contrôle {hr}"
   },
   "course": {
     "link": "Parcours et règles",
