@@ -216,7 +216,9 @@
       "cancel": "Annuler",
       "failed": "Cela n’a pas fonctionné. Vérifiez la connexion et réessayez.",
       "records": "Relevés aux portes",
-      "recordsLabel": "Relevés aux portes : {name}"
+      "recordsLabel": "Relevés aux portes : {name}",
+      "results": "Ordre de départ et résultats",
+      "resultsLabel": "Ordre de départ et résultats : {name}"
     },
     "records": {
       "back": "Retour à l’événement",
@@ -317,6 +319,85 @@
           "CORRECTED": "Relevé corrigé"
         }
       }
+    },
+    "arena": {
+      "link": "Plan du parcours",
+      "title": "Plan du parcours",
+      "loading": "Chargement…",
+      "closed": "L’épreuve est clôturée : son parcours ne peut plus changer.",
+      "timeAllowed": "Temps accordé (s)",
+      "jumpOffTime": "Temps accordé au barrage (s)",
+      "length": "Longueur de la carrière (m)",
+      "width": "Largeur de la carrière (m)",
+      "fences": "Obstacles",
+      "fencesHint": "Dans l’ordre où ils sont sautés. Cochez ceux du barrage.",
+      "fenceList": "Obstacles, dans l’ordre du parcours",
+      "noFences": "Aucun obstacle pour l’instant. Ajoutez-les dans l’ordre du parcours.",
+      "number": "Numéro de l’obstacle {n}",
+      "type": "Type de l’obstacle {n}",
+      "inJumpOff": "Au barrage",
+      "inJumpOffOf": "Obstacle {n} au barrage",
+      "types": {
+        "VERTICAL": "Vertical",
+        "OXER": "Oxer",
+        "TRIPLE_BAR": "Triple barre",
+        "WATER": "Rivière"
+      },
+      "turnLeft": "Tourner l’obstacle {n} dans le sens antihoraire",
+      "turnRight": "Tourner l’obstacle {n} dans le sens horaire",
+      "earlier": "Avancer l’obstacle {n}",
+      "later": "Reculer l’obstacle {n}",
+      "remove": "Retirer l’obstacle {n}",
+      "place": "Placer l’obstacle {n} sur le plan",
+      "add": "Ajouter un obstacle",
+      "plan": "Plan du parcours",
+      "planHint": "Faites glisser chaque obstacle à sa place, et orientez-le dans la liste.",
+      "handle": "Obstacle {n} sur le plan, à {x} m en largeur et {y} m en profondeur",
+      "keys": "Obstacle choisi sur le plan : les flèches le déplacent d’un mètre (5 avec Maj), R le tourne.",
+      "save": "Enregistrer le parcours",
+      "failed": "Le parcours n’a pas pu être enregistré. Réessayez.",
+      "errors": {
+        "title": "Vérifiez le parcours :",
+        "timeAllowed": "Le temps accordé est un nombre entier de secondes, de 20 à 300.",
+        "jumpOffTime": "Le temps accordé au barrage est un nombre entier de secondes, de 20 à 300.",
+        "arena": "La carrière mesure de 20 à 200 m dans chaque sens.",
+        "number": "Chaque obstacle a un numéro, de 4 caractères au plus.",
+        "duplicate": "Deux obstacles ont le même numéro."
+      }
+    },
+    "jumping": {
+      "title": "Ordre de départ et résultats",
+      "loading": "Chargement…",
+      "coursePlan": "Plan du parcours",
+      "publicPage": "Page des résultats",
+      "startOrder": "Ordre de départ",
+      "notDrawn": "Pas encore tiré au sort : par numéro de dossard.",
+      "noEntries": "Aucun cheval engagé pour l’instant.",
+      "bib": "N° {bib}",
+      "up": "Monter {horse}",
+      "down": "Descendre {horse}",
+      "draw": "Tirer au sort",
+      "saveOrder": "Enregistrer l’ordre de départ",
+      "orderSaved": "Ordre de départ enregistré.",
+      "failed": "L’enregistrement a échoué. Réessayez.",
+      "rounds": "Manches",
+      "roundsHint": "Saisissez chaque manche dès qu’elle est courue. Points et classement sont calculés selon le barème A de la FEI.",
+      "notStarted": "Les résultats se saisissent une fois l’épreuve commencée.",
+      "closed": "L’épreuve est clôturée. Seul un administrateur peut la rouvrir.",
+      "noCourse": "Ajoutez d’abord le plan du parcours : les barres tombées s’y choisissent.",
+      "roundsTable": "Manches : {competition}",
+      "rules": "Points · temps. Temps accordé {s} s, barrage {jo} s.",
+      "outcome": "Fin de la manche",
+      "knocked": "Barres tombées",
+      "knockedHint": "Choisissez chaque obstacle renversé.",
+      "fence": "Obstacle {n}",
+      "refusal": "Un refus (4 points ; un second élimine)",
+      "time": "Temps (s)",
+      "reason": "Motif",
+      "timeNeeded": "Saisissez le temps en secondes, par exemple 78,42.",
+      "save": "Enregistrer",
+      "cancel": "Annuler",
+      "remove": "Supprimer cette manche"
     }
   },
   "admin": {
@@ -384,6 +465,7 @@
     "club": "Club",
     "withdrawn": "Retiré",
     "live": "Chronométrage",
+    "results": "Classement",
     "liveTable": "Chronométrage : {competition}",
     "pos": "Pos.",
     "horseRider": "Cheval · cavalier",
@@ -657,7 +739,9 @@
     "sample": "Profil d’exemple, inventé pour la démonstration.",
     "place": "{position, selectordinal, one {#er} other {#e}}",
     "outWith": "Éliminé : {reason}",
-    "speed": "{value} km/h"
+    "speed": "{value} km/h",
+    "jumpingScore": "{penalties, plural, one {# point} other {# points}} · {time} s",
+    "inJumpOff": "Barrage : {score}"
   },
   "horseFacts": {
     "breed": {
@@ -860,5 +944,55 @@
       "lastSync": "Dernière synchro {time}",
       "neverSynced": "Pas encore synchronisé"
     }
+  },
+  "jumping": {
+    "unavailable": "Le classement de cette épreuve n’est pas disponible pour le moment.",
+    "status": {
+      "SCHEDULED": "Pas commencée",
+      "LIVE": "En direct",
+      "CLOSED": "Résultat final"
+    },
+    "course": "{fences, plural, one {# obstacle} other {# obstacles}}",
+    "timeAllowed": "temps accordé {s} s",
+    "jumpOffCourse": "Barrage : {fences, plural, one {# obstacle} other {# obstacles}}, {s} s",
+    "clearInRound1": "Sans faute en manche 1",
+    "views": "Classement ou ordre de départ",
+    "results": "Classement",
+    "startOrder": "Ordre de départ",
+    "resultsTable": "Classement : {competition}",
+    "orderTable": "Ordre de départ : {competition}",
+    "pos": "Rang",
+    "horseRider": "Cheval · cavalier",
+    "round1": "Manche 1",
+    "jumpOff": "Barrage",
+    "bib": "N° {bib}",
+    "toJumpOff": "au barrage",
+    "notQualified": "non qualifié",
+    "legend": "Points · temps en secondes. 4 points par barre tombée ou premier refus, 1 par seconde entamée au-delà du temps accordé. Les couples à égalité de points pour la première place disputent le barrage ; le plus rapide avec le moins de points gagne.",
+    "penalties": "{n, plural, one {# point} other {# points}}",
+    "timeFaults": "dont {n, plural, one {# point de temps} other {# points de temps}}",
+    "outcome": {
+      "COMPLETED": "Terminé",
+      "ELIMINATED": "Éliminé",
+      "RETIRED": "Abandon",
+      "WITHDRAWN": "Retiré"
+    },
+    "reason": {
+      "FALL": "Chute",
+      "SECOND_DISOBEDIENCE": "Deuxième refus",
+      "TIME_LIMIT": "Temps limite dépassé",
+      "WRONG_COURSE": "Erreur de parcours",
+      "OTHER": "Autre"
+    },
+    "round": "Manche sur le plan",
+    "planRound1": "Plan du parcours, manche 1. Fautes du couple choisi en rouge.",
+    "planJumpOff": "Plan du parcours, barrage. Fautes du couple choisi en rouge.",
+    "noPlan": "Le plan du parcours n’a pas été publié.",
+    "fenceByFence": "Obstacle par obstacle",
+    "strip": "Obstacles, fautes en rouge",
+    "knocked": "barre tombée",
+    "clear": "sans faute",
+    "horseRecord": "Fiche du cheval",
+    "riderProfile": "Fiche du cavalier"
   }
 }

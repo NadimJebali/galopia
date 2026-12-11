@@ -5,6 +5,7 @@ import { notFound } from 'next/navigation';
 import { connection } from 'next/server';
 import { Suspense } from 'react';
 import { DisciplineTag, StatusChip } from '@/components/event-labels';
+import { JumpingResults, type JumpingQuery } from '@/components/jumping/jumping-results';
 import { LiveStandings } from '@/components/live/live-standings';
 import { Link } from '@/i18n/navigation';
 import type { Locale } from '@/i18n/routing';
@@ -14,7 +15,7 @@ import { cn } from '@/lib/utils';
 
 type Props = PageProps<'/[locale]/events/[slug]'>;
 type Competition = EventDetail['competitions'][number];
-const TABS = ['programme', 'live', 'course', 'entries'] as const;
+const TABS = ['programme', 'live', 'results', 'course', 'entries'] as const;
 const one = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value);
 
 export default function EventPage({ params, searchParams }: Props) {
@@ -40,8 +41,13 @@ async function Event({ params, searchParams }: Props) {
   const { data: event } = await api.GET('/events/{slug}', { params: { path: { slug } } });
   if (!event) notFound();
   const endurance = event.competitions.filter((c) => c.discipline === 'ENDURANCE');
-  // Live timing is for endurance rides; other disciplines get results after the event.
-  const tabs = TABS.filter((value) => value !== 'live' || endurance.length > 0);
+  const jumping = event.competitions.filter((c) => c.discipline === 'SHOW_JUMPING');
+  // Live timing and courses are for endurance rides; show-jumping classes have results and a plan.
+  const tabs = TABS.filter(
+    (value) =>
+      (!['live', 'course'].includes(value) || endurance.length > 0) &&
+      (value !== 'results' || jumping.length > 0),
+  );
   const tab = tabs.find((value) => value === query.tab) ?? 'programme';
   const day = (iso: string) =>
     formatDate(locale, iso, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
@@ -99,6 +105,14 @@ async function Event({ params, searchParams }: Props) {
       {tab === 'programme' && <Programme competitions={event.competitions} locale={locale} />}
       {tab === 'live' && (
         <Live competitions={endurance} slug={slug} selected={one(query.entry)} locale={locale} />
+      )}
+      {tab === 'results' && (
+        <Results
+          competitions={jumping}
+          slug={slug}
+          query={{ view: one(query.view), entry: one(query.entry), round: one(query.round) }}
+          locale={locale}
+        />
       )}
       {tab === 'course' && <Courses competitions={endurance} />}
       {tab === 'entries' && <Entries competitions={event.competitions} locale={locale} />}
@@ -249,6 +263,43 @@ async function Live({
             />
           ) : (
             <p className="rounded-[10px] border bg-card p-6">{t('liveUnavailable')}</p>
+          )}
+        </section>
+      ))}
+    </div>
+  );
+}
+
+/** Each show-jumping class's standings, start order and arena plan. */
+async function Results({
+  competitions,
+  slug,
+  query,
+  locale,
+}: {
+  competitions: Competition[];
+  slug: string;
+  query: JumpingQuery;
+  locale: Locale;
+}) {
+  const classes = await Promise.all(
+    competitions.map((c) =>
+      api
+        .GET('/competitions/{id}/jumping', { params: { path: { id: c.id } } })
+        .then(({ data }) => data ?? null)
+        .catch(() => null),
+    ),
+  );
+  const t = await getTranslations('jumping');
+  return (
+    <div className="grid gap-10">
+      {competitions.map((c, i) => (
+        <section key={c.id} className="grid gap-3" aria-labelledby={`results-${c.id}`}>
+          <CompetitionHeading id={`results-${c.id}`} competition={c} />
+          {classes[i] ? (
+            <JumpingResults jumping={classes[i]} slug={slug} query={query} locale={locale} />
+          ) : (
+            <p className="rounded-[10px] border bg-card p-6">{t('unavailable')}</p>
           )}
         </section>
       ))}

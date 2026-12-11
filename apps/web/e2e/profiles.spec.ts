@@ -17,7 +17,9 @@ test('the horses list filters by discipline, age, governorate and name, kept in 
   const filters = main(page).getByRole('complementary', { name: 'Filters' });
   await filters.getByRole('link', { name: 'Show jumping' }).click();
   await expect(page).toHaveURL(/[?&]discipline=show-jumping/);
-  await expect(count).toHaveText('7 horses');
+  // Other tests enter show jumpers too, so this list is checked by who is on it.
+  await expect(main(page).getByRole('link', { name: /Warda/ })).toBeVisible();
+  await expect(main(page).getByRole('link', { name: /Rih El Janoub/ })).toHaveCount(0);
   await filters.getByLabel('Age').selectOption({ label: '12 and over' });
   await expect(page).toHaveURL(/[?&]age=12-plus/);
   await expect(main(page).getByRole('link', { name: /Jugurtha/ })).toBeVisible(); // born 2013

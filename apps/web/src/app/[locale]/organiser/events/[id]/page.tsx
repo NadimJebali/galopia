@@ -66,7 +66,7 @@ async function EditEvent({
                   : c.class
               }
               status={c.status}
-              timed={c.discipline === 'ENDURANCE'}
+              discipline={c.discipline}
             />
           ))}
         </ul>

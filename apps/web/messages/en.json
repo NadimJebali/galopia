@@ -216,7 +216,9 @@
       "cancel": "Cancel",
       "failed": "That didn’t work. Check the connection and try again.",
       "records": "Gate records",
-      "recordsLabel": "Gate records: {name}"
+      "recordsLabel": "Gate records: {name}",
+      "results": "Start order and results",
+      "resultsLabel": "Start order and results: {name}"
     },
     "records": {
       "back": "Back to the event",
@@ -317,6 +319,85 @@
           "CORRECTED": "Gate record corrected"
         }
       }
+    },
+    "arena": {
+      "link": "Course plan",
+      "title": "Course plan",
+      "loading": "Loading…",
+      "closed": "The class is closed: its course can no longer change.",
+      "timeAllowed": "Time allowed (s)",
+      "jumpOffTime": "Jump-off time allowed (s)",
+      "length": "Arena length (m)",
+      "width": "Arena width (m)",
+      "fences": "Fences",
+      "fencesHint": "In the order they are jumped. Tick those in the jump-off.",
+      "fenceList": "Fences, in the order jumped",
+      "noFences": "No fences yet. Add them in the order they are jumped.",
+      "number": "Number of fence {n}",
+      "type": "Type of fence {n}",
+      "inJumpOff": "In the jump-off",
+      "inJumpOffOf": "Fence {n} in the jump-off",
+      "types": {
+        "VERTICAL": "Vertical",
+        "OXER": "Oxer",
+        "TRIPLE_BAR": "Triple bar",
+        "WATER": "Water jump"
+      },
+      "turnLeft": "Turn fence {n} anticlockwise",
+      "turnRight": "Turn fence {n} clockwise",
+      "earlier": "Move fence {n} earlier",
+      "later": "Move fence {n} later",
+      "remove": "Remove fence {n}",
+      "place": "Put fence {n} on the plan",
+      "add": "Add a fence",
+      "plan": "Course plan",
+      "planHint": "Drag each fence to where it stands, and turn it in the list.",
+      "handle": "Fence {n} on the plan, {x} m across and {y} m down",
+      "keys": "With a fence chosen on the plan: arrow keys move it a metre (5 with Shift), R turns it.",
+      "save": "Save the course",
+      "failed": "The course couldn’t be saved. Try again.",
+      "errors": {
+        "title": "Check the course:",
+        "timeAllowed": "The time allowed is a whole number of seconds, 20 to 300.",
+        "jumpOffTime": "The jump-off’s time allowed is a whole number of seconds, 20 to 300.",
+        "arena": "The arena is 20 to 200 m each way.",
+        "number": "Every fence needs a number, of up to 4 characters.",
+        "duplicate": "Two fences have the same number."
+      }
+    },
+    "jumping": {
+      "title": "Start order and results",
+      "loading": "Loading…",
+      "coursePlan": "Course plan",
+      "publicPage": "Results page",
+      "startOrder": "Start order",
+      "notDrawn": "Not drawn yet: listed by bib.",
+      "noEntries": "No horses entered yet.",
+      "bib": "No. {bib}",
+      "up": "Move {horse} up",
+      "down": "Move {horse} down",
+      "draw": "Draw at random",
+      "saveOrder": "Save the start order",
+      "orderSaved": "Start order saved.",
+      "failed": "That couldn’t be saved. Try again.",
+      "rounds": "Rounds",
+      "roundsHint": "Enter each round as it is ridden. Penalties and places are worked out under FEI Table A.",
+      "notStarted": "Results are entered once the class has started.",
+      "closed": "The class is closed. Only an admin can reopen it.",
+      "noCourse": "Add the course plan first: knocked fences are chosen from it.",
+      "roundsTable": "Rounds: {competition}",
+      "rules": "Penalties · time. Time allowed {s} s, jump-off {jo} s.",
+      "outcome": "How the round ended",
+      "knocked": "Fences knocked down",
+      "knockedHint": "Choose each fence that came down.",
+      "fence": "Fence {n}",
+      "refusal": "A refusal (4 penalties; a second one eliminates)",
+      "time": "Time (s)",
+      "reason": "Reason",
+      "timeNeeded": "Enter the time in seconds, for example 78.42.",
+      "save": "Save",
+      "cancel": "Cancel",
+      "remove": "Remove this round"
     }
   },
   "admin": {
@@ -384,6 +465,7 @@
     "club": "Club",
     "withdrawn": "Withdrawn",
     "live": "Live timing",
+    "results": "Results",
     "liveTable": "Live timing: {competition}",
     "pos": "Pos",
     "horseRider": "Horse · rider",
@@ -657,7 +739,9 @@
     "sample": "Sample profile, invented for the demo.",
     "place": "{position, selectordinal, one {#st} two {#nd} few {#rd} other {#th}}",
     "outWith": "Out: {reason}",
-    "speed": "{value} km/h"
+    "speed": "{value} km/h",
+    "jumpingScore": "{penalties, plural, one {# penalty} other {# penalties}} · {time} s",
+    "inJumpOff": "Jump-off: {score}"
   },
   "horseFacts": {
     "breed": {
@@ -860,5 +944,55 @@
       "lastSync": "Last sync {time}",
       "neverSynced": "Not synced yet"
     }
+  },
+  "jumping": {
+    "unavailable": "Results for this class aren’t available right now.",
+    "status": {
+      "SCHEDULED": "Not started",
+      "LIVE": "Live",
+      "CLOSED": "Final result"
+    },
+    "course": "{fences, plural, one {# fence} other {# fences}}",
+    "timeAllowed": "time allowed {s} s",
+    "jumpOffCourse": "Jump-off: {fences, plural, one {# fence} other {# fences}}, {s} s",
+    "clearInRound1": "Clear in round 1",
+    "views": "Results or start order",
+    "results": "Results",
+    "startOrder": "Start order",
+    "resultsTable": "Results: {competition}",
+    "orderTable": "Start order: {competition}",
+    "pos": "Pos",
+    "horseRider": "Horse · rider",
+    "round1": "Round 1",
+    "jumpOff": "Jump-off",
+    "bib": "No. {bib}",
+    "toJumpOff": "in the jump-off",
+    "notQualified": "not in the jump-off",
+    "legend": "Penalties · time in seconds. 4 a fence down or a first refusal, 1 a second commenced over the time allowed. Pairs equal on penalties for first place jump off; the fastest with fewest penalties wins.",
+    "penalties": "{n, plural, one {# penalty} other {# penalties}}",
+    "timeFaults": "incl. {n, plural, one {# time penalty} other {# time penalties}}",
+    "outcome": {
+      "COMPLETED": "Completed",
+      "ELIMINATED": "Eliminated",
+      "RETIRED": "Retired",
+      "WITHDRAWN": "Withdrawn"
+    },
+    "reason": {
+      "FALL": "Fall",
+      "SECOND_DISOBEDIENCE": "Second refusal",
+      "TIME_LIMIT": "Over the time limit",
+      "WRONG_COURSE": "Wrong course",
+      "OTHER": "Other"
+    },
+    "round": "Round on the plan",
+    "planRound1": "Course plan, round 1. Fences knocked by the selected pair in red.",
+    "planJumpOff": "Course plan, jump-off. Fences knocked by the selected pair in red.",
+    "noPlan": "The course plan hasn’t been published.",
+    "fenceByFence": "Fence by fence",
+    "strip": "Fences, knocked in red",
+    "knocked": "knocked down",
+    "clear": "clear",
+    "horseRecord": "Horse record",
+    "riderProfile": "Rider profile"
   }
 }

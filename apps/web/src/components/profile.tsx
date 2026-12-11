@@ -140,6 +140,8 @@ export function HistoryTable({
                 <td className={td}>
                   {item.result ? (
                     <Result result={item.result} />
+                  ) : item.jumping ? (
+                    <JumpingResult result={item.jumping} />
                   ) : item.status === 'WITHDRAWN' ? (
                     t('withdrawn')
                   ) : hasStarted(c.startsAt) ? (
@@ -154,6 +156,26 @@ export function HistoryTable({
         </tbody>
       </table>
     </div>
+  );
+}
+
+/** A final show-jumping result: the placing with the penalties and time that decided it. */
+function JumpingResult({ result: r }: { result: NonNullable<HistoryItem['jumping']> }) {
+  const t = useTranslations('profile');
+  const tj = useTranslations('jumping');
+  const score =
+    r.outcome === 'COMPLETED' && r.penalties !== null
+      ? t('jumpingScore', { penalties: r.penalties, time: r.time?.toFixed(2) ?? '—' })
+      : tj(`outcome.${r.outcome}`);
+  return (
+    <span>
+      {r.position !== null && (
+        <b className="font-heading text-[17px]">{t('place', { position: r.position })}</b>
+      )}
+      <span className="block text-[13.5px] text-muted-foreground tabular-nums">
+        {r.jumpOff ? t('inJumpOff', { score }) : score}
+      </span>
+    </span>
   );
 }
 

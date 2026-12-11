@@ -18,14 +18,17 @@ export function CompetitionDay({
   competitionId,
   name,
   status,
-  timed,
+  discipline,
 }: {
   eventId: string;
   competitionId: string;
   name: string;
   status: Status;
-  /** Timed at gates (endurance): its gate records can be checked and corrected. */
-  timed: boolean;
+  /**
+   * Endurance rides are timed at gates, whose records can be checked and corrected; show-jumping
+   * classes have a start order and rounds entered by the organiser.
+   */
+  discipline: 'ENDURANCE' | 'SHOW_JUMPING' | 'RACING';
 }) {
   const t = useTranslations('organiser.day');
   const [confirming, setConfirming] = useState(false);
@@ -60,7 +63,16 @@ export function CompetitionDay({
           >
             {t(`status.${status}`)}
           </span>
-          {timed && status !== 'SCHEDULED' && (
+          {discipline === 'SHOW_JUMPING' && (
+            <Link
+              href={`/organiser/events/${eventId}/competitions/${competitionId}/jumping`}
+              aria-label={t('resultsLabel', { name })}
+              className="text-[14px] font-semibold text-link hover:underline"
+            >
+              {t('results')}
+            </Link>
+          )}
+          {discipline === 'ENDURANCE' && status !== 'SCHEDULED' && (
             <Link
               href={`/organiser/events/${eventId}/competitions/${competitionId}/records`}
               aria-label={t('recordsLabel', { name })}

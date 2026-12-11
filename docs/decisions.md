@@ -71,6 +71,16 @@ Settled with the product owner on 7 Dec 2026, before any feature code. Change a 
   - a recovery over 10 minutes at a vet gate means a **re-inspection** before leaving, recorded as its own record (`REINSPECTION`, pass or out with an FEI reason); out at re-inspection is out at that gate, and the phone asks for it before Departed;
   - an overview of all horses at the gate, sorted by the nearest deadline.
 
+## Show jumping
+
+- **Rules from the FEI Jumping Rules** (28th edition; read in the Equestrian Australia 2026 rulebook, which follows it). v1 judges every class under **Table A against the clock with one jump-off** (art. 220.2.1.2). Other tables and formats wait until a federation class needs them.
+- **Penalties are worked out, never typed** (`apps/api/src/jumping/ranking.ts`): 4 for each fence knocked down (a water jump fault counts as one), 4 for the first disobedience, 1 for each second commenced over the time allowed (art. 217.1). A fall, a second disobedience, or a time over twice the time allowed (the time limit, art. 253) eliminates. The organiser enters what happened: the fences knocked, whether there was a refusal, and the time to the hundredth, or the round as eliminated (with a reason), retired or withdrawn.
+- **Placings:** pairs equal on penalties for first place after round 1 jump off, when there are at least two; they are placed by jump-off penalties then time, and those eliminated or retired in the jump-off are equal last of it (art. 245). Everyone else follows, by round-1 penalties then time. Equal penalties and time share a place. A pair eliminated, retired or withdrawn in round 1, or still to ride, has no place.
+- **The course:** the time allowed for round 1 and the jump-off, the arena's size, and the fences in the order jumped, each with a number (such as 9a), a type (vertical, oxer, triple bar, water) and whether it is in the jump-off. The plan, where each fence stands and which way it faces, is optional: fences are dragged on it or moved with the arrow keys. A fence knocked in a round can't be removed, and a closed class's course can't change.
+- **Start order:** drawn at random in the browser with one button, then adjusted by hand and saved; the jump-off keeps the same order among those in it.
+- **When:** rounds are entered while the class is live, appear on the event's Results tab as entered, and are frozen into results when it closes, which put the placing in the horse's and rider's histories and name the calendar's winner. Entering, correcting and taking back a round is logged in the event's history; after closing, an admin reopens it (ticket 18). No prize money.
+- **The sample La Soukra Grand Prix** is the prototype's class with three changes: riders are unique in a class, so Karim's second horse, Hannibal, is ridden by Anis; Salma rides a new sample show jumper, Warda, in place of the endurance mare Layla; and Sahbi's time is 82.80 s (one time penalty), so the penalties follow the rules.
+
 ## Data
 
 - Profiles are created from organiser CSV entry-list imports and matched on passport or FEI number to avoid duplicates. Riders and owners claim them in v2.
