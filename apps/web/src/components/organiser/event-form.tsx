@@ -123,6 +123,7 @@ export function EventForm({
 }) {
   const t = useTranslations('organiser');
   const tc = useTranslations('course');
+  const ta = useTranslations('organiser.arena');
   const to = useTranslations('officials.organiser');
   const te = useTranslations('entries');
   const locale = useLocale();
@@ -345,6 +346,14 @@ export function EventForm({
                       className="text-link hover:underline"
                     >
                       {tc('link')}
+                    </Link>
+                  )}
+                  {c.discipline === 'SHOW_JUMPING' && (
+                    <Link
+                      href={`/organiser/events/${event.id}/competitions/${c.id}/arena`}
+                      className="text-link hover:underline"
+                    >
+                      {ta('link')}
                     </Link>
                   )}
                   {c.discipline === 'ENDURANCE' && (

@@ -6,6 +6,7 @@ import { redirect } from '@/i18n/navigation';
 import { routing } from '@/i18n/routing';
 import {
   apiAsVisitor,
+  type ArenaInput,
   type CorrectionInput,
   type CourseInput,
   type EntryChange,
@@ -14,6 +15,7 @@ import {
   type EventInput,
   type ImportReport,
   type OfficialInvite,
+  type RoundInput,
 } from '@/lib/api/client';
 
 /**
@@ -208,6 +210,66 @@ export async function correctRecord(
       ? { error: 'conflict', message }
       : { error: 'generic' };
   }
+  refresh();
+  return null;
+}
+
+type Failure = { error: 'invalid' | 'generic'; message?: string };
+const failure = (response: Response, error: unknown): Failure => {
+  const message = (error as { message?: string } | undefined)?.message;
+  return response.status === 400 || response.status === 409
+    ? { error: 'invalid', message }
+    : { error: 'generic' };
+};
+
+/** Saves a show-jumping class's course and plan, then returns to its event's form. */
+export async function saveArena(
+  locale: string,
+  eventId: string,
+  competitionId: string,
+  input: ArenaInput,
+): Promise<Failure> {
+  const api = await apiAsVisitor();
+  const { response, error } = await api.PUT(
+    '/organiser/events/{id}/competitions/{competitionId}/arena',
+    { ...at(eventId, competitionId), body: input },
+  );
+  if (!response.ok) return failure(response, error);
+  return redirect({ href: `/organiser/events/${eventId}`, locale: known(locale) });
+}
+
+/** Sets a show-jumping class's start order: every horse entered, once each. */
+export async function saveStartOrder(
+  eventId: string,
+  competitionId: string,
+  entryIds: string[],
+): Promise<Failure | null> {
+  const api = await apiAsVisitor();
+  const { response, error } = await api.PUT(
+    '/organiser/events/{id}/competitions/{competitionId}/start-order',
+    { ...at(eventId, competitionId), body: { entryIds } },
+  );
+  if (!response.ok) return failure(response, error);
+  refresh();
+  return null;
+}
+
+const roundPath = '/organiser/events/{id}/competitions/{competitionId}/jumping/{entryId}/{round}';
+
+/** Enters or corrects a pair's round (null input: takes it back) while the class is live. */
+export async function saveRound(
+  eventId: string,
+  competitionId: string,
+  entryId: string,
+  round: 'round-1' | 'jump-off',
+  input: RoundInput | null,
+): Promise<Failure | null> {
+  const api = await apiAsVisitor();
+  const params = { path: { id: eventId, competitionId, entryId, round } };
+  const { response, error } = input
+    ? await api.PUT(roundPath, { params, body: input })
+    : await api.DELETE(roundPath, { params });
+  if (!response.ok) return failure(response, error);
   refresh();
   return null;
 }

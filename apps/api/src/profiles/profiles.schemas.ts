@@ -78,6 +78,17 @@ export const HistoryItem = z
         averageSpeedKmh: z.number().nullable(),
       })
       .nullable(),
+    /** A show-jumping class's final placing, once it is closed. */
+    jumping: z
+      .object({
+        position: z.int().nullable(),
+        outcome: z.enum(['COMPLETED', 'ELIMINATED', 'RETIRED', 'WITHDRAWN']),
+        penalties: z.int().nullable(),
+        /** In seconds, of the round that placed the pair. */
+        time: z.number().nullable(),
+        jumpOff: z.boolean(),
+      })
+      .nullable(),
   })
   .meta({ id: 'HistoryItem' });
 export type HistoryItem = z.infer<typeof HistoryItem>;

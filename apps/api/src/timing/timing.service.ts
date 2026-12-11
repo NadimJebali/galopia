@@ -8,6 +8,7 @@ import {
 import { randomUUID } from 'node:crypto';
 import { logChanges, type ChangeInput } from '../changes/changes.js';
 import { conflict } from '../database/conflict.js';
+import { jumpingResults, readJumpingClass } from '../jumping/jumping.js';
 import { DatabaseService } from '../database/database.service.js';
 import { OfficialsService } from '../officials/officials.service.js';
 import { LiveStandings } from './live-standings.js';
@@ -289,7 +290,7 @@ export class TimingService {
 
   /**
    * Closes an organiser's live competition: nothing more is recorded, and an endurance ride's
-   * standings become its final results. The event is over once all its competitions are closed.
+   * standings, or a show-jumping class's placings, become its final results. The event is over once all its competitions are closed.
    */
   async close(organiserId: string, eventId: string, competitionId: string) {
     const before = toState(await this.organisers(organiserId, eventId, competitionId));
@@ -304,10 +305,15 @@ export class TimingService {
         where: { id: competitionId },
         include: withTiming,
       });
-      let results: Prisma.EnduranceResultCreateManyInput[] = [];
+      let results: object[] = [];
+      if (competition.discipline === 'SHOW_JUMPING') {
+        const placed = jumpingResults((await readJumpingClass(tx, competitionId))!);
+        await tx.jumpingResult.createMany({ data: placed });
+        results = placed;
+      }
       if (competition.discipline === 'ENDURANCE') {
         const { standings } = standingsOf(competition);
-        results = standings.flatMap((s) =>
+        const placed = standings.flatMap((s): Prisma.EnduranceResultCreateManyInput[] =>
           s.state === 'FINISHED' || s.state === 'OUT'
             ? [
                 {
@@ -323,7 +329,8 @@ export class TimingService {
               ]
             : [],
         );
-        await tx.enduranceResult.createMany({ data: results });
+        await tx.enduranceResult.createMany({ data: placed });
+        results = placed;
       }
       const open = await tx.competition.count({ where: { eventId, status: { not: 'CLOSED' } } });
       if (!open) await tx.event.update({ where: { id: eventId }, data: { status: 'FINISHED' } });
@@ -358,11 +365,13 @@ export class TimingService {
         data: { status: 'LIVE', closedAt: null },
       });
       if (!count) throw new ConflictException('Only a closed competition can be reopened');
-      const results = await tx.enduranceResult.findMany({
-        where: { competitionId },
-        orderBy: { position: 'asc' },
-      });
-      await tx.enduranceResult.deleteMany({ where: { competitionId } });
+      const where = { competitionId };
+      const results = [
+        ...(await tx.enduranceResult.findMany({ where, orderBy: { position: 'asc' } })),
+        ...(await tx.jumpingResult.findMany({ where, orderBy: { position: 'asc' } })),
+      ];
+      await tx.enduranceResult.deleteMany({ where });
+      await tx.jumpingResult.deleteMany({ where });
       await tx.event.update({ where: { id: competition.eventId }, data: { status: 'LIVE' } });
       const state = toState(
         await tx.competition.findUniqueOrThrow({ where: { id: competitionId } }),

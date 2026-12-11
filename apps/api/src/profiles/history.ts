@@ -8,6 +8,7 @@ export const history = {
     rider: { select: { id: true, name: true } },
     horse: { select: { id: true, name: true } },
     result: true,
+    jumpingResult: true,
     competition: {
       select: {
         id: true,
@@ -45,6 +46,13 @@ export function toHistoryItem({ competition: c, ...entry }: Row): HistoryItem {
       distanceKm: entry.result.distanceKm,
       rideTimeMs: entry.result.rideTimeMs,
       averageSpeedKmh: entry.result.averageSpeedKmh,
+    },
+    jumping: entry.jumpingResult && {
+      position: entry.jumpingResult.position,
+      outcome: entry.jumpingResult.outcome,
+      penalties: entry.jumpingResult.penalties,
+      time: entry.jumpingResult.timeCs === null ? null : entry.jumpingResult.timeCs / 100,
+      jumpOff: entry.jumpingResult.jumpOff,
     },
   };
 }

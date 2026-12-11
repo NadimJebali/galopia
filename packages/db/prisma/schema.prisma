@@ -80,6 +80,15 @@ model Competition {
   officials                OfficialAssignment[]
   records                  GateRecord[]
   results                  EnduranceResult[]
+  /// Show jumping (FEI Table A against the clock, one jump-off): seconds allowed, none if unset.
+  timeAllowedS             Int?
+  jumpOffTimeAllowedS      Int?
+  /// The arena, in metres, for its plan.
+  arenaLengthM             Int                  @default(80)
+  arenaWidthM              Int                  @default(60)
+  fences                   Fence[]
+  rounds                   JumpingRound[]
+  jumpingResults           JumpingResult[]
 
   @@index([eventId, position])
 }
@@ -217,8 +226,13 @@ model Entry {
   createdAt     DateTime         @default(now()) @db.Timestamptz
   records       GateRecord[]
   result        EnduranceResult?
+  /// Show jumping: where the pair goes in the first round (from 1); the jump-off keeps the order.
+  startOrder    Int?
+  rounds        JumpingRound[]
+  jumpingResult JumpingResult?
 
   @@unique([competitionId, bib])
+  @@unique([competitionId, startOrder])
   @@unique([competitionId, riderId])
   @@unique([competitionId, horseId])
 }
@@ -435,6 +449,7 @@ enum ChangeSubject {
   COMPETITION
   ENTRY
   GATE_RECORD
+  JUMPING_ROUND
 }
 
 enum ChangeAction {
@@ -444,6 +459,7 @@ enum ChangeAction {
   STARTED
   CLOSED
   REOPENED
+  DELETED
 }
 
 /// The change history of an event: who changed what, when, with the values before and after.
@@ -461,4 +477,84 @@ model Change {
   after     Json?
 
   @@index([eventId, at])
+}
+
+enum FenceType {
+  VERTICAL
+  OXER
+  TRIPLE_BAR
+  WATER
+}
+
+/// A fence of a show-jumping course, in the order it is jumped.
+model Fence {
+  id            String      @id @default(uuid()) @db.Uuid
+  competitionId String      @db.Uuid
+  competition   Competition @relation(fields: [competitionId], references: [id], onDelete: Cascade)
+  position      Int
+  number        String // as on the course plan, such as 9a
+  type          FenceType
+  inJumpOff     Boolean     @default(false)
+  /// On the plan, in metres from the arena's top left corner; none until placed.
+  x             Float?
+  y             Float?
+  angle         Int         @default(0) // degrees, clockwise
+
+  @@unique([competitionId, number])
+  @@index([competitionId, position])
+}
+
+enum JumpingRoundKind {
+  ROUND_1
+  JUMP_OFF
+}
+
+enum JumpingOutcome {
+  COMPLETED
+  ELIMINATED
+  RETIRED
+  WITHDRAWN
+}
+
+enum EliminationReason {
+  FALL
+  SECOND_DISOBEDIENCE
+  TIME_LIMIT
+  WRONG_COURSE
+  OTHER
+}
+
+/// What a pair did in one round, as the organiser enters it; penalties are worked out from it.
+model JumpingRound {
+  id            String             @id @default(uuid()) @db.Uuid
+  competitionId String             @db.Uuid
+  competition   Competition        @relation(fields: [competitionId], references: [id], onDelete: Cascade)
+  entryId       String             @db.Uuid
+  entry         Entry              @relation(fields: [entryId], references: [id], onDelete: Cascade)
+  round         JumpingRoundKind
+  outcome       JumpingOutcome
+  reason        EliminationReason? // ELIMINATED
+  knocked       String[]           @db.Uuid // fences knocked down
+  disobediences Int                @default(0)
+  timeCs        Int? // hundredths of a second
+  updatedAt     DateTime           @updatedAt @db.Timestamptz(3)
+
+  @@unique([entryId, round])
+  @@index([competitionId])
+}
+
+/// A show-jumping class's final placing for a pair, frozen when the class closes.
+model JumpingResult {
+  id            String         @id @default(uuid()) @db.Uuid
+  competitionId String         @db.Uuid
+  competition   Competition    @relation(fields: [competitionId], references: [id], onDelete: Cascade)
+  entryId       String         @unique @db.Uuid
+  entry         Entry          @relation(fields: [entryId], references: [id], onDelete: Cascade)
+  position      Int? // placed pairs only
+  outcome       JumpingOutcome // of the last round ridden
+  penalties     Int?
+  timeCs        Int?
+  jumpOff       Boolean // placed from the jump-off
+
+  @@index([competitionId, position])
 }

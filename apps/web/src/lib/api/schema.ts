@@ -512,6 +512,78 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/competitions/{id}/jumping": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A show-jumping class: its course, start order and standings, placed as the FEI rules say. */
+        get: operations["JumpingClassController_view"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/organiser/events/{id}/competitions/{competitionId}/arena": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Replaces a show-jumping class's course: the time allowed and the fences, in order. */
+        put: operations["OrganiserJumpingController_setArena"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/organiser/events/{id}/competitions/{competitionId}/start-order": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Sets the start order: every horse entered, once, in the order they go. */
+        put: operations["OrganiserJumpingController_setStartOrder"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/organiser/events/{id}/competitions/{competitionId}/jumping/{entryId}/{round}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Enters or corrects a pair's round while the class is live; logged in the event's history.
+         *     Only pairs equal on penalties for first place ride the jump-off, over its fences.
+         */
+        put: operations["OrganiserJumpingController_setRound"];
+        post?: never;
+        /** Takes back a round entered by mistake. */
+        delete: operations["OrganiserJumpingController_deleteRound"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/users": {
         parameters: {
             query?: never;
@@ -925,6 +997,14 @@ export interface components {
                 rideTimeMs: number | null;
                 averageSpeedKmh: number | null;
             } | null;
+            jumping: {
+                position: number | null;
+                /** @enum {string} */
+                outcome: "COMPLETED" | "ELIMINATED" | "RETIRED" | "WITHDRAWN";
+                penalties: number | null;
+                time: number | null;
+                jumpOff: boolean;
+            } | null;
         };
         RiderSummary: {
             /** Format: uuid */
@@ -1221,6 +1301,122 @@ export interface components {
             /** Format: date-time */
             closedAt: string;
         };
+        JumpingClass: {
+            timeAllowedS: number | null;
+            jumpOffTimeAllowedS: number | null;
+            arena: {
+                lengthM: number;
+                widthM: number;
+            };
+            fences: {
+                /** Format: uuid */
+                id: string;
+                number: string;
+                /** @enum {string} */
+                type: "VERTICAL" | "OXER" | "TRIPLE_BAR" | "WATER";
+                inJumpOff: boolean;
+                x: number | null;
+                y: number | null;
+                angle: number;
+            }[];
+            /** Format: uuid */
+            competitionId: string;
+            class: string;
+            /** @enum {string} */
+            status: "SCHEDULED" | "LIVE" | "CLOSED";
+            standings: components["schemas"]["JumpingStanding"][];
+        };
+        JumpingStanding: {
+            position: number | null;
+            startOrder: number | null;
+            qualified: boolean;
+            entry: {
+                /** Format: uuid */
+                id: string;
+                bib: number | null;
+                rider: {
+                    /** Format: uuid */
+                    id: string;
+                    name: components["schemas"]["LocalizedText"];
+                };
+                horse: {
+                    /** Format: uuid */
+                    id: string;
+                    name: components["schemas"]["LocalizedText"];
+                };
+            };
+            round1: components["schemas"]["JumpingRound"] | null;
+            jumpOff: components["schemas"]["JumpingRound"] | null;
+        };
+        JumpingRound: {
+            /** @enum {string} */
+            outcome: "COMPLETED" | "ELIMINATED" | "RETIRED" | "WITHDRAWN";
+            /** @enum {string|null} */
+            reason: "FALL" | "SECOND_DISOBEDIENCE" | "TIME_LIMIT" | "WRONG_COURSE" | "OTHER" | null;
+            knocked: string[];
+            disobediences: number;
+            time: number | null;
+            timeFaults: number;
+            penalties: number | null;
+        };
+        ArenaInput: {
+            timeAllowedS: number | null;
+            jumpOffTimeAllowedS: number | null;
+            arenaLengthM: number;
+            arenaWidthM: number;
+            fences: {
+                /** Format: uuid */
+                id?: string;
+                number: string;
+                /** @enum {string} */
+                type: "VERTICAL" | "OXER" | "TRIPLE_BAR" | "WATER";
+                inJumpOff: boolean;
+                x?: number | null;
+                y?: number | null;
+                /** @default 0 */
+                angle: number;
+            }[];
+        };
+        Arena: {
+            timeAllowedS: number | null;
+            jumpOffTimeAllowedS: number | null;
+            arena: {
+                lengthM: number;
+                widthM: number;
+            };
+            fences: {
+                /** Format: uuid */
+                id: string;
+                number: string;
+                /** @enum {string} */
+                type: "VERTICAL" | "OXER" | "TRIPLE_BAR" | "WATER";
+                inJumpOff: boolean;
+                x: number | null;
+                y: number | null;
+                angle: number;
+            }[];
+        };
+        StartOrderInput: {
+            entryIds: string[];
+        };
+        RoundInput: {
+            /** @enum {string} */
+            outcome: "COMPLETED";
+            knocked: string[];
+            disobediences: number;
+            time: number;
+        } | {
+            /** @enum {string} */
+            outcome: "ELIMINATED";
+            /** @enum {string} */
+            reason: "FALL" | "SECOND_DISOBEDIENCE" | "TIME_LIMIT" | "WRONG_COURSE" | "OTHER";
+        } | {
+            /** @enum {string} */
+            outcome: "RETIRED";
+        } | {
+            /** @enum {string} */
+            outcome: "WITHDRAWN";
+        };
         AdminUser: {
             id: string;
             name: string;
@@ -1237,11 +1433,11 @@ export interface components {
                 name: string;
             };
             /** @enum {string} */
-            subject: "EVENT" | "COMPETITION" | "ENTRY" | "GATE_RECORD";
+            subject: "EVENT" | "COMPETITION" | "ENTRY" | "GATE_RECORD" | "JUMPING_ROUND";
             /** Format: uuid */
             subjectId: string;
             /** @enum {string} */
-            action: "CREATED" | "UPDATED" | "CORRECTED" | "STARTED" | "CLOSED" | "REOPENED";
+            action: "CREATED" | "UPDATED" | "CORRECTED" | "STARTED" | "CLOSED" | "REOPENED" | "DELETED";
             before: {
                 [key: string]: unknown;
             } | null;
@@ -2049,6 +2245,129 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["CompetitionState"];
                 };
+            };
+        };
+    };
+    JumpingClassController_view: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JumpingClass"];
+                };
+            };
+        };
+    };
+    OrganiserJumpingController_setArena: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                competitionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ArenaInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Arena"];
+                };
+            };
+        };
+    };
+    OrganiserJumpingController_setStartOrder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                competitionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StartOrderInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JumpingClass"];
+                };
+            };
+        };
+    };
+    OrganiserJumpingController_setRound: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                competitionId: string;
+                entryId: string;
+                round: "round-1" | "jump-off";
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RoundInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JumpingRound"];
+                };
+            };
+        };
+    };
+    OrganiserJumpingController_deleteRound: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                competitionId: string;
+                entryId: string;
+                round: "round-1" | "jump-off";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
