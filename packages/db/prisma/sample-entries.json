@@ -220,6 +220,97 @@
       "club": "Jockey · Ksar Saïd",
       "governorate": "tunis",
       "bornYear": 1990
+    },
+    {
+      "key": "aymen",
+      "id": "1981643b-607a-40ba-8047-6cf3d369133a",
+      "name": {
+        "en": "Aymen Toumi",
+        "fr": "Aymen Toumi",
+        "ar": "أيمن التومي"
+      },
+      "licence": "FTSE-J1201",
+      "club": "Jockey · Ksar Saïd",
+      "governorate": "manouba",
+      "bornYear": 1997
+    },
+    {
+      "key": "slim",
+      "id": "b8e4a281-dee3-41fc-8e3f-e81ec4f7416e",
+      "name": {
+        "en": "Slim Baccouche",
+        "fr": "Slim Baccouche",
+        "ar": "سليم بكّوش"
+      },
+      "licence": "FTSE-J0845",
+      "club": "Jockey · Ksar Saïd",
+      "governorate": "tunis",
+      "bornYear": 1992
+    },
+    {
+      "key": "nizar",
+      "id": "9e844c76-3775-4e4c-89d7-e42a78c6c4a1",
+      "name": {
+        "en": "Nizar Ayari",
+        "fr": "Nizar Ayari",
+        "ar": "نزار العياري"
+      },
+      "licence": "FTSE-J1033",
+      "club": "Jockey · Ksar Saïd",
+      "governorate": "ariana",
+      "bornYear": 1996
+    },
+    {
+      "key": "hamza",
+      "id": "551622c7-b2fa-4ff1-b776-02be47722df6",
+      "name": {
+        "en": "Hamza Ouni",
+        "fr": "Hamza Ouni",
+        "ar": "حمزة العوني"
+      },
+      "licence": "FTSE-J1312",
+      "club": "Jockey · Ksar Saïd",
+      "governorate": "manouba",
+      "bornYear": 2000
+    },
+    {
+      "key": "chokri",
+      "id": "0d58ef78-c274-4230-9ee4-976dbf42c7d3",
+      "name": {
+        "en": "Chokri Mansouri",
+        "fr": "Chokri Mansouri",
+        "ar": "شكري المنصوري"
+      },
+      "licence": "FTSE-J0577",
+      "club": "Jockey · Ksar Saïd",
+      "governorate": "ben-arous",
+      "bornYear": 1988
+    },
+    {
+      "key": "zied",
+      "id": "e5925e17-e08f-47e0-adcb-6e406552b09f",
+      "name": {
+        "en": "Zied Gharbi",
+        "fr": "Zied Gharbi",
+        "ar": "زياد الغربي"
+      },
+      "licence": "FTSE-J1255",
+      "club": "Jockey · Ksar Saïd",
+      "governorate": "manouba",
+      "bornYear": 1998
+    },
+    {
+      "key": "lotfi",
+      "id": "5cb9287d-ec0c-481a-84b9-e31d222d91d9",
+      "name": {
+        "en": "Lotfi Saidi",
+        "fr": "Lotfi Saidi",
+        "ar": "لطفي السعيدي"
+      },
+      "licence": "FTSE-J0712",
+      "club": "Jockey · Ksar Saïd",
+      "governorate": "tunis",
+      "bornYear": 1991
     }
   ],
   "horses": [
@@ -644,6 +735,153 @@
         "fr": "Club équestre de Tozeur",
         "ar": "نادي الفروسية بتوزر"
       }
+    },
+    {
+      "key": "mabrouk",
+      "id": "acaac937-7b01-436d-ab9f-a110b5092489",
+      "name": {
+        "en": "Mabrouk",
+        "fr": "Mabrouk",
+        "ar": "مبروك"
+      },
+      "club": "Jockey · Ksar Saïd",
+      "discipline": "RACING",
+      "breed": "PUREBRED_ARABIAN",
+      "sex": "STALLION",
+      "colour": "BAY",
+      "bornYear": 2022,
+      "governorate": "manouba",
+      "owner": {
+        "en": "Écurie Gharbi",
+        "fr": "Écurie Gharbi",
+        "ar": "إسطبل الغربي"
+      }
+    },
+    {
+      "key": "dhahab",
+      "id": "235fefe2-c2d1-4c09-aeb8-334ce741a5b4",
+      "name": {
+        "en": "Dhahab",
+        "fr": "Dhahab",
+        "ar": "ذهب"
+      },
+      "club": "Jockey · Ksar Saïd",
+      "discipline": "RACING",
+      "breed": "PUREBRED_ARABIAN",
+      "sex": "GELDING",
+      "colour": "CHESTNUT",
+      "bornYear": 2022,
+      "governorate": "manouba",
+      "owner": {
+        "en": "Haras El Bey",
+        "fr": "Haras El Bey",
+        "ar": "مربط الباي"
+      }
+    },
+    {
+      "key": "fajr",
+      "id": "14a387a3-d096-499c-8b59-22174fd60ec4",
+      "name": {
+        "en": "Fajr",
+        "fr": "Fajr",
+        "ar": "فجر"
+      },
+      "club": "Jockey · Ksar Saïd",
+      "discipline": "RACING",
+      "breed": "PUREBRED_ARABIAN",
+      "sex": "MARE",
+      "colour": "GREY",
+      "bornYear": 2022,
+      "governorate": "ariana",
+      "owner": {
+        "en": "Écurie Mansour",
+        "fr": "Écurie Mansour",
+        "ar": "إسطبل منصور"
+      }
+    },
+    {
+      "key": "wassim",
+      "id": "76fe2444-9b51-4711-9daf-afd918c8794f",
+      "name": {
+        "en": "Wassim",
+        "fr": "Wassim",
+        "ar": "وسيم"
+      },
+      "club": "Jockey · Ksar Saïd",
+      "discipline": "RACING",
+      "breed": "PUREBRED_ARABIAN",
+      "sex": "STALLION",
+      "colour": "DARK_BAY",
+      "bornYear": 2022,
+      "governorate": "bizerte",
+      "owner": {
+        "en": "Écurie Ben Romdhane",
+        "fr": "Écurie Ben Romdhane",
+        "ar": "إسطبل بن رمضان"
+      }
+    },
+    {
+      "key": "najm",
+      "id": "895da471-842d-4cc1-889d-221f9183a132",
+      "name": {
+        "en": "Najm Carthage",
+        "fr": "Najm Carthage",
+        "ar": "نجم قرطاج"
+      },
+      "club": "Jockey · Ksar Saïd",
+      "discipline": "RACING",
+      "breed": "PUREBRED_ARABIAN",
+      "sex": "STALLION",
+      "colour": "BAY",
+      "bornYear": 2022,
+      "governorate": "tunis",
+      "owner": {
+        "en": "Haras de Sidi Thabet",
+        "fr": "Haras de Sidi Thabet",
+        "ar": "مربط سيدي ثابت"
+      }
+    },
+    {
+      "key": "bahi",
+      "id": "a1b92498-7ab9-4f4b-86b1-c3793870a035",
+      "name": {
+        "en": "Bahi",
+        "fr": "Bahi",
+        "ar": "بهي"
+      },
+      "club": "Jockey · Ksar Saïd",
+      "discipline": "RACING",
+      "breed": "PUREBRED_ARABIAN",
+      "sex": "GELDING",
+      "colour": "GREY",
+      "bornYear": 2022,
+      "governorate": "manouba",
+      "owner": {
+        "en": "Écurie Gharbi",
+        "fr": "Écurie Gharbi",
+        "ar": "إسطبل الغربي"
+      }
+    },
+    {
+      "key": "rami",
+      "id": "168afdf1-3fc5-404a-95eb-04333886d832",
+      "name": {
+        "en": "Rami",
+        "fr": "Rami",
+        "ar": "رامي"
+      },
+      "club": "Jockey · Ksar Saïd",
+      "discipline": "RACING",
+      "breed": "PUREBRED_ARABIAN",
+      "sex": "STALLION",
+      "colour": "CHESTNUT",
+      "bornYear": 2022,
+      "governorate": "ariana",
+      "owner": {
+        "en": "Écurie Mansour",
+        "fr": "Écurie Mansour",
+        "ar": "إسطبل منصور"
+      }
     }
   ],
   "clubs": [
@@ -748,6 +986,26 @@
       [16, "anis", "hannibal"],
       [17, "amira", "sahbi"],
       [18, "salma", "warda"]
+    ],
+    "automne": [
+      [1, "fares", "antar"],
+      [2, "bilel", "saqr"],
+      [3, "moez", "shams"],
+      [4, "aymen", "mabrouk"],
+      [5, "slim", "dhahab"],
+      [6, "nizar", "fajr"]
+    ],
+    "carthage": [
+      [1, "fares", "antar"],
+      [2, "bilel", "saqr"],
+      [3, "moez", "shams"],
+      [4, "aymen", "mabrouk"],
+      [5, "slim", "dhahab"],
+      [6, "nizar", "fajr"],
+      [7, "hamza", "wassim"],
+      [8, "chokri", "najm"],
+      [9, "zied", "bahi"],
+      [10, "lotfi", "rami"]
     ]
   }
 }

@@ -91,7 +91,24 @@
     },
     "day": 6,
     "time": "15:10",
-    "status": "START_LISTS_OUT"
+    "status": "START_LISTS_OUT",
+    "race": {
+      "class": "Flat · 4-year-olds",
+      "distanceM": 1600,
+      "going": "GOOD_TO_FIRM",
+      "runners": {
+        "1": ["Mounir Bey", 6, 58, 92, ["#B8302A", "#F0E6D3", "HOOP"]],
+        "2": ["Hatem Ben Romdhane", 2, 57, 89, ["#1D5F8C", "#E2A72E", "SASH"]],
+        "3": ["Sonia Ferchichi", 9, 56, 85, ["#2D6B3B", "#F0E6D3", "QUARTERS"]],
+        "4": ["Lassaad Gharbi", 1, 56, 84, ["#E2A72E", "#0D0E18", "STRIPES"]],
+        "5": ["Mounir Bey", 4, 55, 82, ["#B8302A", "#F0E6D3", "HOOP"]],
+        "6": ["Riadh Mansour", 8, 55, 80, ["#6B3F8F", "#F0E6D3", "SASH"]],
+        "7": ["Hatem Ben Romdhane", 3, 54, 78, ["#1D5F8C", "#E2A72E", "SASH"]],
+        "8": ["Sonia Ferchichi", 10, 54, 77, ["#2D6B3B", "#F0E6D3", "QUARTERS"]],
+        "9": ["Lassaad Gharbi", 5, 53, 74, ["#E2A72E", "#0D0E18", "STRIPES"]],
+        "10": ["Riadh Mansour", 7, 53, 71, ["#6B3F8F", "#F0E6D3", "SASH"]]
+      }
+    }
   },
   {
     "slug": "sousse",
@@ -308,7 +325,28 @@
     },
     "day": -8,
     "time": "15:00",
-    "status": "FINISHED"
+    "status": "FINISHED",
+    "race": {
+      "class": "Flat · Purebred Arabians",
+      "distanceM": 2000,
+      "going": "GOOD",
+      "runners": {
+        "1": ["Mounir Bey", 3, 58, 90, ["#B8302A", "#F0E6D3", "HOOP"]],
+        "2": ["Hatem Ben Romdhane", 1, 57, 88, ["#1D5F8C", "#E2A72E", "SASH"]],
+        "3": ["Sonia Ferchichi", 5, 56, 84, ["#2D6B3B", "#F0E6D3", "QUARTERS"]],
+        "4": ["Lassaad Gharbi", 2, 56, 83, ["#E2A72E", "#0D0E18", "STRIPES"]],
+        "5": ["Mounir Bey", 6, 55, 81, ["#B8302A", "#F0E6D3", "HOOP"]],
+        "6": ["Riadh Mansour", 4, 55, 79, ["#6B3F8F", "#F0E6D3", "SASH"]]
+      },
+      "result": [
+        [1, 1, null, null, 134.6],
+        [2, 2, "LENGTHS", 0.75, 134.7],
+        [3, 3, "LENGTHS", 2, 134.9],
+        [4, 4, "LENGTHS", 1.5, 135.2],
+        [6, 5, "NECK", null, 135.3],
+        [5, 6, "LENGTHS", 3, 135.8]
+      ]
+    }
   },
   {
     "slug": "soukra",

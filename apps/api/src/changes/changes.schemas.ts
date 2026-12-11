@@ -6,7 +6,14 @@ export const Change = z
     id: z.uuid(),
     at: z.iso.datetime(),
     actor: z.object({ id: z.string(), name: z.string() }),
-    subject: z.enum(['EVENT', 'COMPETITION', 'ENTRY', 'GATE_RECORD', 'JUMPING_ROUND']),
+    subject: z.enum([
+      'EVENT',
+      'COMPETITION',
+      'ENTRY',
+      'GATE_RECORD',
+      'JUMPING_ROUND',
+      'RACE_RESULT',
+    ]),
     subjectId: z.uuid(),
     action: z.enum(['CREATED', 'UPDATED', 'CORRECTED', 'STARTED', 'CLOSED', 'REOPENED', 'DELETED']),
     /** The values before, as the API showed them; null for a creation. */

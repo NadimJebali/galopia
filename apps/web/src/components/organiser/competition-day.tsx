@@ -72,6 +72,15 @@ export function CompetitionDay({
               {t('results')}
             </Link>
           )}
+          {discipline === 'RACING' && status !== 'SCHEDULED' && (
+            <Link
+              href={`/organiser/events/${eventId}/competitions/${competitionId}/race-result`}
+              aria-label={t('raceResultLabel', { name })}
+              className="text-[14px] font-semibold text-link hover:underline"
+            >
+              {t('raceResult')}
+            </Link>
+          )}
           {discipline === 'ENDURANCE' && status !== 'SCHEDULED' && (
             <Link
               href={`/organiser/events/${eventId}/competitions/${competitionId}/records`}

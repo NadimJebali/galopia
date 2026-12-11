@@ -219,6 +219,66 @@ describe('pnpm --filter @galopia/db seed', () => {
     expect(listed.find((e: Listed) => e.slug === 'soukra').winner.horse.en).toBe('Zitouna');
   });
 
+  it('closes the Prix d’Automne with the prototype’s result, and puts the Prix de Carthage card up with the form it gave', async () => {
+    seed();
+    const server = request(app.getHttpServer());
+    type Runner = {
+      entry: { horse: { name: { en: string } }; rider: { name: { en: string } } };
+      draw: number | null;
+      weightKg: number | null;
+      rating: number | null;
+      trainer: string | null;
+      silks: { pattern: string } | null;
+      form: string[];
+      result: { position: number; margin: string | null; lengths: number | null; time: number };
+    };
+    const race = async (slug: string) => {
+      const { body: event } = await server.get(`/events/${slug}`).expect(200);
+      const [competition] = event.competitions;
+      return (await server.get(`/competitions/${competition.id}/race`).expect(200)).body;
+    };
+
+    const automne = await race('automne');
+    expect(automne).toMatchObject({ status: 'CLOSED', distanceM: 2000 });
+    expect(
+      (automne.runners as Runner[]).map((r) => [
+        r.result.position,
+        r.entry.horse.name.en,
+        r.result.margin,
+        r.result.lengths,
+        r.result.time,
+      ]),
+    ).toEqual([
+      [1, 'Antar', null, null, 134.6],
+      [2, 'Saqr', 'LENGTHS', 0.75, 134.7],
+      [3, 'Shams', 'LENGTHS', 2, 134.9],
+      [4, 'Mabrouk', 'LENGTHS', 1.5, 135.2],
+      [5, 'Fajr', 'NECK', null, 135.3],
+      [6, 'Dhahab', 'LENGTHS', 3, 135.8],
+    ]);
+    const { body: listed } = await server
+      .get('/events')
+      .query({ from: tunisDay(-60), to: tunisDay(0) })
+      .expect(200);
+    expect(listed.find((e: Listed) => e.slug === 'automne').winner.horse.en).toBe('Antar');
+
+    const carthage = await race('carthage');
+    expect(carthage).toMatchObject({ status: 'SCHEDULED', distanceM: 1600, going: 'GOOD_TO_FIRM' });
+    const runners = carthage.runners as Runner[];
+    expect(runners).toHaveLength(10);
+    expect(runners[0]).toMatchObject({
+      entry: { horse: { name: { en: 'Antar' } }, rider: { name: { en: 'Fares Hamdi' } } },
+      trainer: 'Mounir Bey',
+      draw: 6,
+      weightKg: 58,
+      rating: 92,
+      silks: { pattern: 'HOOP' },
+      form: ['1'],
+    });
+    const form = Object.fromEntries(runners.map((r) => [r.entry.horse.name.en, r.form]));
+    expect(form).toMatchObject({ Saqr: ['2'], Mabrouk: ['4'], Dhahab: ['6'], Wassim: [] });
+  });
+
   it('puts the live Tozeur ride part-way through, timed from when the seed runs', async () => {
     const before = Date.now();
     seed();
@@ -257,7 +317,7 @@ describe('pnpm --filter @galopia/db seed', () => {
     seed();
     const server = request(app.getHttpServer());
     const { body: horses } = await server.get('/horses').expect(200);
-    expect(horses).toHaveLength(20);
+    expect(horses).toHaveLength(27);
     const rih = horses.find((h: { name: { en: string } }) => h.name.en === 'Rih El Janoub');
     const { body: profile } = await server.get(`/horses/${rih.id}`).expect(200);
     expect(profile).toMatchObject({
@@ -277,7 +337,7 @@ describe('pnpm --filter @galopia/db seed', () => {
     const { body: jumpers } = await server.get('/horses').query({ discipline: 'SHOW_JUMPING' });
     expect(jumpers).toHaveLength(8);
     const { body: riders } = await server.get('/riders').expect(200);
-    expect(riders).toHaveLength(17);
+    expect(riders).toHaveLength(24);
     const yassine = riders.find((r: { name: { en: string } }) => r.name.en === 'Yassine Ben Ammar');
     expect((await server.get(`/riders/${yassine.id}`)).body).toMatchObject({
       licence: 'FTSE-04417',

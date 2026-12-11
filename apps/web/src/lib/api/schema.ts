@@ -584,6 +584,58 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/competitions/{id}/race": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A race: its card, each horse's recent form, and its result once entered (final when closed). */
+        get: operations["RaceController_view"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/organiser/events/{id}/competitions/{competitionId}/race-card": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Sets the race's distance and going, and every runner's trainer, draw, weight, rating and silks. */
+        put: operations["OrganiserRaceController_setCard"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/organiser/events/{id}/competitions/{competitionId}/race-result": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Enters or corrects the result while the race is live; logged in the event's history. */
+        put: operations["OrganiserRaceController_setResult"];
+        post?: never;
+        /** Takes back a result entered by mistake, while the race is live. */
+        delete: operations["OrganiserRaceController_clearResult"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/users": {
         parameters: {
             query?: never;
@@ -1005,6 +1057,15 @@ export interface components {
                 time: number | null;
                 jumpOff: boolean;
             } | null;
+            race: {
+                position: number | null;
+                /** @enum {string} */
+                outcome: "FINISHED" | "PULLED_UP" | "FELL" | "UNSEATED" | "BROUGHT_DOWN" | "REFUSED" | "DISQUALIFIED" | "NON_RUNNER";
+                /** @enum {string|null} */
+                margin: "DEAD_HEAT" | "NOSE" | "SHORT_HEAD" | "HEAD" | "SHORT_NECK" | "NECK" | "LENGTHS" | "DISTANCE" | null;
+                lengths: number | null;
+                time: number | null;
+            } | null;
         };
         RiderSummary: {
             /** Format: uuid */
@@ -1417,6 +1478,90 @@ export interface components {
             /** @enum {string} */
             outcome: "WITHDRAWN";
         };
+        Race: {
+            /** Format: uuid */
+            competitionId: string;
+            class: string;
+            /** @enum {string} */
+            status: "SCHEDULED" | "LIVE" | "CLOSED";
+            /** Format: date-time */
+            startsAt: string;
+            distanceM: number | null;
+            /** @enum {string|null} */
+            going: "HEAVY" | "SOFT" | "GOOD_TO_SOFT" | "GOOD" | "GOOD_TO_FIRM" | "FIRM" | null;
+            runners: components["schemas"]["Runner"][];
+        };
+        Runner: {
+            entry: {
+                /** Format: uuid */
+                id: string;
+                bib: number | null;
+                /** @enum {string} */
+                status: "ENTERED" | "WITHDRAWN";
+                rider: {
+                    /** Format: uuid */
+                    id: string;
+                    name: components["schemas"]["LocalizedText"];
+                };
+                horse: {
+                    /** Format: uuid */
+                    id: string;
+                    name: components["schemas"]["LocalizedText"];
+                };
+            };
+            trainer: string | null;
+            draw: number | null;
+            weightKg: number | null;
+            rating: number | null;
+            silks: {
+                colour: string;
+                secondColour: string | null;
+                /** @enum {string} */
+                pattern: "PLAIN" | "HOOP" | "SASH" | "QUARTERS" | "STRIPES";
+            } | null;
+            form: string[];
+            result: {
+                position: number | null;
+                /** @enum {string} */
+                outcome: "FINISHED" | "PULLED_UP" | "FELL" | "UNSEATED" | "BROUGHT_DOWN" | "REFUSED" | "DISQUALIFIED" | "NON_RUNNER";
+                /** @enum {string|null} */
+                margin: "DEAD_HEAT" | "NOSE" | "SHORT_HEAD" | "HEAD" | "SHORT_NECK" | "NECK" | "LENGTHS" | "DISTANCE" | null;
+                lengths: number | null;
+                time: number | null;
+                behind: number | null;
+            } | null;
+        };
+        RaceCardInput: {
+            distanceM: number | null;
+            /** @enum {string|null} */
+            going: "HEAVY" | "SOFT" | "GOOD_TO_SOFT" | "GOOD" | "GOOD_TO_FIRM" | "FIRM" | null;
+            runners: {
+                /** Format: uuid */
+                entryId: string;
+                trainer: string | null;
+                draw: number | null;
+                weightKg: number | null;
+                rating: number | null;
+                silks: {
+                    colour: string;
+                    secondColour: string | null;
+                    /** @enum {string} */
+                    pattern: "PLAIN" | "HOOP" | "SASH" | "QUARTERS" | "STRIPES";
+                } | null;
+            }[];
+        };
+        RaceResultInput: {
+            runners: {
+                /** Format: uuid */
+                entryId: string;
+                /** @enum {string} */
+                outcome: "FINISHED" | "PULLED_UP" | "FELL" | "UNSEATED" | "BROUGHT_DOWN" | "REFUSED" | "DISQUALIFIED" | "NON_RUNNER";
+                /** @enum {string} */
+                margin?: "DEAD_HEAT" | "NOSE" | "SHORT_HEAD" | "HEAD" | "SHORT_NECK" | "NECK" | "LENGTHS" | "DISTANCE";
+                lengths?: number;
+                time?: number;
+            }[];
+        };
         AdminUser: {
             id: string;
             name: string;
@@ -1433,7 +1578,7 @@ export interface components {
                 name: string;
             };
             /** @enum {string} */
-            subject: "EVENT" | "COMPETITION" | "ENTRY" | "GATE_RECORD" | "JUMPING_ROUND";
+            subject: "EVENT" | "COMPETITION" | "ENTRY" | "GATE_RECORD" | "JUMPING_ROUND" | "RACE_RESULT";
             /** Format: uuid */
             subjectId: string;
             /** @enum {string} */
@@ -2358,6 +2503,99 @@ export interface operations {
                 competitionId: string;
                 entryId: string;
                 round: "round-1" | "jump-off";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    RaceController_view: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Race"];
+                };
+            };
+        };
+    };
+    OrganiserRaceController_setCard: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                competitionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RaceCardInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Race"];
+                };
+            };
+        };
+    };
+    OrganiserRaceController_setResult: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                competitionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RaceResultInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Race"];
+                };
+            };
+        };
+    };
+    OrganiserRaceController_clearResult: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                competitionId: string;
             };
             cookie?: never;
         };
