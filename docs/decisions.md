@@ -66,7 +66,9 @@ Settled with the product owner on 7 Dec 2026, before any feature code. Change a 
   - entries are queued on the phone and sent when signal returns (at once, every 15 seconds and when the connection comes back, in batches of up to 500), each with a unique ID so a resend is counted once;
   - times are in corrected official time (the phone's clock offset is measured at each sync), the official clock is shown on screen, and hand-typed times are allowed but marked;
   - one-tap **Arrived** and **Departed** stamps;
-  - per horse, a **presentation countdown** (amber in the last 2 minutes, red when overdue, with vibration) and a **rest countdown** ending in "can leave at hh:mm:ss", with a warning on early departure;
+  - per horse, a **presentation countdown** (amber in the last 2 minutes, red when overdue, with vibration) and a **rest countdown** ending in "can leave at hh:mm:ss", shown under the horse's name so they stay on a phone's screen; both run on the corrected official clock, with or without signal;
+  - **Departed** before the rest is over is refused as a false start ("False start: out at hh:mm:ss"), rather than warned about; a typed time after the out time is accepted;
+  - a recovery over 10 minutes at a vet gate means a **re-inspection** before leaving, recorded as its own record (`REINSPECTION`, pass or out with an FEI reason); out at re-inspection is out at that gate, and the phone asks for it before Departed;
   - an overview of all horses at the gate, sorted by the nearest deadline.
 
 ## Data

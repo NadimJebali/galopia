@@ -1,7 +1,7 @@
-import type { Passage, Standing } from './timing.schemas.js';
+import type { GateRecordInput, Passage, Standing } from './timing.schemas.js';
 
 type GateKind = 'CHECKPOINT' | 'VET_GATE' | 'FINISH';
-type Kind = 'ARRIVAL' | 'PRESENTATION' | 'HEART_RATE' | 'RESULT' | 'DEPARTURE';
+type Kind = GateRecordInput['kind'];
 type Reason = NonNullable<Standing['reason']>;
 
 export type EngineGate = {
@@ -36,6 +36,8 @@ type Seen = {
   result?: 'PASS' | 'OUT';
   reason?: Reason | null;
   departure?: Date;
+  /** The vets' re-inspection of a slow recovery, with the FEI code if it put the horse out. */
+  reinspected?: 'PASS' | 'OUT';
   /** The hand-typed times recorded here, as `KIND@ms`. */
   typed: Set<string>;
 };
@@ -129,6 +131,10 @@ export function computeStandings({
       at.heartRates.push({ at: r.officialTime, bpm: r.heartRate });
     }
     if (r.kind === 'RESULT' && r.result) [at.result, at.reason] = [r.result, r.reason];
+    if (r.kind === 'REINSPECTION' && r.result) {
+      at.reinspected = r.result;
+      if (r.result === 'OUT') at.reason = r.reason;
+    }
   }
   // The presentation that counts is the last one allowed; its heart rate, the latest taken before
   // any presentation beyond the limit.
@@ -156,7 +162,9 @@ export function computeStandings({
     }: { movedOn: boolean; loopSpeedKmh: number | null; rideTimeMs: number | null },
   ): Verdict => {
     if (gate.kind === 'CHECKPOINT') return { pass: true };
-    if (at.result === 'OUT') return { pass: false, out: at.reason ?? null };
+    if (at.result === 'OUT' || at.reinspected === 'OUT') {
+      return { pass: false, out: at.reason ?? null };
+    }
     if (rules.maxSpeedKmh !== null && loopSpeedKmh !== null && loopSpeedKmh > rules.maxSpeedKmh) {
       return { pass: false, out: 'FTQ_SP' };
     }
@@ -281,6 +289,7 @@ export function computeStandings({
           result: at.result ?? null,
           reason: at.reason ?? null,
           departure: iso(at.departure),
+          reinspected: at.reinspected ?? null,
           handTyped: TIMED.filter((kind) => {
             const time = {
               ARRIVAL: at.arrival,

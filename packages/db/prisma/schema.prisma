@@ -338,6 +338,7 @@ enum GateRecordKind {
   PRESENTATION // to the vets
   HEART_RATE
   RESULT
+  REINSPECTION // the vets see a slow recovery again before the horse leaves
   DEPARTURE
 }
 

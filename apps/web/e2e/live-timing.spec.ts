@@ -12,7 +12,8 @@ test('an official records horses at the vet gate, and the live timing shows them
   page,
   browser,
 }) => {
-  const { event, number, finishNumber } = await rideUnderWay(page);
+  // No rest at the vet gate: a horse that passes may leave at once.
+  const { event, number, finishNumber } = await rideUnderWay(page, { restMinutes: 0 });
   // A fan has the live timing open before anything is recorded, and never reloads it.
   await page.goto(`/en/events/${event.slug}`);
   await main(page).getByRole('link', { name: 'Live timing' }).click();

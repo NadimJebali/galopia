@@ -953,7 +953,7 @@ export interface components {
             /** Format: uuid */
             entryId: string;
             /** @enum {string} */
-            kind: "ARRIVAL" | "PRESENTATION" | "HEART_RATE" | "RESULT" | "DEPARTURE";
+            kind: "ARRIVAL" | "PRESENTATION" | "HEART_RATE" | "RESULT" | "REINSPECTION" | "DEPARTURE";
             /** Format: date-time */
             officialTime: string;
             /** Format: date-time */
@@ -1000,6 +1000,7 @@ export interface components {
                 kind: "CHECKPOINT" | "VET_GATE" | "FINISH";
                 distanceKm: number;
                 loop: number;
+                restMinutes: number;
             }[];
             standings: components["schemas"]["Standing"][];
             /** Format: date-time */
@@ -1055,6 +1056,8 @@ export interface components {
             reason: "FTQ_GA" | "FTQ_ME" | "FTQ_GA_ME" | "FTQ_MI" | "FTQ_SI_MUSCU" | "FTQ_SI_META" | "FTQ_CI" | "FTQ_SP" | "FTQ_OT" | "FTQ_FTC" | "RET" | "DSQ_LP" | "DSQ_HA" | "DSQ_HYPO" | "DSQ_UW" | "DSQ_HNP" | null;
             /** Format: date-time */
             departure: string | null;
+            /** @enum {string|null} */
+            reinspected: "PASS" | "OUT" | null;
             handTyped: ("ARRIVAL" | "PRESENTATION" | "DEPARTURE")[];
             presentations: number;
             reinspection: boolean;

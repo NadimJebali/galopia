@@ -1,26 +1,5 @@
-import { expect, test, type Browser, type Page } from '@playwright/test';
-import { API, officialAtGate, rideUnderWay } from './support/ride';
-
-const main = (page: Page) => page.getByRole('main');
-
-/** Tunisia's wall-clock time (UTC+1 all year), as the app shows it. */
-const tunisClock = (ms: number, seconds = true) =>
-  new Date(ms + 3_600_000).toISOString().slice(11, seconds ? 19 : 16);
-
-/** A ride under way, and its vet-gate official signed in on a phone of their own. */
-async function officialOnPhone(page: Page, browser: Browser, setUp?: (p: Page) => Promise<void>) {
-  const { competition, number } = await rideUnderWay(page);
-  const phone = await browser.newContext();
-  const official = await phone.newPage();
-  await setUp?.(official);
-  await officialAtGate(official, number);
-  const chergui = async () => {
-    const res = await page.request.get(`${API}/competitions/${competition.id}/standings`);
-    const { standings } = await res.json();
-    return standings.find((s: { entry: { bib: number } }) => s.entry.bib === 21);
-  };
-  return { phone, official, gate: main(official), chergui };
-}
+import { expect, test } from '@playwright/test';
+import { officialOnPhone, tunisClock } from './support/ride';
 
 test('the officials’ app installs to the home screen and opens with no connection', async ({
   page,
@@ -56,7 +35,8 @@ test('records made with no connection stay on the phone through a reload and are
   page,
   browser,
 }) => {
-  const { phone, official, gate, chergui } = await officialOnPhone(page, browser);
+  const { phone, official, gate, horse } = await officialOnPhone(page, browser);
+  const chergui = () => horse(21);
   await expect(gate.getByRole('status')).toContainText('Ready to work offline');
 
   await phone.setOffline(true);
@@ -88,9 +68,10 @@ test('records made with no connection stay on the phone through a reload and are
 
 test('the official clock corrects a phone whose clock is wrong', async ({ page, browser }) => {
   // This phone's clock is three hours slow.
-  const { gate, chergui } = await officialOnPhone(page, browser, (p) =>
-    p.clock.install({ time: Date.now() - 3 * 3_600_000 }),
-  );
+  const { gate, horse } = await officialOnPhone(page, browser, {
+    setUp: (p) => p.clock.install({ time: Date.now() - 3 * 3_600_000 }),
+  });
+  const chergui = () => horse(21);
   await expect(gate.getByRole('status')).toContainText('Last sync');
   const shown = new RegExp(
     `Official time (${tunisClock(Date.now(), false)}|${tunisClock(Date.now() + 60_000, false)})`,
@@ -106,7 +87,8 @@ test('the official clock corrects a phone whose clock is wrong', async ({ page, 
 });
 
 test('a time typed by hand is recorded as typed and marked', async ({ page, browser }) => {
-  const { gate, chergui } = await officialOnPhone(page, browser);
+  const { gate, horse } = await officialOnPhone(page, browser);
+  const chergui = () => horse(21);
   const at = Math.floor((Date.now() - 4 * 60_000) / 1000) * 1000;
 
   await gate.getByRole('button', { name: 'Type the time: bib 21' }).click();
@@ -125,4 +107,27 @@ test('a time typed by hand is recorded as typed and marked', async ({ page, brow
   await gate.getByRole('button', { name: 'Presented: bib 21' }).click();
   await expect(row).toContainText('58 bpm');
   await expect(row.getByText('typed by hand')).toHaveCount(1);
+});
+
+test('an arrival typed in late can still be followed by its presentation, which shows it was in time', async ({
+  page,
+  browser,
+}) => {
+  const { gate, horse } = await officialOnPhone(page, browser);
+  // Chergui arrived 20 minutes ago; the official types the arrival in now, then the presentation.
+  await gate.getByRole('button', { name: 'Type the time: bib 21' }).click();
+  await gate.getByLabel('Time, typed by hand: bib 21').fill(tunisClock(Date.now() - 20 * 60_000));
+  await gate.getByRole('button', { name: 'Arrived: bib 21' }).click();
+  // Until the presentation is in, the server takes the horse to have missed its 15 minutes.
+  await expect(gate.getByRole('status')).toContainText('All records sent');
+  expect(await horse(21)).toMatchObject({ state: 'OUT', reason: 'DSQ_LP' });
+
+  await gate.getByLabel('Heart rate (bpm): bib 21').fill('56');
+  await gate.getByRole('button', { name: 'Type the time: bib 21' }).click();
+  await gate.getByLabel('Time, typed by hand: bib 21').fill(tunisClock(Date.now() - 12 * 60_000));
+  await gate.getByRole('button', { name: 'Presented: bib 21' }).click();
+  await expect(gate.getByRole('button', { name: 'Pass: bib 21' })).toBeVisible();
+  await expect(gate.getByRole('row', { name: /Chergui/ })).not.toContainText('Out ·');
+  await expect(gate.getByRole('status')).toContainText('All records sent');
+  expect(await horse(21)).toMatchObject({ state: 'ON_HOLD' });
 });

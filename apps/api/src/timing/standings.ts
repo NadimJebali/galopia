@@ -36,15 +36,17 @@ export function standingsOf(competition: Timed): Standings {
 function timedStandingsOf(competition: Timed): TimedStandings {
   const course = toCourse(competition);
   const entries = new Map(competition.entries.map((e) => [e.id, e]));
+  // Rest follows vet gates only: the finish ends the ride.
+  const gates = course.gates.map((g) => ({
+    ...g,
+    restMinutes: g.kind === 'VET_GATE' ? course.loops[g.loop - 1]!.restMinutes : 0,
+  }));
   const { standings, nextChangeAt } = computeStandings({
     startedAt: competition.startedAt,
     now: competition.closedAt ?? new Date(),
     closed: competition.status === 'CLOSED',
     rules: competition,
-    gates: course.gates.map((g) => ({
-      ...g,
-      restMinutes: g.kind === 'VET_GATE' ? course.loops[g.loop - 1]!.restMinutes : 0,
-    })),
+    gates,
     entries: competition.entries,
     records: competition.records.filter((r) => entries.has(r.entryId)),
   });
@@ -64,7 +66,13 @@ function timedStandingsOf(competition: Timed): TimedStandings {
       heartRateLimit: competition.heartRateLimit,
       presentationMinutes: competition.presentationMinutes,
       finalPresentationMinutes: competition.finalPresentationMinutes,
-      gates: course.gates,
+      gates: gates.map(({ id, kind, distanceKm, loop, restMinutes }) => ({
+        id,
+        kind,
+        distanceKm,
+        loop,
+        restMinutes,
+      })),
       updatedAt: latest?.toISOString() ?? null,
       standings: standings.map(({ entryId, ...standing }) => {
         const e = entries.get(entryId)!;

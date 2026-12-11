@@ -130,6 +130,60 @@ describe('recording at a gate', () => {
   });
 });
 
+describe('re-inspection', () => {
+  it('records the vets’ re-inspection of a slow recovery; out at re-inspection is out at that gate', async () => {
+    const r = await ride();
+    const { record } = await r.official('VET_GATE');
+    // Both took over ten minutes to recover, so the vets see them again before they leave.
+    await record([
+      r.rec('A', 'ARRIVAL', '09:00'),
+      ...r.presented('A', '09:12', 56),
+      r.rec('B', 'ARRIVAL', '09:00'),
+      ...r.presented('B', '09:11', 58),
+    ]).expect(200);
+    let horses = r.byHorse(await r.standings());
+    expect(horses.A.gates[0]).toMatchObject({ reinspection: true, reinspected: null });
+
+    const { body } = await record([
+      r.rec('A', 'REINSPECTION', '09:45', { result: 'PASS' }),
+      r.rec('B', 'REINSPECTION', '09:44', { result: 'OUT', reason: 'FTQ_GA' }),
+      r.rec('B', 'REINSPECTION', '09:44'),
+      r.rec('B', 'REINSPECTION', '09:44', { result: 'OUT' }),
+    ]).expect(200);
+    expect(
+      body.results.map((x: { status: string; problem?: string }) => x.problem ?? x.status),
+    ).toEqual(['stored', 'stored', 'resultMissing', 'reasonMissing']);
+
+    horses = r.byHorse(await r.standings());
+    expect(horses.A).toMatchObject({ state: 'ON_HOLD', gates: [{ reinspected: 'PASS' }] });
+    expect(horses.B).toMatchObject({
+      state: 'OUT',
+      reason: 'FTQ_GA',
+      outAtGateId: r.gate('VET_GATE'),
+      gates: [{ reinspected: 'OUT', reason: 'FTQ_GA' }],
+    });
+
+    // Only vet gates re-inspect.
+    const finish = await r.official('FINISH');
+    const { body: atFinish } = await finish
+      .record([r.rec('A', 'REINSPECTION', '11:00', { result: 'PASS' })])
+      .expect(200);
+    expect(atFinish.results[0].problem).toBe('kindNotAtGate');
+  });
+
+  it('give each gate’s compulsory rest with the standings, for officials’ phones to time it', async () => {
+    const r = await ride();
+    const standings = await r.standings();
+    expect(
+      standings.gates.map((g: { kind: string; restMinutes: number }) => [g.kind, g.restMinutes]),
+    ).toEqual([
+      ['CHECKPOINT', 0],
+      ['VET_GATE', 40],
+      ['FINISH', 0],
+    ]);
+  });
+});
+
 describe('standings', () => {
   it('rank horses by how far they have come, then by when they got there', async () => {
     const r = await ride();

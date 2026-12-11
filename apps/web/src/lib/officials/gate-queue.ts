@@ -180,11 +180,18 @@ export async function sync(key: string, send: Send, ask: Ask) {
 
 const TIMED = { ARRIVAL: 'arrival', PRESENTATION: 'presentation', DEPARTURE: 'departure' } as const;
 
-/** A horse's passage at the gate as the server last had it, with the phone's records on top. */
+/** FEI: a horse that takes over ten minutes to recover is re-inspected before it leaves. */
+const REINSPECTION_AFTER_MS = 10 * 60_000;
+
+/**
+ * A horse's passage at the gate as the server last had it, with the phone's records on top;
+ * `vetGate` for a vet gate, where a slow recovery means a re-inspection.
+ */
 export function withQueued(
   passage: Passage | null,
   gateId: string,
   records: QueuedRecord[],
+  vetGate = false,
 ): Passage | null {
   if (!records.length) return passage;
   const p: Passage = passage
@@ -198,6 +205,7 @@ export function withQueued(
         result: null,
         reason: null,
         departure: null,
+        reinspected: null,
         handTyped: [],
         presentations: 0,
         reinspection: false,
@@ -206,7 +214,10 @@ export function withQueued(
   for (const r of records.toSorted((a, b) => a.officialTime.localeCompare(b.officialTime))) {
     if (r.kind === 'HEART_RATE') p.heartRate = r.heartRate ?? null;
     else if (r.kind === 'RESULT') [p.result, p.reason] = [r.result ?? null, r.reason ?? null];
-    else {
+    else if (r.kind === 'REINSPECTION') {
+      p.reinspected = r.result ?? null;
+      if (r.result === 'OUT') p.reason = r.reason ?? null;
+    } else {
       p[TIMED[r.kind]] = r.officialTime;
       if (r.kind === 'PRESENTATION') p.presentations += 1;
       p.handTyped = p.handTyped.filter((k) => k !== r.kind);
@@ -215,5 +226,6 @@ export function withQueued(
   }
   p.recoveryMs =
     p.arrival && p.presentation ? Date.parse(p.presentation) - Date.parse(p.arrival) : null;
+  p.reinspection = vetGate && p.recoveryMs !== null && p.recoveryMs > REINSPECTION_AFTER_MS;
   return p;
 }
