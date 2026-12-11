@@ -175,6 +175,50 @@ describe('pnpm --filter @galopia/db seed', () => {
     );
   });
 
+  it('closes the La Soukra Grand Prix with the prototype’s eight starters, placed by the FEI rules', async () => {
+    seed();
+    const server = request(app.getHttpServer());
+    const { body: event } = await server.get('/events/soukra').expect(200);
+    const [grandPrix] = event.competitions;
+    expect(grandPrix).toMatchObject({ discipline: 'SHOW_JUMPING', status: 'CLOSED' });
+    const { body: jumping } = await server.get(`/competitions/${grandPrix.id}/jumping`).expect(200);
+    expect(jumping).toMatchObject({ timeAllowedS: 82, jumpOffTimeAllowedS: 50 });
+    expect(jumping.fences).toHaveLength(13);
+    expect(jumping.fences.filter((f: { inJumpOff: boolean }) => f.inJumpOff)).toHaveLength(7);
+    type Row = {
+      position: number | null;
+      entry: { id: string; horse: { name: { en: string } } };
+      round1: { penalties: number; timeFaults: number };
+    };
+    const rows = jumping.standings as Row[];
+    expect(rows.map((r) => [r.position, r.entry.horse.name.en])).toEqual([
+      [1, 'Zitouna'],
+      [2, 'Elissa'],
+      [3, 'Kahena'],
+      [4, 'Jugurtha'],
+      [5, 'Nejma'],
+      [6, 'Hannibal'],
+      [7, 'Sahbi'],
+      [8, 'Warda'],
+    ]);
+    // Sahbi: a fence down and 0.80 s over the time allowed, so one time penalty.
+    expect(rows[6]!.round1).toMatchObject({ penalties: 5, timeFaults: 1 });
+
+    // The stored results are what the ranking makes of the seeded rounds.
+    const db = testDb();
+    const results = await db.jumpingResult.findMany({ where: { competitionId: grandPrix.id } });
+    await db.$disconnect();
+    expect(results).toHaveLength(8);
+    for (const row of rows) {
+      expect(results.find((r) => r.entryId === row.entry.id)?.position).toBe(row.position);
+    }
+    const { body: listed } = await server
+      .get('/events')
+      .query({ from: tunisDay(-60), to: tunisDay(0) })
+      .expect(200);
+    expect(listed.find((e: Listed) => e.slug === 'soukra').winner.horse.en).toBe('Zitouna');
+  });
+
   it('puts the live Tozeur ride part-way through, timed from when the seed runs', async () => {
     const before = Date.now();
     seed();
@@ -213,7 +257,7 @@ describe('pnpm --filter @galopia/db seed', () => {
     seed();
     const server = request(app.getHttpServer());
     const { body: horses } = await server.get('/horses').expect(200);
-    expect(horses).toHaveLength(19);
+    expect(horses).toHaveLength(20);
     const rih = horses.find((h: { name: { en: string } }) => h.name.en === 'Rih El Janoub');
     const { body: profile } = await server.get(`/horses/${rih.id}`).expect(200);
     expect(profile).toMatchObject({
@@ -231,7 +275,7 @@ describe('pnpm --filter @galopia/db seed', () => {
     expect(profile.history[0].event.slug).toBe('tozeur');
 
     const { body: jumpers } = await server.get('/horses').query({ discipline: 'SHOW_JUMPING' });
-    expect(jumpers).toHaveLength(7);
+    expect(jumpers).toHaveLength(8);
     const { body: riders } = await server.get('/riders').expect(200);
     expect(riders).toHaveLength(17);
     const yassine = riders.find((r: { name: { en: string } }) => r.name.en === 'Yassine Ben Ammar');

@@ -80,6 +80,14 @@ const withWinner = {
           },
         },
       },
+      jumpingResults: {
+        where: { position: 1 },
+        include: {
+          entry: {
+            select: { rider: { select: { name: true } }, horse: { select: { name: true } } },
+          },
+        },
+      },
     },
   },
 } satisfies Prisma.EventInclude;
@@ -88,7 +96,7 @@ type EventRow = Prisma.EventGetPayload<{ include: typeof withWinner }>;
 
 function toEvent(row: EventRow): Event {
   // The event's winner: the winner of the first competition in its programme with final results.
-  const won = row.competitions.flatMap((c) => c.results)[0];
+  const won = row.competitions.flatMap((c) => [...c.results, ...c.jumpingResults])[0];
   return {
     id: row.id,
     slug: row.slug,

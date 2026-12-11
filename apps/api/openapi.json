@@ -1441,6 +1441,254 @@
         ]
       }
     },
+    "/competitions/{id}/jumping": {
+      "get": {
+        "operationId": "JumpingClassController_view",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JumpingClass"
+                }
+              }
+            }
+          }
+        },
+        "summary": "A show-jumping class: its course, start order and standings, placed as the FEI rules say.",
+        "tags": [
+          "JumpingClass"
+        ]
+      }
+    },
+    "/organiser/events/{id}/competitions/{competitionId}/arena": {
+      "put": {
+        "operationId": "OrganiserJumpingController_setArena",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "competitionId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ArenaInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Arena"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Replaces a show-jumping class's course: the time allowed and the fences, in order.",
+        "tags": [
+          "OrganiserJumping"
+        ]
+      }
+    },
+    "/organiser/events/{id}/competitions/{competitionId}/start-order": {
+      "put": {
+        "operationId": "OrganiserJumpingController_setStartOrder",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "competitionId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StartOrderInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JumpingClass"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Sets the start order: every horse entered, once, in the order they go.",
+        "tags": [
+          "OrganiserJumping"
+        ]
+      }
+    },
+    "/organiser/events/{id}/competitions/{competitionId}/jumping/{entryId}/{round}": {
+      "put": {
+        "operationId": "OrganiserJumpingController_setRound",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "competitionId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "entryId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "round",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "round-1",
+                "jump-off"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RoundInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JumpingRound"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Enters or corrects a pair's round while the class is live; logged in the event's history.\nOnly pairs equal on penalties for first place ride the jump-off, over its fences.",
+        "tags": [
+          "OrganiserJumping"
+        ]
+      },
+      "delete": {
+        "operationId": "OrganiserJumpingController_deleteRound",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "competitionId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "entryId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "round",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "round-1",
+                "jump-off"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "summary": "Takes back a round entered by mistake.",
+        "tags": [
+          "OrganiserJumping"
+        ]
+      }
+    },
     "/admin/users": {
       "get": {
         "operationId": "AdminController_search",
@@ -3262,6 +3510,48 @@
               "averageSpeedKmh"
             ],
             "additionalProperties": false
+          },
+          "jumping": {
+            "nullable": true,
+            "type": "object",
+            "properties": {
+              "position": {
+                "nullable": true,
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "outcome": {
+                "type": "string",
+                "enum": [
+                  "COMPLETED",
+                  "ELIMINATED",
+                  "RETIRED",
+                  "WITHDRAWN"
+                ]
+              },
+              "penalties": {
+                "nullable": true,
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "time": {
+                "nullable": true,
+                "type": "number"
+              },
+              "jumpOff": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "position",
+              "outcome",
+              "penalties",
+              "time",
+              "jumpOff"
+            ],
+            "additionalProperties": false
           }
         },
         "required": [
@@ -3272,7 +3562,8 @@
           "horse",
           "bib",
           "status",
-          "result"
+          "result",
+          "jumping"
         ],
         "additionalProperties": false
       },
@@ -4606,6 +4897,588 @@
         ],
         "additionalProperties": false
       },
+      "JumpingClass": {
+        "type": "object",
+        "properties": {
+          "timeAllowedS": {
+            "nullable": true,
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "jumpOffTimeAllowedS": {
+            "nullable": true,
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "arena": {
+            "type": "object",
+            "properties": {
+              "lengthM": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "widthM": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "lengthM",
+              "widthM"
+            ],
+            "additionalProperties": false
+          },
+          "fences": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "number": {
+                  "type": "string"
+                },
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "VERTICAL",
+                    "OXER",
+                    "TRIPLE_BAR",
+                    "WATER"
+                  ]
+                },
+                "inJumpOff": {
+                  "type": "boolean"
+                },
+                "x": {
+                  "nullable": true,
+                  "type": "number"
+                },
+                "y": {
+                  "nullable": true,
+                  "type": "number"
+                },
+                "angle": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "id",
+                "number",
+                "type",
+                "inJumpOff",
+                "x",
+                "y",
+                "angle"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "competitionId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "class": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "SCHEDULED",
+              "LIVE",
+              "CLOSED"
+            ]
+          },
+          "standings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/JumpingStanding"
+            }
+          }
+        },
+        "required": [
+          "timeAllowedS",
+          "jumpOffTimeAllowedS",
+          "arena",
+          "fences",
+          "competitionId",
+          "class",
+          "status",
+          "standings"
+        ],
+        "additionalProperties": false
+      },
+      "JumpingStanding": {
+        "type": "object",
+        "properties": {
+          "position": {
+            "nullable": true,
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "startOrder": {
+            "nullable": true,
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "qualified": {
+            "type": "boolean"
+          },
+          "entry": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "bib": {
+                "nullable": true,
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "rider": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "name": {
+                    "$ref": "#/components/schemas/LocalizedText"
+                  }
+                },
+                "required": [
+                  "id",
+                  "name"
+                ],
+                "additionalProperties": false
+              },
+              "horse": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "name": {
+                    "$ref": "#/components/schemas/LocalizedText"
+                  }
+                },
+                "required": [
+                  "id",
+                  "name"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "id",
+              "bib",
+              "rider",
+              "horse"
+            ],
+            "additionalProperties": false
+          },
+          "round1": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/JumpingRound"
+              }
+            ]
+          },
+          "jumpOff": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/JumpingRound"
+              }
+            ]
+          }
+        },
+        "required": [
+          "position",
+          "startOrder",
+          "qualified",
+          "entry",
+          "round1",
+          "jumpOff"
+        ],
+        "additionalProperties": false
+      },
+      "JumpingRound": {
+        "type": "object",
+        "properties": {
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "COMPLETED",
+              "ELIMINATED",
+              "RETIRED",
+              "WITHDRAWN"
+            ]
+          },
+          "reason": {
+            "nullable": true,
+            "type": "string",
+            "enum": [
+              "FALL",
+              "SECOND_DISOBEDIENCE",
+              "TIME_LIMIT",
+              "WRONG_COURSE",
+              "OTHER"
+            ]
+          },
+          "knocked": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          "disobediences": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "time": {
+            "nullable": true,
+            "type": "number"
+          },
+          "timeFaults": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "penalties": {
+            "nullable": true,
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "outcome",
+          "reason",
+          "knocked",
+          "disobediences",
+          "time",
+          "timeFaults",
+          "penalties"
+        ],
+        "additionalProperties": false
+      },
+      "ArenaInput": {
+        "type": "object",
+        "properties": {
+          "timeAllowedS": {
+            "nullable": true,
+            "type": "integer",
+            "minimum": 20,
+            "maximum": 300
+          },
+          "jumpOffTimeAllowedS": {
+            "nullable": true,
+            "type": "integer",
+            "minimum": 20,
+            "maximum": 300
+          },
+          "arenaLengthM": {
+            "type": "integer",
+            "minimum": 20,
+            "maximum": 200
+          },
+          "arenaWidthM": {
+            "type": "integer",
+            "minimum": 20,
+            "maximum": 200
+          },
+          "fences": {
+            "maxItems": 30,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "number": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 4
+                },
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "VERTICAL",
+                    "OXER",
+                    "TRIPLE_BAR",
+                    "WATER"
+                  ]
+                },
+                "inJumpOff": {
+                  "type": "boolean"
+                },
+                "x": {
+                  "nullable": true,
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 200
+                },
+                "y": {
+                  "nullable": true,
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 200
+                },
+                "angle": {
+                  "default": 0,
+                  "type": "integer",
+                  "minimum": -360,
+                  "maximum": 360
+                }
+              },
+              "required": [
+                "number",
+                "type",
+                "inJumpOff"
+              ]
+            }
+          }
+        },
+        "required": [
+          "timeAllowedS",
+          "jumpOffTimeAllowedS",
+          "arenaLengthM",
+          "arenaWidthM",
+          "fences"
+        ]
+      },
+      "Arena": {
+        "type": "object",
+        "properties": {
+          "timeAllowedS": {
+            "nullable": true,
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "jumpOffTimeAllowedS": {
+            "nullable": true,
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "arena": {
+            "type": "object",
+            "properties": {
+              "lengthM": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "widthM": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "lengthM",
+              "widthM"
+            ],
+            "additionalProperties": false
+          },
+          "fences": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "number": {
+                  "type": "string"
+                },
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "VERTICAL",
+                    "OXER",
+                    "TRIPLE_BAR",
+                    "WATER"
+                  ]
+                },
+                "inJumpOff": {
+                  "type": "boolean"
+                },
+                "x": {
+                  "nullable": true,
+                  "type": "number"
+                },
+                "y": {
+                  "nullable": true,
+                  "type": "number"
+                },
+                "angle": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "id",
+                "number",
+                "type",
+                "inJumpOff",
+                "x",
+                "y",
+                "angle"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "timeAllowedS",
+          "jumpOffTimeAllowedS",
+          "arena",
+          "fences"
+        ],
+        "additionalProperties": false
+      },
+      "StartOrderInput": {
+        "type": "object",
+        "properties": {
+          "entryIds": {
+            "maxItems": 300,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        },
+        "required": [
+          "entryIds"
+        ]
+      },
+      "RoundInput": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "outcome": {
+                "type": "string",
+                "enum": [
+                  "COMPLETED"
+                ]
+              },
+              "knocked": {
+                "maxItems": 30,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                }
+              },
+              "disobediences": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "time": {
+                "type": "number",
+                "minimum": 0,
+                "exclusiveMinimum": true,
+                "maximum": 600
+              }
+            },
+            "required": [
+              "outcome",
+              "knocked",
+              "disobediences",
+              "time"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "outcome": {
+                "type": "string",
+                "enum": [
+                  "ELIMINATED"
+                ]
+              },
+              "reason": {
+                "type": "string",
+                "enum": [
+                  "FALL",
+                  "SECOND_DISOBEDIENCE",
+                  "TIME_LIMIT",
+                  "WRONG_COURSE",
+                  "OTHER"
+                ]
+              }
+            },
+            "required": [
+              "outcome",
+              "reason"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "outcome": {
+                "type": "string",
+                "enum": [
+                  "RETIRED"
+                ]
+              }
+            },
+            "required": [
+              "outcome"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "outcome": {
+                "type": "string",
+                "enum": [
+                  "WITHDRAWN"
+                ]
+              }
+            },
+            "required": [
+              "outcome"
+            ]
+          }
+        ]
+      },
       "AdminUser": {
         "type": "object",
         "properties": {
@@ -4676,7 +5549,8 @@
               "EVENT",
               "COMPETITION",
               "ENTRY",
-              "GATE_RECORD"
+              "GATE_RECORD",
+              "JUMPING_ROUND"
             ]
           },
           "subjectId": {
@@ -4692,7 +5566,8 @@
               "CORRECTED",
               "STARTED",
               "CLOSED",
-              "REOPENED"
+              "REOPENED",
+              "DELETED"
             ]
           },
           "before": {

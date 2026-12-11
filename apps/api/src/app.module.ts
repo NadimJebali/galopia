@@ -7,6 +7,7 @@ import { AuthModule } from './auth/auth.module.js';
 import { ChangesModule } from './changes/changes.module.js';
 import { DatabaseModule } from './database/database.module.js';
 import { EventsModule } from './events/events.module.js';
+import { JumpingModule } from './jumping/jumping.module.js';
 import { EntriesModule } from './entries/entries.module.js';
 import { ProfilesModule } from './profiles/profiles.module.js';
 import { OfficialsModule } from './officials/officials.module.js';
@@ -33,6 +34,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     ProfilesModule,
     OfficialsModule,
     TimingModule,
+    JumpingModule,
     AdminModule,
     ChangesModule,
   ],
