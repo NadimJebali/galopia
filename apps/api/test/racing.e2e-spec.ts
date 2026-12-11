@@ -225,21 +225,31 @@ describe('results', () => {
     expect(results[0].before.winner).toBe('Saqr');
     expect(results[0].after.winner).toBe('Antar');
 
-    // Until the race is closed, the result isn't final: no form, no history.
+    // Until the race is closed, the result isn't final: no form, no history, no winner.
+    const horse = await db.entry.findUniqueOrThrow({ where: { id: h.Antar! } });
+    const run = async () =>
+      (await api().get(`/horses/${horse.horseId}`).expect(200)).body.history.find(
+        (x: { competition: { id: string } }) => x.competition.id === first!.id,
+      );
+    const winner = async () => (await api().get(`/events/${event.slug}`).expect(200)).body.winner;
     expect((await second!.byHorse()).Antar!.form).toEqual([]);
+    expect((await run()).race).toBeNull();
+    expect(await winner()).toBeNull();
     await first!.close();
     await first!.result([]).expect(409);
+    // Its card is frozen too.
+    await api()
+      .put(`${first!.base}/race-card`)
+      .set('Cookie', as)
+      .send({ distanceM: 2000, going: null, runners: [] })
+      .expect(409);
+    expect(await winner()).toMatchObject({ horse: { en: 'Antar' } });
     const next = await second!.byHorse();
     expect(next.Antar!.form).toEqual(['1']);
     expect(next.Saqr!.form).toEqual(['2']);
     expect(next.Dhahab!.form).toEqual(['F']);
 
-    const horse = await db.entry.findUniqueOrThrow({ where: { id: h.Antar! } });
-    const { body: profile } = await api().get(`/horses/${horse.horseId}`).expect(200);
-    const run = profile.history.find(
-      (x: { competition: { id: string } }) => x.competition.id === first!.id,
-    );
-    expect(run.race).toMatchObject({ position: 1, outcome: 'FINISHED', time: 134.6 });
+    expect((await run()).race).toMatchObject({ position: 1, outcome: 'FINISHED', time: 134.6 });
 
     // Reopened by an admin, the result can be corrected again, and it isn't final meanwhile.
     const admin = await account(app, db, 'Amel Admin', 'fan,admin');
@@ -250,5 +260,36 @@ describe('results', () => {
     expect((await second!.byHorse()).Antar!.form).toEqual([]);
     await api().delete(`${first!.base}/race-result`).set('Cookie', as).expect(204);
     expect((await first!.byHorse()).Antar!.result).toBeNull();
+  });
+
+  it('form is the last four races run, most recent first, leaving out races not run', async () => {
+    const { races } = await meeting([
+      '10:00',
+      '11:00',
+      '12:00',
+      '13:00',
+      '14:00',
+      '15:00',
+      '16:00',
+    ]);
+    // Antar's places in the first six races; in the third he doesn't run.
+    const places: (number | 'NON_RUNNER')[] = [3, 2, 'NON_RUNNER', 4, 1, 5];
+    for (const [i, place] of places.entries()) {
+      const race = races[i]!;
+      const h = race.horses;
+      const others = HORSES.filter((n) => n !== 'Antar');
+      const order = place === 'NON_RUNNER' ? others : others.toSpliced(place - 1, 0, 'Antar');
+      await race.start();
+      await race
+        .result([
+          ...order.map((n, j) =>
+            finished(h[n]!, j === 0 ? { time: 120 } : { margin: 'LENGTHS', lengths: 1 }),
+          ),
+          ...(place === 'NON_RUNNER' ? [{ entryId: h.Antar, outcome: 'NON_RUNNER' }] : []),
+        ])
+        .expect(200);
+      await race.close();
+    }
+    expect((await races[6]!.byHorse()).Antar!.form).toEqual(['5', '1', '4', '2']);
   });
 });

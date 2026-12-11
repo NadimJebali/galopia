@@ -4,6 +4,7 @@ import { Link } from '@/i18n/navigation';
 import type { Locale } from '@/i18n/routing';
 import type { HistoryItem } from '@/lib/api/client';
 import { formatDuration } from '@/lib/durations';
+import { formatRaceTime } from '@/lib/racing';
 import { formatDate, hasStarted } from '@/lib/dates';
 import { describeReason } from '@/lib/fei';
 import { cn } from '@/lib/utils';
@@ -142,6 +143,8 @@ export function HistoryTable({
                     <Result result={item.result} />
                   ) : item.jumping ? (
                     <JumpingResult result={item.jumping} />
+                  ) : item.race ? (
+                    <RaceResult result={item.race} />
                   ) : item.status === 'WITHDRAWN' ? (
                     t('withdrawn')
                   ) : hasStarted(c.startsAt) ? (
@@ -156,6 +159,25 @@ export function HistoryTable({
         </tbody>
       </table>
     </div>
+  );
+}
+
+/** A race's final result: the place with the time, or how the horse didn't finish. */
+function RaceResult({ result: r }: { result: NonNullable<HistoryItem['race']> }) {
+  const t = useTranslations('profile');
+  const tr = useTranslations('racing');
+  if (r.outcome !== 'FINISHED' || r.position === null) {
+    return <span className="text-muted-foreground">{tr(`outcomes.${r.outcome}`)}</span>;
+  }
+  return (
+    <span>
+      <b className="font-heading text-[17px]">{t('place', { position: r.position })}</b>
+      {r.time !== null && (
+        <span className="block text-[13.5px] text-muted-foreground tabular-nums">
+          {formatRaceTime(r.time)}
+        </span>
+      )}
+    </span>
   );
 }
 

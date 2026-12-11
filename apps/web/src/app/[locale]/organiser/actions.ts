@@ -15,6 +15,8 @@ import {
   type EventInput,
   type ImportReport,
   type OfficialInvite,
+  type RaceCardInput,
+  type RaceResultInput,
   type RoundInput,
 } from '@/lib/api/client';
 
@@ -269,6 +271,38 @@ export async function saveRound(
   const { response, error } = input
     ? await api.PUT(roundPath, { params, body: input })
     : await api.DELETE(roundPath, { params });
+  if (!response.ok) return failure(response, error);
+  refresh();
+  return null;
+}
+
+/** Saves a race's card, then returns to its event's form. */
+export async function saveRaceCard(
+  locale: string,
+  eventId: string,
+  competitionId: string,
+  input: RaceCardInput,
+): Promise<Failure> {
+  const api = await apiAsVisitor();
+  const { response, error } = await api.PUT(
+    '/organiser/events/{id}/competitions/{competitionId}/race-card',
+    { ...at(eventId, competitionId), body: input },
+  );
+  if (!response.ok) return failure(response, error);
+  return redirect({ href: `/organiser/events/${eventId}`, locale: known(locale) });
+}
+
+/** Enters or corrects a race's result (null: takes it back) while the race is live. */
+export async function saveRaceResult(
+  eventId: string,
+  competitionId: string,
+  input: RaceResultInput | null,
+): Promise<Failure | null> {
+  const api = await apiAsVisitor();
+  const path = '/organiser/events/{id}/competitions/{competitionId}/race-result' as const;
+  const { response, error } = input
+    ? await api.PUT(path, { ...at(eventId, competitionId), body: input })
+    : await api.DELETE(path, at(eventId, competitionId));
   if (!response.ok) return failure(response, error);
   refresh();
   return null;
