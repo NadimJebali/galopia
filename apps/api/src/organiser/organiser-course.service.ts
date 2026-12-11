@@ -1,6 +1,7 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { checkCourse, loopEnds, toCourse, withCourse } from '../course/course.js';
 import type { Course, CourseInput } from '../course/course.schemas.js';
+import { logChanges } from '../changes/changes.js';
 import { DatabaseService } from '../database/database.service.js';
 
 /** The course and rules of an endurance competition, as its event's organiser edits them. */
@@ -84,6 +85,21 @@ export class OrganiserCourseService {
         else await tx.gate.create({ data: { competitionId, kind: 'CHECKPOINT', distanceKm } });
       }
       await tx.competition.update({ where: { id: competitionId }, data: input.rules });
+      const saved = await tx.competition.findUniqueOrThrow({
+        where: { id: competitionId },
+        include: withCourse,
+      });
+      await logChanges(tx, [
+        {
+          eventId,
+          actorId: organiserId,
+          subject: 'COMPETITION',
+          subjectId: competitionId,
+          action: 'UPDATED',
+          before: toCourse(existing),
+          after: toCourse(saved),
+        },
+      ]);
     });
     return this.get(organiserId, eventId, competitionId);
   }

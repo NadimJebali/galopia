@@ -8,7 +8,8 @@ import type { Standings } from './timing.schemas.js';
 export const withTiming = {
   ...withCourse,
   entries: { where: { status: 'ENTERED' }, include: withNames },
-  records: true,
+  // Corrected and void records are kept, but only what counts makes the standings.
+  records: { where: { void: false, supersededBy: { is: null } } },
 } satisfies Prisma.CompetitionInclude;
 
 export type Timed = Prisma.CompetitionGetPayload<{ include: typeof withTiming }>;

@@ -49,6 +49,15 @@ export const GateRecordInput = z
     result: z.enum(['PASS', 'OUT']).optional(),
     /** RESULT or REINSPECTION OUT: the FEI code. */
     reason: OutReason.optional(),
+    /**
+     * A correction: the id of the record it replaces, which must be the official's own, of the
+     * same horse and kind, and not already corrected. The old record is kept.
+     */
+    supersedes: z.uuid().optional(),
+    /** A correction that cancels the record it supersedes. */
+    void: z.boolean().default(false),
+    /** Why the correction was made. */
+    note: z.string().trim().max(200).optional(),
   })
   .meta({ id: 'GateRecordInput' });
 export type GateRecordInput = z.infer<typeof GateRecordInput>;
@@ -67,8 +76,51 @@ export const RECORD_PROBLEMS = [
   'resultMissing',
   'reasonMissing',
   'presentationLimit', // a third presentation at a vet gate, or a second at the final inspection
+  'supersededUnknown', // the corrected record isn't one of this official's records at this gate
+  'alreadySuperseded', // the corrected record has already been corrected: correct the latest
+  'correctionMismatch', // a correction must keep its record's horse and kind
+  'voidOnlyCorrections', // only a correction can be void
 ] as const;
 export type RecordProblem = (typeof RECORD_PROBLEMS)[number];
+
+/** A stored gate record, with the corrections around it. */
+export const GateRecordView = z
+  .object({
+    id: z.uuid(),
+    gateId: z.uuid(),
+    entryId: z.uuid(),
+    kind: z.enum(GATE_RECORD_KINDS),
+    officialTime: z.iso.datetime(),
+    handTyped: z.boolean(),
+    heartRate: z.int().nullable(),
+    result: z.enum(['PASS', 'OUT']).nullable(),
+    reason: OutReason.nullable(),
+    void: z.boolean(),
+    note: z.string().nullable(),
+    /** The record this one corrects. */
+    supersedesId: z.uuid().nullable(),
+    /** The correction that replaced this record: it no longer counts. */
+    supersededById: z.uuid().nullable(),
+    recordedBy: z.object({ id: z.string(), name: z.string() }),
+    receivedAt: z.iso.datetime(),
+  })
+  .meta({ id: 'GateRecord' });
+export type GateRecordView = z.infer<typeof GateRecordView>;
+export const GateRecordList = z.array(GateRecordView);
+
+/** An organiser's correction of a record: what changes, the rest is kept. */
+export const CorrectionInput = z
+  .object({
+    officialTime: z.iso.datetime().optional(),
+    heartRate: z.int().min(20).max(250).optional(),
+    result: z.enum(['PASS', 'OUT']).optional(),
+    reason: OutReason.optional(),
+    /** Cancels the record: nothing of it counts. */
+    void: z.boolean().default(false),
+    note: z.string().trim().max(200).optional(),
+  })
+  .meta({ id: 'CorrectionInput' });
+export type CorrectionInput = z.infer<typeof CorrectionInput>;
 
 export const GateRecordReceipt = z
   .object({

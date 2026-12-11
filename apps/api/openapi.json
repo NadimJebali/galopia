@@ -1207,6 +1207,105 @@
         ]
       }
     },
+    "/organiser/events/{id}/competitions/{competitionId}/records": {
+      "get": {
+        "operationId": "CompetitionStateController_records",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "competitionId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/GateRecord"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "Every gate record of the competition, corrected ones included, in time order.",
+        "tags": [
+          "CompetitionState"
+        ]
+      }
+    },
+    "/organiser/events/{id}/competitions/{competitionId}/records/{recordId}/correction": {
+      "post": {
+        "operationId": "CompetitionStateController_correct",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "competitionId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "recordId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CorrectionInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GateRecord"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Corrects a gate record while the competition is live: a new record supersedes it, keeping\nwhat isn't sent. 409 if it has been corrected since, or the competition isn't live.",
+        "tags": [
+          "CompetitionState"
+        ]
+      }
+    },
     "/organiser/events/{id}/competitions/{competitionId}/close": {
       "post": {
         "operationId": "CompetitionStateController_close",
@@ -1243,6 +1342,37 @@
         "summary": "Closes a live competition: recording stops and an endurance ride's results become final.",
         "tags": [
           "CompetitionState"
+        ]
+      }
+    },
+    "/admin/competitions/{id}/reopen": {
+      "post": {
+        "operationId": "AdminCompetitionsController_reopen",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompetitionState"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Reopens a closed competition: its results are withdrawn and timing reopens, for corrections\nand records still to come. Logged in the event's change history. 409 unless it is closed.",
+        "tags": [
+          "AdminCompetitions"
         ]
       }
     },
@@ -1355,6 +1485,40 @@
         "summary": "Takes a role from an account; taking one it lacks changes nothing.",
         "tags": [
           "Admin"
+        ]
+      }
+    },
+    "/organiser/events/{id}/changes": {
+      "get": {
+        "operationId": "ChangesController_list",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Change"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "Who changed what in the event, when, with the values before and after; newest first.",
+        "tags": [
+          "Changes"
         ]
       }
     }
@@ -3628,6 +3792,19 @@
               "DSQ_UW",
               "DSQ_HNP"
             ]
+          },
+          "supersedes": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "void": {
+            "default": false,
+            "type": "boolean"
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 200
           }
         },
         "required": [
@@ -3670,7 +3847,11 @@
                     "heartRateMissing",
                     "resultMissing",
                     "reasonMissing",
-                    "presentationLimit"
+                    "presentationLimit",
+                    "supersededUnknown",
+                    "alreadySuperseded",
+                    "correctionMismatch",
+                    "voidOnlyCorrections"
                   ]
                 }
               },
@@ -4139,6 +4320,190 @@
         ],
         "additionalProperties": false
       },
+      "GateRecord": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "gateId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "entryId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "ARRIVAL",
+              "PRESENTATION",
+              "HEART_RATE",
+              "RESULT",
+              "REINSPECTION",
+              "DEPARTURE"
+            ]
+          },
+          "officialTime": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "handTyped": {
+            "type": "boolean"
+          },
+          "heartRate": {
+            "nullable": true,
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "result": {
+            "nullable": true,
+            "type": "string",
+            "enum": [
+              "PASS",
+              "OUT"
+            ]
+          },
+          "reason": {
+            "nullable": true,
+            "type": "string",
+            "enum": [
+              "FTQ_GA",
+              "FTQ_ME",
+              "FTQ_GA_ME",
+              "FTQ_MI",
+              "FTQ_SI_MUSCU",
+              "FTQ_SI_META",
+              "FTQ_CI",
+              "FTQ_SP",
+              "FTQ_OT",
+              "FTQ_FTC",
+              "RET",
+              "DSQ_LP",
+              "DSQ_HA",
+              "DSQ_HYPO",
+              "DSQ_UW",
+              "DSQ_HNP"
+            ]
+          },
+          "void": {
+            "type": "boolean"
+          },
+          "note": {
+            "nullable": true,
+            "type": "string"
+          },
+          "supersedesId": {
+            "nullable": true,
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "supersededById": {
+            "nullable": true,
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "recordedBy": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "name"
+            ],
+            "additionalProperties": false
+          },
+          "receivedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          }
+        },
+        "required": [
+          "id",
+          "gateId",
+          "entryId",
+          "kind",
+          "officialTime",
+          "handTyped",
+          "heartRate",
+          "result",
+          "reason",
+          "void",
+          "note",
+          "supersedesId",
+          "supersededById",
+          "recordedBy",
+          "receivedAt"
+        ],
+        "additionalProperties": false
+      },
+      "CorrectionInput": {
+        "type": "object",
+        "properties": {
+          "officialTime": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "heartRate": {
+            "type": "integer",
+            "minimum": 20,
+            "maximum": 250
+          },
+          "result": {
+            "type": "string",
+            "enum": [
+              "PASS",
+              "OUT"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "FTQ_GA",
+              "FTQ_ME",
+              "FTQ_GA_ME",
+              "FTQ_MI",
+              "FTQ_SI_MUSCU",
+              "FTQ_SI_META",
+              "FTQ_CI",
+              "FTQ_SP",
+              "FTQ_OT",
+              "FTQ_FTC",
+              "RET",
+              "DSQ_LP",
+              "DSQ_HA",
+              "DSQ_HYPO",
+              "DSQ_UW",
+              "DSQ_HNP"
+            ]
+          },
+          "void": {
+            "default": false,
+            "type": "boolean"
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 200
+          }
+        }
+      },
       "AdminUser": {
         "type": "object",
         "properties": {
@@ -4171,6 +4536,83 @@
           "name",
           "contact",
           "roles"
+        ],
+        "additionalProperties": false
+      },
+      "Change": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "actor": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "name"
+            ],
+            "additionalProperties": false
+          },
+          "subject": {
+            "type": "string",
+            "enum": [
+              "EVENT",
+              "COMPETITION",
+              "ENTRY",
+              "GATE_RECORD"
+            ]
+          },
+          "subjectId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "CREATED",
+              "UPDATED",
+              "CORRECTED",
+              "STARTED",
+              "CLOSED",
+              "REOPENED"
+            ]
+          },
+          "before": {
+            "nullable": true,
+            "type": "object",
+            "additionalProperties": {}
+          },
+          "after": {
+            "nullable": true,
+            "type": "object",
+            "additionalProperties": {}
+          }
+        },
+        "required": [
+          "id",
+          "at",
+          "actor",
+          "subject",
+          "subjectId",
+          "action",
+          "before",
+          "after"
         ],
         "additionalProperties": false
       }

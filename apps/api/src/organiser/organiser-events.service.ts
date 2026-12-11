@@ -1,6 +1,7 @@
 import type { Competition, Event as EventRow, Prisma } from '@galopia/db';
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { randomBytes } from 'node:crypto';
+import { logChanges } from '../changes/changes.js';
 import { DatabaseService } from '../database/database.service.js';
 import { toTunisDate, toTunisLocal, tunisDay, tunisTime } from '../tunis-time.js';
 import type { EventInput, OrganiserEvent } from './organiser.schemas.js';
@@ -111,17 +112,31 @@ export class OrganiserEventsService {
   }
 
   async create(organiserId: string, input: EventInput): Promise<OrganiserEvent> {
-    const row = await this.db.client.event.create({
-      data: {
-        ...eventColumns(input),
-        slug: `${slugify(input.name.en) || 'event'}-${randomBytes(3).toString('hex')}`,
-        status: 'ENTRIES_OPEN',
-        organiser: { connect: { id: organiserId } },
-        competitions: { create: input.competitions.map(competitionColumns) },
-      },
-      include: withCompetitions,
+    return this.db.client.$transaction(async (tx) => {
+      const event = toOrganiserEvent(
+        await tx.event.create({
+          data: {
+            ...eventColumns(input),
+            slug: `${slugify(input.name.en) || 'event'}-${randomBytes(3).toString('hex')}`,
+            status: 'ENTRIES_OPEN',
+            organiser: { connect: { id: organiserId } },
+            competitions: { create: input.competitions.map(competitionColumns) },
+          },
+          include: withCompetitions,
+        }),
+      );
+      await logChanges(tx, [
+        {
+          eventId: event.id,
+          actorId: organiserId,
+          subject: 'EVENT',
+          subjectId: event.id,
+          action: 'CREATED',
+          after: event,
+        },
+      ]);
+      return event;
     });
-    return toOrganiserEvent(row);
   }
 
   /**
@@ -139,20 +154,38 @@ export class OrganiserEventsService {
       throw new BadRequestException('A competition with timing records can’t be removed');
     }
 
-    await this.db.client.$transaction([
-      this.db.client.competition.deleteMany({ where: { eventId: id, id: { notIn: kept } } }),
-      ...input.competitions.map((c, position) =>
-        c.id && known.has(c.id)
-          ? this.db.client.competition.update({
-              where: { id: c.id },
-              data: competitionColumns(c, position),
-            })
-          : this.db.client.competition.create({
-              data: { ...competitionColumns(c, position), eventId: id },
-            }),
-      ),
-      this.db.client.event.update({ where: { id }, data: eventColumns(input) }),
-    ]);
-    return this.get(organiserId, id);
+    return this.db.client.$transaction(async (tx) => {
+      await tx.competition.deleteMany({ where: { eventId: id, id: { notIn: kept } } });
+      for (const [position, c] of input.competitions.entries()) {
+        if (c.id && known.has(c.id))
+          await tx.competition.update({
+            where: { id: c.id },
+            data: competitionColumns(c, position),
+          });
+        else
+          await tx.competition.create({
+            data: { ...competitionColumns(c, position), eventId: id },
+          });
+      }
+      const event = toOrganiserEvent(
+        await tx.event.update({
+          where: { id },
+          data: eventColumns(input),
+          include: withCompetitions,
+        }),
+      );
+      await logChanges(tx, [
+        {
+          eventId: id,
+          actorId: organiserId,
+          subject: 'EVENT',
+          subjectId: id,
+          action: 'UPDATED',
+          before: existing,
+          after: event,
+        },
+      ]);
+      return event;
+    });
   }
 }

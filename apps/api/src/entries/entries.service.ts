@@ -1,5 +1,6 @@
 import { nameKey, Prisma, type Discipline, type LocalizedText } from '@galopia/db';
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { logChanges } from '../changes/changes.js';
 import { conflict } from '../database/conflict.js';
 import { DatabaseService } from '../database/database.service.js';
 import type {
@@ -74,7 +75,7 @@ export class EntriesService {
       select: { id: true, discipline: true },
     });
     if (!competition) throw new NotFoundException('No such competition among your events');
-    return competition;
+    return { ...competition, eventId, organiserId };
   }
 
   async list(organiserId: string, eventId: string, competitionId: string): Promise<Entry[]> {
@@ -139,12 +140,28 @@ export class EntriesService {
     await this.competition(organiserId, eventId, competitionId);
     const entry = await this.db.client.entry.findFirst({ where: { id: entryId, competitionId } });
     if (!entry) throw new NotFoundException('No such entry');
+    const before = await this.one(entryId);
     try {
-      await this.db.client.entry.update({ where: { id: entryId }, data: change });
+      return await this.db.client.$transaction(async (tx) => {
+        const after = toEntry(
+          await tx.entry.update({ where: { id: entryId }, data: change, include: withNames }),
+        );
+        await logChanges(tx, [
+          {
+            eventId,
+            actorId: organiserId,
+            subject: 'ENTRY',
+            subjectId: entryId,
+            action: 'UPDATED',
+            before,
+            after,
+          },
+        ]);
+        return after;
+      });
     } catch (error) {
       throw conflict(error, `Bib ${change.bib} is already taken in this competition`);
     }
-    return this.one(entryId);
   }
 
   private async one(id: string): Promise<Entry> {
@@ -157,13 +174,25 @@ export class EntriesService {
 
   /** Plans inside a transaction (so the checks see what is saved), then saves every row. */
   private async save(
-    competition: { id: string; discipline: Discipline },
+    competition: { id: string; discipline: Discipline; eventId: string; organiserId: string },
     planned: (tx: Db) => Promise<Plan[]>,
   ) {
     try {
       return await this.db.client.$transaction(async (tx) => {
         const ids: string[] = [];
         for (const row of await planned(tx)) ids.push(await saveRow(tx, competition, row));
+        const saved = await tx.entry.findMany({ where: { id: { in: ids } }, include: withNames });
+        await logChanges(
+          tx,
+          saved.map((e) => ({
+            eventId: competition.eventId,
+            actorId: competition.organiserId,
+            subject: 'ENTRY' as const,
+            subjectId: e.id,
+            action: 'CREATED' as const,
+            after: toEntry(e),
+          })),
+        );
         return ids;
       });
     } catch (error) {
