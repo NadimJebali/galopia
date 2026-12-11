@@ -16,7 +16,8 @@
     "signOut": "Sign out",
     "organiserArea": "Organiser area",
     "admin": "Admin",
-    "officialArea": "Your gates"
+    "officialArea": "Your gates",
+    "account": "My Galopia"
   },
   "calendar": {
     "title": "Calendar",
@@ -46,7 +47,10 @@
     "noMatchHint": "Try another governorate, discipline or status.",
     "noResults": "No results yet.",
     "results": "Recent results",
-    "winner": "Won by {horse} · {rider}"
+    "winner": "Won by {horse} · {rider}",
+    "following": "Following",
+    "entered": "{names} {count, plural, one {is} other {are}} entered",
+    "followedEvent": "You follow this event"
   },
   "event": {
     "discipline": {
@@ -1165,5 +1169,29 @@
       "DISQUALIFIED": "Disqualified",
       "NON_RUNNER": "Non-runner"
     }
+  },
+  "follow": {
+    "follow": "Follow",
+    "following": "Following",
+    "unfollow": "Unfollow",
+    "unfollowLabel": "Unfollow {name}",
+    "failed": "That didn’t save. Try again.",
+    "limit": "You follow 500 events, horses and riders already: unfollow some on My Galopia first."
+  },
+  "account": {
+    "title": "My Galopia",
+    "loading": "Loading…",
+    "unavailable": "Your follows can’t be shown right now. Try again soon.",
+    "following": "Following",
+    "followingHint": "The events, horses and riders you follow. The calendar can show just these, under Following.",
+    "events": "Events",
+    "horses": "Horses",
+    "riders": "Riders",
+    "noEvents": "You don’t follow any events yet.",
+    "noHorses": "You don’t follow any horses yet.",
+    "noRiders": "You don’t follow any riders yet.",
+    "browseEvents": "Find events on the calendar",
+    "browseHorses": "Browse horses",
+    "browseRiders": "Browse riders"
   }
 }

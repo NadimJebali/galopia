@@ -9,6 +9,7 @@ import { JumpingResults, type JumpingQuery } from '@/components/jumping/jumping-
 import { LiveStandings } from '@/components/live/live-standings';
 import { RaceCard } from '@/components/racing/race-card';
 import { RaceResult } from '@/components/racing/race-result';
+import { Follow } from '@/components/follow/follow';
 import { Link } from '@/i18n/navigation';
 import type { Locale } from '@/i18n/routing';
 import { api, type EventDetail } from '@/lib/api/client';
@@ -84,6 +85,9 @@ async function Event({ params, searchParams }: Props) {
           <p className="text-[13.5px] text-muted-foreground italic">{t('sample')}</p>
         )}
         {event.description[locale] && <p className="max-w-3xl pt-1">{event.description[locale]}</p>}
+        <div className="pt-1">
+          <Follow kind="event" id={event.id} path={`/events/${event.slug}`} />
+        </div>
       </header>
 
       <nav

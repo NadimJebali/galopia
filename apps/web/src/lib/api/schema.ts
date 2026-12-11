@@ -636,6 +636,59 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/me/follows": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Everything the account follows. */
+        get: operations["FollowsController_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/follows/{kind}/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Whether the account follows an event, horse or rider. */
+        get: operations["FollowsController_state"];
+        /** Follows an event, horse or rider: 404 if there is none, 409 past the limit. */
+        put: operations["FollowsController_follow"];
+        post?: never;
+        /** Stops following; nothing happens if it wasn't followed. */
+        delete: operations["FollowsController_unfollow"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/calendar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The calendar's events that the account follows, or where what it follows is entered. */
+        get: operations["FollowsController_calendar"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/users": {
         parameters: {
             query?: never;
@@ -1561,6 +1614,42 @@ export interface components {
                 lengths?: number;
                 time?: number;
             }[];
+        };
+        Following: {
+            events: components["schemas"]["Event"][];
+            horses: components["schemas"]["HorseSummary"][];
+            riders: components["schemas"]["RiderSummary"][];
+        };
+        FollowState: {
+            following: boolean;
+        };
+        FollowedEvent: {
+            /** Format: uuid */
+            id: string;
+            slug: string;
+            name: components["schemas"]["LocalizedText"];
+            venue: components["schemas"]["LocalizedText"];
+            governorate: string;
+            /** @enum {string} */
+            discipline: "ENDURANCE" | "SHOW_JUMPING" | "RACING";
+            level: components["schemas"]["LocalizedText"];
+            detail: components["schemas"]["LocalizedText"];
+            /** Format: date-time */
+            startsAt: string;
+            /** Format: date-time */
+            endsAt: string | null;
+            /** @enum {string} */
+            status: "ENTRIES_OPEN" | "START_LISTS_OUT" | "LIVE" | "FINISHED";
+            isSample: boolean;
+            winner: {
+                horse: components["schemas"]["LocalizedText"];
+                rider: components["schemas"]["LocalizedText"];
+            } | null;
+            because: {
+                event: boolean;
+                horses: components["schemas"]["LocalizedText"][];
+                riders: components["schemas"]["LocalizedText"][];
+            };
         };
         AdminUser: {
             id: string;
@@ -2606,6 +2695,115 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    FollowsController_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Following"];
+                };
+            };
+        };
+    };
+    FollowsController_state: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kind: "event" | "horse" | "rider";
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FollowState"];
+                };
+            };
+        };
+    };
+    FollowsController_follow: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kind: "event" | "horse" | "rider";
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FollowState"];
+                };
+            };
+        };
+    };
+    FollowsController_unfollow: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kind: "event" | "horse" | "rider";
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    FollowsController_calendar: {
+        parameters: {
+            query: {
+                from: string;
+                to: string;
+                discipline?: "ENDURANCE" | "SHOW_JUMPING" | "RACING";
+                governorate?: string;
+                status?: ("ENTRIES_OPEN" | "START_LISTS_OUT" | "LIVE" | "FINISHED") | ("ENTRIES_OPEN" | "START_LISTS_OUT" | "LIVE" | "FINISHED")[];
+                order?: "asc" | "desc";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FollowedEvent"][];
+                };
             };
         };
     };

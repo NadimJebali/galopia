@@ -5,6 +5,7 @@ import { connection } from 'next/server';
 import { Suspense } from 'react';
 import { DisciplineTag } from '@/components/event-labels';
 import { Breadcrumb, Fact, HistoryTable } from '@/components/profile';
+import { Follow } from '@/components/follow/follow';
 import { Link } from '@/i18n/navigation';
 import type { Locale } from '@/i18n/routing';
 import { api } from '@/lib/api/client';
@@ -51,6 +52,9 @@ async function Horse({ params }: Pick<Props, 'params'>) {
         {horse.isSample && (
           <p className="text-[13.5px] text-muted-foreground italic">{t('sample')}</p>
         )}
+        <div className="pt-1">
+          <Follow kind="horse" id={horse.id} path={`/horses/${horse.id}`} />
+        </div>
       </header>
 
       <section aria-labelledby="facts" className="rounded-[10px] border bg-card p-5">

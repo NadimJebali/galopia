@@ -1848,6 +1848,258 @@
         ]
       }
     },
+    "/me/follows": {
+      "get": {
+        "operationId": "FollowsController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Following"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Everything the account follows.",
+        "tags": [
+          "Follows"
+        ]
+      }
+    },
+    "/me/follows/{kind}/{id}": {
+      "get": {
+        "operationId": "FollowsController_state",
+        "parameters": [
+          {
+            "name": "kind",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "event",
+                "horse",
+                "rider"
+              ]
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FollowState"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Whether the account follows an event, horse or rider.",
+        "tags": [
+          "Follows"
+        ]
+      },
+      "put": {
+        "operationId": "FollowsController_follow",
+        "parameters": [
+          {
+            "name": "kind",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "event",
+                "horse",
+                "rider"
+              ]
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FollowState"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Follows an event, horse or rider: 404 if there is none, 409 past the limit.",
+        "tags": [
+          "Follows"
+        ]
+      },
+      "delete": {
+        "operationId": "FollowsController_unfollow",
+        "parameters": [
+          {
+            "name": "kind",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "event",
+                "horse",
+                "rider"
+              ]
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "summary": "Stops following; nothing happens if it wasn't followed.",
+        "tags": [
+          "Follows"
+        ]
+      }
+    },
+    "/me/calendar": {
+      "get": {
+        "operationId": "FollowsController_calendar",
+        "parameters": [
+          {
+            "name": "from",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+            }
+          },
+          {
+            "name": "to",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+            }
+          },
+          {
+            "name": "discipline",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "ENDURANCE",
+                "SHOW_JUMPING",
+                "RACING"
+              ]
+            }
+          },
+          {
+            "name": "governorate",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "enum": [
+                    "ENTRIES_OPEN",
+                    "START_LISTS_OUT",
+                    "LIVE",
+                    "FINISHED"
+                  ]
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "ENTRIES_OPEN",
+                      "START_LISTS_OUT",
+                      "LIVE",
+                      "FINISHED"
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "order",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/FollowedEvent"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "The calendar's events that the account follows, or where what it follows is entered.",
+        "tags": [
+          "Follows"
+        ]
+      }
+    },
     "/admin/users": {
       "get": {
         "operationId": "AdminController_search",
@@ -6120,6 +6372,166 @@
         "required": [
           "runners"
         ]
+      },
+      "Following": {
+        "type": "object",
+        "properties": {
+          "events": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Event"
+            }
+          },
+          "horses": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HorseSummary"
+            }
+          },
+          "riders": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RiderSummary"
+            }
+          }
+        },
+        "required": [
+          "events",
+          "horses",
+          "riders"
+        ],
+        "additionalProperties": false
+      },
+      "FollowState": {
+        "type": "object",
+        "properties": {
+          "following": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "following"
+        ],
+        "additionalProperties": false
+      },
+      "FollowedEvent": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "name": {
+            "$ref": "#/components/schemas/LocalizedText"
+          },
+          "venue": {
+            "$ref": "#/components/schemas/LocalizedText"
+          },
+          "governorate": {
+            "type": "string"
+          },
+          "discipline": {
+            "type": "string",
+            "enum": [
+              "ENDURANCE",
+              "SHOW_JUMPING",
+              "RACING"
+            ]
+          },
+          "level": {
+            "$ref": "#/components/schemas/LocalizedText"
+          },
+          "detail": {
+            "$ref": "#/components/schemas/LocalizedText"
+          },
+          "startsAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "endsAt": {
+            "nullable": true,
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ENTRIES_OPEN",
+              "START_LISTS_OUT",
+              "LIVE",
+              "FINISHED"
+            ]
+          },
+          "isSample": {
+            "type": "boolean"
+          },
+          "winner": {
+            "nullable": true,
+            "type": "object",
+            "properties": {
+              "horse": {
+                "$ref": "#/components/schemas/LocalizedText"
+              },
+              "rider": {
+                "$ref": "#/components/schemas/LocalizedText"
+              }
+            },
+            "required": [
+              "horse",
+              "rider"
+            ],
+            "additionalProperties": false
+          },
+          "because": {
+            "type": "object",
+            "properties": {
+              "event": {
+                "type": "boolean"
+              },
+              "horses": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/LocalizedText"
+                }
+              },
+              "riders": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/LocalizedText"
+                }
+              }
+            },
+            "required": [
+              "event",
+              "horses",
+              "riders"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "name",
+          "venue",
+          "governorate",
+          "discipline",
+          "level",
+          "detail",
+          "startsAt",
+          "endsAt",
+          "status",
+          "isSample",
+          "winner",
+          "because"
+        ],
+        "additionalProperties": false
       },
       "AdminUser": {
         "type": "object",

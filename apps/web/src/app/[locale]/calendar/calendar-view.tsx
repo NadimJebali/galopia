@@ -1,10 +1,11 @@
-import { MapPin, Medal, X } from 'lucide-react';
+import { Heart, MapPin, Medal, X } from 'lucide-react';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { connection } from 'next/server';
 import { DisciplineTag, DISCIPLINE_COLOUR, StatusChip } from '@/components/event-labels';
 import { QuerySelect } from '@/components/query-select';
 import { Link } from '@/i18n/navigation';
-import { api, type ApiEvent } from '@/lib/api/client';
+import { api, apiAsVisitor, type ApiEvent, type FollowedEvent } from '@/lib/api/client';
+import { getSessionUser } from '@/lib/api/session';
 import { addDays, formatDate, tunisDay } from '@/lib/dates';
 import { GOVERNORATES } from '@/lib/governorates';
 import { cn } from '@/lib/utils';
@@ -25,21 +26,29 @@ export async function CalendarView({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   await connection(); // "today" and the list are per request
-  const filters = parseFilters(await searchParams, GOVERNORATES);
-  const [t, locale] = await Promise.all([
+  const [parsed, t, locale, user] = await Promise.all([
+    searchParams.then((params) => parseFilters(params, GOVERNORATES)),
     getTranslations('calendar'),
     getLocale() as Promise<Locale>,
+    getSessionUser(),
   ]);
+  // Following is for signed-in visitors; a shared link to it shows a signed-out one everything.
+  const filters =
+    parsed.status === 'following' && !user ? { ...parsed, status: undefined } : parsed;
+  const following = filters.status === 'following';
   const today = tunisDay();
   const results = filters.tab === 'results';
 
-  const events = await listEvents({
+  const events = await listEvents(following, {
     ...(results
       ? { from: addDays(today, -RESULTS_DAYS), to: today, status: ['FINISHED'], order: 'desc' }
       : {
           from: today,
           to: addDays(today, HORIZON_DAYS),
-          status: filters.status ? [STATUSES[filters.status]] : UPCOMING_STATUSES,
+          status:
+            filters.status && filters.status !== 'following'
+              ? [STATUSES[filters.status]]
+              : UPCOMING_STATUSES,
         }),
     discipline: filters.discipline && DISCIPLINES[filters.discipline],
     governorate: filters.governorate,
@@ -50,7 +59,7 @@ export async function CalendarView({
     <>
       <Tabs filters={filters} />
       <div className="grid items-start gap-[18px] lg:grid-cols-[260px_minmax(0,1fr)]">
-        <FilterRail filters={filters} />
+        <FilterRail filters={filters} signedIn={user !== null} />
         <div className="min-w-0">
           {events === null ? (
             <p className="rounded-[10px] border bg-card p-6">{t('unavailable')}</p>
@@ -90,9 +99,15 @@ type ListQuery = {
   governorate?: string;
 };
 
-async function listEvents(query: ListQuery): Promise<ApiEvent[] | null> {
+/** The calendar's events, or those the signed-in visitor follows, with why each is there. */
+async function listEvents(
+  following: boolean,
+  query: ListQuery,
+): Promise<(ApiEvent | FollowedEvent)[] | null> {
   try {
-    const { data } = await api.GET('/events', { params: { query } });
+    const { data } = following
+      ? await (await apiAsVisitor()).GET('/me/calendar', { params: { query } })
+      : await api.GET('/events', { params: { query } });
     return data ?? null;
   } catch {
     return null; // API unreachable
@@ -124,7 +139,7 @@ async function Tabs({ filters }: { filters: Filters }) {
   );
 }
 
-async function FilterRail({ filters }: { filters: Filters }) {
+async function FilterRail({ filters, signedIn }: { filters: Filters; signedIn: boolean }) {
   const [t, te, g] = await Promise.all([
     getTranslations('calendar'),
     getTranslations('event.discipline'),
@@ -203,6 +218,16 @@ async function FilterRail({ filters }: { filters: Filters }) {
               filters.status === 'entries-open',
               'entries-open',
             )}
+            {signedIn &&
+              option(
+                <>
+                  <Heart aria-hidden="true" className="size-3.5" />
+                  {t('following')}
+                </>,
+                { status: 'following' },
+                filters.status === 'following',
+                'following',
+              )}
           </div>
         </fieldset>
       )}
@@ -284,7 +309,7 @@ async function Months({
   today,
   locale,
 }: {
-  events: ApiEvent[];
+  events: (ApiEvent | FollowedEvent)[];
   today: string;
   locale: Locale;
 }) {
@@ -317,7 +342,7 @@ async function Months({
   );
 }
 
-async function EventRow({ event, locale }: { event: ApiEvent; locale: Locale }) {
+async function EventRow({ event, locale }: { event: ApiEvent | FollowedEvent; locale: Locale }) {
   const [g, t] = await Promise.all([getTranslations('governorates'), getTranslations('calendar')]);
   const live = event.status === 'LIVE';
   return (
@@ -366,6 +391,7 @@ async function EventRow({ event, locale }: { event: ApiEvent; locale: Locale }) 
             })}
           </span>
         </p>
+        {'because' in event && <Because because={event.because} locale={locale} />}
       </div>
       <div className="grid justify-items-end gap-1.5 max-sm:col-start-2 max-sm:justify-items-start">
         <StatusChip status={event.status} />
@@ -377,5 +403,24 @@ async function EventRow({ event, locale }: { event: ApiEvent; locale: Locale }) 
         )}
       </div>
     </article>
+  );
+}
+
+/** Why an event is on the calendar of what the visitor follows. */
+async function Because({ because, locale }: { because: FollowedEvent['because']; locale: Locale }) {
+  const t = await getTranslations('calendar');
+  const names = [...because.horses, ...because.riders].map((name) => name[locale]);
+  return (
+    <p className="mt-1 flex items-center gap-1.5 text-[13.5px] font-semibold">
+      <Heart aria-hidden="true" className="size-3.5 shrink-0 fill-current text-primary" />
+      <span>
+        {names.length > 0
+          ? t('entered', {
+              names: new Intl.ListFormat(locale, { type: 'conjunction' }).format(names),
+              count: names.length,
+            })
+          : t('followedEvent')}
+      </span>
+    </p>
   );
 }

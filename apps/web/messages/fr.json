@@ -16,7 +16,8 @@
     "signOut": "Se déconnecter",
     "organiserArea": "Espace organisateur",
     "admin": "Administration",
-    "officialArea": "Vos postes"
+    "officialArea": "Vos postes",
+    "account": "Mon Galopia"
   },
   "calendar": {
     "title": "Calendrier",
@@ -46,7 +47,10 @@
     "noMatchHint": "Essayez un autre gouvernorat, une autre discipline ou un autre statut.",
     "noResults": "Pas encore de résultats.",
     "results": "Résultats récents",
-    "winner": "Vainqueur : {horse} · {rider}"
+    "winner": "Vainqueur : {horse} · {rider}",
+    "following": "Suivis",
+    "entered": "{names} {count, plural, one {est engagé} other {sont engagés}}",
+    "followedEvent": "Vous suivez cet événement"
   },
   "event": {
     "discipline": {
@@ -1165,5 +1169,29 @@
       "DISQUALIFIED": "Disqualifié",
       "NON_RUNNER": "Non-partant"
     }
+  },
+  "follow": {
+    "follow": "Suivre",
+    "following": "Suivi",
+    "unfollow": "Ne plus suivre",
+    "unfollowLabel": "Ne plus suivre {name}",
+    "failed": "L’enregistrement a échoué. Réessayez.",
+    "limit": "Vous suivez déjà 500 événements, chevaux et cavaliers : cessez d’en suivre quelques-uns dans Mon Galopia."
+  },
+  "account": {
+    "title": "Mon Galopia",
+    "loading": "Chargement…",
+    "unavailable": "Vos suivis ne peuvent pas être affichés pour le moment. Réessayez bientôt.",
+    "following": "Suivis",
+    "followingHint": "Les événements, chevaux et cavaliers que vous suivez. Le calendrier peut n’afficher qu’eux, avec Suivis.",
+    "events": "Événements",
+    "horses": "Chevaux",
+    "riders": "Cavaliers",
+    "noEvents": "Vous ne suivez encore aucun événement.",
+    "noHorses": "Vous ne suivez encore aucun cheval.",
+    "noRiders": "Vous ne suivez encore aucun cavalier.",
+    "browseEvents": "Trouver des événements dans le calendrier",
+    "browseHorses": "Parcourir les chevaux",
+    "browseRiders": "Parcourir les cavaliers"
   }
 }
