@@ -2,41 +2,66 @@ import type { Discipline, LocalizedText, Prisma } from '@galopia/db';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { DatabaseService } from '../database/database.service.js';
 import { history, toHistoryItem } from './history.js';
-import { nameMatches, thisYear } from './profiles.js';
+import { namePage, nameMatches, thisYear } from './profiles.js';
 import type { RiderProfile, RiderSummary, RidersQuery } from './profiles.schemas.js';
 
 export const riderForSummary = {
   club: { select: { id: true, name: true } },
-  entries: { select: { competition: { select: { discipline: true } } } },
 } satisfies Prisma.RiderInclude;
+type RiderRow = Prisma.RiderGetPayload<{ include: typeof riderForSummary }>;
 const DISCIPLINE_ORDER: Discipline[] = ['ENDURANCE', 'SHOW_JUMPING', 'RACING'];
 
-export function toRiderSummary(
-  rider: Prisma.RiderGetPayload<{ include: typeof riderForSummary }>,
-): RiderSummary {
-  const disciplines = new Set(rider.entries.map((e) => e.competition.discipline));
-  return {
-    id: rider.id,
-    name: rider.name as LocalizedText,
-    club: rider.club ? { id: rider.club.id, name: rider.club.name as LocalizedText } : null,
-    governorate: rider.governorate,
-    disciplines: DISCIPLINE_ORDER.filter((d) => disciplines.has(d)),
-    entries: rider.entries.length,
-    isSample: rider.isSample,
-  };
+/**
+ * Riders' summaries, in the order given. Their disciplines and entries are counted in the
+ * database, in one query, rather than by loading every entry.
+ */
+export async function riderSummaries(
+  db: DatabaseService['client'],
+  riders: RiderRow[],
+): Promise<RiderSummary[]> {
+  const ids = riders.map((r) => r.id);
+  const counts = ids.length
+    ? await db.$queryRaw<{ riderId: string; entries: number; disciplines: Discipline[] }[]>`
+        SELECT e."riderId", count(*)::int AS entries,
+               array_agg(DISTINCT c.discipline::text) AS disciplines
+        FROM "Entry" e JOIN "Competition" c ON c.id = e."competitionId"
+        WHERE e."riderId" = ANY(${ids}::uuid[])
+        GROUP BY e."riderId"`
+    : [];
+  const byRider = new Map(counts.map((c) => [c.riderId, c]));
+  return riders.map((rider) => {
+    const count = byRider.get(rider.id);
+    return {
+      id: rider.id,
+      name: rider.name as LocalizedText,
+      club: rider.club ? { id: rider.club.id, name: rider.club.name as LocalizedText } : null,
+      governorate: rider.governorate,
+      disciplines: DISCIPLINE_ORDER.filter((d) => count?.disciplines.includes(d)),
+      entries: count?.entries ?? 0,
+      isSample: rider.isSample,
+    };
+  });
 }
 
 @Injectable()
 export class RidersService {
   constructor(private readonly db: DatabaseService) {}
 
-  async list({ q, club }: RidersQuery): Promise<RiderSummary[]> {
+  /** A page of riders by name, filtered by club. */
+  async list({ q, club, ...paging }: RidersQuery) {
     const riders = await this.db.client.rider.findMany({
       where: { ...nameMatches(q), clubId: club },
-      include: riderForSummary,
-      orderBy: { nameKey: 'asc' },
+      select: { id: true, name: true },
     });
-    return riders.map(toRiderSummary);
+    return namePage(riders, paging, async (ids) =>
+      riderSummaries(
+        this.db.client,
+        await this.db.client.rider.findMany({
+          where: { id: { in: ids } },
+          include: riderForSummary,
+        }),
+      ),
+    );
   }
 
   async get(id: string): Promise<RiderProfile> {
@@ -62,8 +87,9 @@ export class RidersService {
         age: horse.bornYear === null ? null : thisYear() - horse.bornYear,
       });
     }
+    const [summary] = await riderSummaries(this.db.client, [rider]);
     return {
-      ...toRiderSummary(rider),
+      ...summary!,
       licence: rider.licence,
       feiId: rider.feiId,
       bornYear: rider.bornYear,

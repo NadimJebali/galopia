@@ -178,10 +178,9 @@ describe('change history', () => {
       .expect(200);
     await r.close().expect(200);
 
-    const { body: changes } = await api()
-      .get(`${event}/changes`)
-      .set('Cookie', r.organiser.cookie)
-      .expect(200);
+    const {
+      body: { items: changes },
+    } = await api().get(`${event}/changes`).set('Cookie', r.organiser.cookie).expect(200);
     type Change = {
       at: string;
       actor: { name: string };
@@ -260,7 +259,9 @@ describe('reopening', () => {
     // Only a closed competition can be reopened.
     await api().post(reopen).set('Cookie', admin.cookie).expect(409);
 
-    const { body: changes } = await api()
+    const {
+      body: { items: changes },
+    } = await api()
       .get(`/organiser/events/${r.eventId}/changes`)
       .set('Cookie', r.organiser.cookie)
       .expect(200);

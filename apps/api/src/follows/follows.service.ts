@@ -4,7 +4,7 @@ import { DatabaseService } from '../database/database.service.js';
 import type { EventsQuery } from '../events/events.schemas.js';
 import { EventsService, toEvent, withWinner } from '../events/events.service.js';
 import { horseForSummary, toHorseSummary } from '../profiles/horses.service.js';
-import { riderForSummary, toRiderSummary } from '../profiles/riders.service.js';
+import { riderForSummary, riderSummaries } from '../profiles/riders.service.js';
 import {
   FOLLOW_LIMIT,
   type FollowedEvent,
@@ -83,10 +83,10 @@ export class FollowsService {
         .flatMap((f) => (f.horse ? [f.horse] : []))
         .sort(byName)
         .map(toHorseSummary),
-      riders: follows
-        .flatMap((f) => (f.rider ? [f.rider] : []))
-        .sort(byName)
-        .map(toRiderSummary),
+      riders: await riderSummaries(
+        this.db.client,
+        follows.flatMap((f) => (f.rider ? [f.rider] : [])).sort(byName),
+      ),
     };
   }
 

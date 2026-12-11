@@ -19,7 +19,29 @@ const Colour = z.enum(['GREY', 'BAY', 'DARK_BAY', 'CHESTNUT', 'BLACK']);
 /** Age bands of the horses list, in years (a horse ages on 1 January). */
 export const AGE_BANDS = { '4-7': [4, 7], '8-11': [8, 11], '12-plus': [12, 99] } as const;
 
+/** A page of a long list: where it starts, how long it is, and the language its names sort in. */
+const Paging = {
+  /** The names' language, for their order: names sort as they read in it. */
+  lang: z.enum(['en', 'fr', 'ar']).optional(),
+  /** How many come before this page (the previous page's `next`). */
+  offset: z.coerce.number().int().min(0).optional(),
+  /** How many on the page: 30 unless asked, at most 100. */
+  limit: z.coerce.number().int().min(1).max(100).optional(),
+};
+
+/** A page of a list, with how many there are in all and where the next page starts. */
+const pageOf = <T extends z.ZodType>(item: T, id: string) =>
+  z
+    .object({
+      items: z.array(item),
+      total: z.number().int(),
+      /** The next page's offset; null on the last page. */
+      next: z.number().int().nullable(),
+    })
+    .meta({ id });
+
 export const HorsesQuery = z.object({
+  ...Paging,
   /** Part of the name, in Latin letters (case and accents ignored) or Arabic. */
   q: z.string().trim().max(100).optional(),
   discipline: Discipline.optional(),
@@ -50,7 +72,7 @@ export const HorseSummary = z
   })
   .meta({ id: 'HorseSummary' });
 export type HorseSummary = z.infer<typeof HorseSummary>;
-export const HorseList = z.array(HorseSummary);
+export const HorsePage = pageOf(HorseSummary, 'HorsePage');
 
 /** One competition a horse or rider was entered in, with its result once final. */
 export const HistoryItem = z
@@ -118,6 +140,7 @@ export const Club = z.object({ id: z.uuid(), name: LocalizedText }).meta({ id: '
 export const ClubList = z.array(Club);
 
 export const RidersQuery = z.object({
+  ...Paging,
   /** Part of the name, in Latin letters (case and accents ignored) or Arabic. */
   q: z.string().trim().max(100).optional(),
   club: z.uuid().optional(),
@@ -137,7 +160,7 @@ export const RiderSummary = z
   })
   .meta({ id: 'RiderSummary' });
 export type RiderSummary = z.infer<typeof RiderSummary>;
-export const RiderList = z.array(RiderSummary);
+export const RiderPage = pageOf(RiderSummary, 'RiderPage');
 
 export const RiderProfile = RiderSummary.extend({
   licence: z.string().nullable(),

@@ -324,7 +324,10 @@
         "GATE_RECORD": {
           "CORRECTED": "Relevé corrigé"
         }
-      }
+      },
+      "older": "Modifications plus anciennes",
+      "newest": "Modifications les plus récentes",
+      "pageNote": "Les 100 dernières modifications sont affichées à la fois."
     },
     "arena": {
       "link": "Plan du parcours",
@@ -766,7 +769,8 @@
     "noMatchHint": "Vérifiez l’orthographe, ou retirez un filtre pour élargir la recherche.",
     "empty": "Aucun cheval sur Galopia pour l’instant. Ils arrivent avec les listes d’engagés des organisateurs.",
     "unavailable": "Les chevaux ne peuvent pas être chargés pour le moment. Veuillez réessayer.",
-    "sample": "Chevaux et cavaliers d’exemple, inventés pour la démonstration."
+    "sample": "Chevaux et cavaliers d’exemple, inventés pour la démonstration.",
+    "more": "Afficher plus de chevaux"
   },
   "riders": {
     "title": "Cavaliers",
@@ -788,7 +792,8 @@
     "disciplines": "Disciplines",
     "governorate": "Gouvernorat",
     "competitions": "Épreuves",
-    "sample": "Chevaux et cavaliers d’exemple, inventés pour la démonstration."
+    "sample": "Chevaux et cavaliers d’exemple, inventés pour la démonstration.",
+    "more": "Afficher plus de cavaliers"
   },
   "profile": {
     "breadcrumb": "Fil d’Ariane",
@@ -1193,5 +1198,9 @@
     "browseEvents": "Trouver des événements dans le calendrier",
     "browseHorses": "Parcourir les chevaux",
     "browseRiders": "Parcourir les cavaliers"
+  },
+  "lists": {
+    "shown": "{shown} affichés sur {total}",
+    "failed": "La suite n’a pas pu être chargée. Réessayez."
   }
 }

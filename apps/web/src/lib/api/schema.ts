@@ -185,7 +185,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Horses by name, filtered by discipline, age band and governorate. */
+        /** A page of horses by name, filtered by discipline, age band and governorate. */
         get: operations["HorsesController_list"];
         put?: never;
         post?: never;
@@ -219,7 +219,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Riders by name, filtered by club. */
+        /** A page of riders by name, filtered by club. */
         get: operations["RidersController_list"];
         put?: never;
         post?: never;
@@ -1009,6 +1009,11 @@ export interface components {
             /** @enum {string} */
             status?: "ENTERED" | "WITHDRAWN";
         };
+        HorsePage: {
+            items: components["schemas"]["HorseSummary"][];
+            total: number;
+            next: number | null;
+        };
         HorseSummary: {
             /** Format: uuid */
             id: string;
@@ -1119,6 +1124,11 @@ export interface components {
                 lengths: number | null;
                 time: number | null;
             } | null;
+        };
+        RiderPage: {
+            items: components["schemas"]["RiderSummary"][];
+            total: number;
+            next: number | null;
         };
         RiderSummary: {
             /** Format: uuid */
@@ -1657,6 +1667,11 @@ export interface components {
             contact: string;
             roles: ("fan" | "rider" | "owner" | "organiser" | "official" | "admin")[];
         };
+        ChangePage: {
+            items: components["schemas"]["Change"][];
+            /** Format: uuid */
+            next: string | null;
+        };
         Change: {
             /** Format: uuid */
             id: string;
@@ -2022,6 +2037,9 @@ export interface operations {
     HorsesController_list: {
         parameters: {
             query?: {
+                lang?: "en" | "fr" | "ar";
+                offset?: number;
+                limit?: number;
                 q?: string;
                 discipline?: "ENDURANCE" | "SHOW_JUMPING" | "RACING";
                 age?: "4-7" | "8-11" | "12-plus";
@@ -2038,7 +2056,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HorseSummary"][];
+                    "application/json": components["schemas"]["HorsePage"];
                 };
             };
         };
@@ -2067,6 +2085,9 @@ export interface operations {
     RidersController_list: {
         parameters: {
             query?: {
+                lang?: "en" | "fr" | "ar";
+                offset?: number;
+                limit?: number;
                 q?: string;
                 club?: string;
             };
@@ -2081,7 +2102,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["RiderSummary"][];
+                    "application/json": components["schemas"]["RiderPage"];
                 };
             };
         };
@@ -2870,7 +2891,9 @@ export interface operations {
     };
     ChangesController_list: {
         parameters: {
-            query?: never;
+            query?: {
+                before?: string;
+            };
             header?: never;
             path: {
                 id: string;
@@ -2884,7 +2907,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Change"][];
+                    "application/json": components["schemas"]["ChangePage"];
                 };
             };
         };

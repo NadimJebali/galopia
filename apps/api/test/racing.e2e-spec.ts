@@ -133,10 +133,9 @@ describe('the race card', () => {
     await card(runners.map((r, i) => (i === 1 ? { ...r, draw: 6 } : r))).expect(400);
     await card(runners.map((r, i) => (i === 1 ? { ...r, weightKg: 57.3 } : r))).expect(400);
 
-    const { body: changes } = await api()
-      .get(`/organiser/events/${event.id}/changes`)
-      .set('Cookie', as)
-      .expect(200);
+    const {
+      body: { items: changes },
+    } = await api().get(`/organiser/events/${event.id}/changes`).set('Cookie', as).expect(200);
     expect(changes[0]).toMatchObject({ subject: 'COMPETITION', action: 'UPDATED' });
   });
 });
@@ -216,10 +215,9 @@ describe('results', () => {
       .expect(200);
     expect((await first!.byHorse()).Antar!.result!.position).toBe(1);
 
-    const { body: changes } = await api()
-      .get(`/organiser/events/${event.id}/changes`)
-      .set('Cookie', as)
-      .expect(200);
+    const {
+      body: { items: changes },
+    } = await api().get(`/organiser/events/${event.id}/changes`).set('Cookie', as).expect(200);
     const results = changes.filter((c: { subject: string }) => c.subject === 'RACE_RESULT');
     expect(results.map((c: { action: string }) => c.action)).toEqual(['UPDATED', 'CREATED']);
     expect(results[0].before.winner).toBe('Saqr');

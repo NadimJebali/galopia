@@ -3,7 +3,7 @@ import { useTranslations } from 'next-intl';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { connection } from 'next/server';
 import { Suspense } from 'react';
-import { DisciplineTag, DISCIPLINE_COLOUR } from '@/components/event-labels';
+import { DISCIPLINE_COLOUR } from '@/components/event-labels';
 import {
   definedQuery,
   FilterOption,
@@ -13,10 +13,9 @@ import {
   without,
 } from '@/components/filters';
 import { QuerySelect } from '@/components/query-select';
-import { Link } from '@/i18n/navigation';
 import type { Locale } from '@/i18n/routing';
-import { api, type HorseSummary } from '@/lib/api/client';
-import { byName } from '@/lib/names';
+import { HorseList } from '@/components/lists/horse-list';
+import { api } from '@/lib/api/client';
 import { GOVERNORATES } from '@/lib/governorates';
 import { cn } from '@/lib/utils';
 import { DISCIPLINES } from '../calendar/filters';
@@ -48,6 +47,10 @@ function parseFilters(params: SearchParams): Filters {
   };
 }
 
+/** The filters as the API takes them: the discipline by its API name. */
+const apiQuery = (filters: Filters) =>
+  definedQuery({ ...filters, discipline: filters.discipline && DISCIPLINES[filters.discipline] });
+
 export default function HorsesPage({ searchParams }: PageProps<'/[locale]/horses'>) {
   const t = useTranslations('horses');
   return (
@@ -76,10 +79,7 @@ async function Horses({ searchParams }: { searchParams: Promise<SearchParams> })
   const horses = await api
     .GET('/horses', {
       params: {
-        query: {
-          ...filters,
-          discipline: filters.discipline && DISCIPLINES[filters.discipline],
-        },
+        query: { ...apiQuery(filters), lang: locale },
       },
     })
     .then(({ data }) => data ?? null)
@@ -95,9 +95,9 @@ async function Horses({ searchParams }: { searchParams: Promise<SearchParams> })
         ) : (
           <>
             <p role="status" className="mb-3 text-[13.5px] font-semibold text-muted-foreground">
-              {t('count', { count: horses.length })}
+              {t('count', { count: horses.total })}
             </p>
-            {horses.length === 0 ? (
+            {horses.total === 0 ? (
               filtered ? (
                 <NoMatch
                   title={t('noMatch')}
@@ -109,15 +109,10 @@ async function Horses({ searchParams }: { searchParams: Promise<SearchParams> })
                 <p className="rounded-[10px] border bg-card p-6">{t('empty')}</p>
               )
             ) : (
-              <ul className="grid grid-cols-[repeat(auto-fill,minmax(250px,1fr))] gap-3">
-                {byName(horses, locale).map((horse) => (
-                  <li key={horse.id}>
-                    <HorseCard horse={horse} locale={locale} />
-                  </li>
-                ))}
-              </ul>
+              // The list keeps the address's own filters for its next pages.
+              <HorseList key={JSON.stringify(query)} first={horses} query={apiQuery(filters)} />
             )}
-            {horses.some((h) => h.isSample) && (
+            {horses.items.some((h) => h.isSample) && (
               <p className="mt-3 text-[13px] text-muted-foreground">{t('sample')}</p>
             )}
           </>
@@ -194,35 +189,5 @@ async function Filters({ query, locale }: { query: Record<string, string>; local
         icon={<MapPin aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />}
       />
     </FilterRail>
-  );
-}
-
-function HorseCard({ horse, locale }: { horse: HorseSummary; locale: Locale }) {
-  const t = useTranslations('horseFacts');
-  const tp = useTranslations('profile');
-  const g = useTranslations('governorates');
-  const details = [
-    horse.breed && t(`breed.${horse.breed}`),
-    horse.sex && t(`sex.${horse.sex}`),
-    horse.age !== null && tp('age', { age: horse.age }),
-  ].filter(Boolean);
-  return (
-    <Link
-      href={`/horses/${horse.id}`}
-      className="grid h-full gap-2 rounded-[10px] border bg-card p-4 hover:border-foreground/40"
-    >
-      {horse.discipline && <DisciplineTag discipline={horse.discipline} />}
-      <span className="font-heading text-[22px] leading-tight font-bold">{horse.name[locale]}</span>
-      {details.length > 0 && (
-        <span className="text-[14px] text-muted-foreground">{details.join(' · ')}</span>
-      )}
-      {(horse.governorate || horse.rider) && (
-        <span className="text-[14px] text-muted-foreground">
-          {[horse.governorate && g(horse.governorate), horse.rider?.name[locale]]
-            .filter(Boolean)
-            .join(' · ')}
-        </span>
-      )}
-    </Link>
   );
 }

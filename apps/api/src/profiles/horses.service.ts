@@ -2,7 +2,7 @@ import type { LocalizedText, Prisma } from '@galopia/db';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { DatabaseService } from '../database/database.service.js';
 import { history, toHistoryItem } from './history.js';
-import { nameMatches, thisYear } from './profiles.js';
+import { namePage, nameMatches, thisYear } from './profiles.js';
 import {
   AGE_BANDS,
   type HorseProfile,
@@ -46,7 +46,8 @@ export function toHorseSummary(
 export class HorsesService {
   constructor(private readonly db: DatabaseService) {}
 
-  async list({ q, discipline, age, governorate }: HorsesQuery): Promise<HorseSummary[]> {
+  /** A page of horses by name, filtered by discipline, age band and governorate. */
+  async list({ q, discipline, age, governorate, ...paging }: HorsesQuery) {
     const band = age && AGE_BANDS[age];
     const horses = await this.db.client.horse.findMany({
       where: {
@@ -55,10 +56,16 @@ export class HorsesService {
         governorate,
         ...(band && { bornYear: { gte: thisYear() - band[1], lte: thisYear() - band[0] } }),
       },
-      include: horseForSummary,
-      orderBy: { nameKey: 'asc' },
+      select: { id: true, name: true },
     });
-    return horses.map(toHorseSummary);
+    return namePage(horses, paging, async (ids) =>
+      (
+        await this.db.client.horse.findMany({
+          where: { id: { in: ids } },
+          include: horseForSummary,
+        })
+      ).map(toHorseSummary),
+    );
   }
 
   async get(id: string): Promise<HorseProfile> {
