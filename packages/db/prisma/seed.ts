@@ -12,6 +12,9 @@ import {
   type Discipline,
   type EventStatus,
   type FenceType,
+  type Going,
+  type Margin,
+  type SilkPattern,
   type HorseBreed,
   type HorseColour,
   type HorseSex,
@@ -35,6 +38,33 @@ type SampleEvent = {
   course?: { class: string; distanceKm: number; loops: [number, number][] };
   /** Show-jumping classes: one closed class, its course and every pair's rounds. */
   jumping?: SampleJumping;
+  /** Races: one race, its card and, once run, its result. */
+  race?: SampleRace;
+};
+
+type SampleRace = {
+  class: string;
+  distanceM: number;
+  going: Going;
+  /** By bib: trainer, draw, weight (kg), rating, and silks as [colour, second colour, pattern]. */
+  runners: Record<
+    string,
+    [
+      trainer: string,
+      draw: number,
+      weightKg: number,
+      rating: number,
+      silks: [string, string, SilkPattern],
+    ]
+  >;
+  /** In the finishing order: bib, position, margin behind the one in front, lengths, time (s). */
+  result?: [
+    bib: number,
+    position: number,
+    margin: Margin | null,
+    lengths: number | null,
+    time: number,
+  ][];
 };
 
 type SampleJumping = {
@@ -264,6 +294,49 @@ async function seedJumping(tx: Prisma.TransactionClient) {
   }
 }
 
+/** Each sample race's card and, for a race already run, its result. */
+async function seedRacing(tx: Prisma.TransactionClient) {
+  for (const { slug, race } of samples) {
+    if (!race) continue;
+    const competition = await tx.competition.findFirstOrThrow({
+      where: { event: { slug } },
+      include: { entries: true },
+    });
+    const entry = (bib: number) => competition.entries.find((e) => e.bib === bib)!;
+    for (const [
+      bib,
+      [trainer, draw, weightKg, rating, [colour, second, pattern]],
+    ] of Object.entries(race.runners)) {
+      await tx.entry.update({
+        where: { id: entry(Number(bib)).id },
+        data: {
+          trainer,
+          draw,
+          weightKg,
+          rating,
+          silkColour: colour,
+          silkSecondColour: pattern === 'PLAIN' ? null : second,
+          silkPattern: pattern,
+        },
+      });
+    }
+    for (const [order, [bib, position, margin, lengths, time]] of (race.result ?? []).entries()) {
+      await tx.raceResult.create({
+        data: {
+          competitionId: competition.id,
+          entryId: entry(bib).id,
+          outcome: 'FINISHED',
+          finishOrder: order + 1,
+          position,
+          margin,
+          lengths,
+          timeCs: Math.round(time * 100),
+        },
+      });
+    }
+  }
+}
+
 function tunisTime(dayOffset: number, time: string) {
   const today = new Date(Date.now() + 60 * 60 * 1000).toISOString().slice(0, 10);
   const day = new Date(`${today}T${time}:00+01:00`);
@@ -277,10 +350,28 @@ try {
     // competitions, courses, entries and results with them.
     await tx.gateRecord.deleteMany({ where: { competition: { event: { isSample: true } } } });
     await tx.event.deleteMany({ where: { isSample: true } });
-    for (const { day, time, course, jumping, ...sample } of samples) {
+    for (const { day, time, course, jumping, race, ...sample } of samples) {
       const event = await tx.event.create({
         data: { ...sample, startsAt: tunisTime(day, time), isSample: true },
       });
+      if (race) {
+        await tx.competition.create({
+          data: {
+            eventId: event.id,
+            position: 0,
+            discipline: 'RACING',
+            class: race.class,
+            startsAt: event.startsAt,
+            distanceM: race.distanceM,
+            going: race.going,
+            ...(race.result && {
+              status: 'CLOSED',
+              startedAt: event.startsAt,
+              closedAt: new Date(event.startsAt.getTime() + 20 * MINUTE),
+            }),
+          },
+        });
+      }
       if (jumping) {
         await tx.competition.create({
           data: {
@@ -387,6 +478,7 @@ try {
     }
     await seedTiming(tx, Date.now());
     await seedJumping(tx);
+    await seedRacing(tx);
   });
   console.log(
     `Seeded ${samples.length} sample events, ${people.riders.length} riders and ${people.horses.length} horses.`,

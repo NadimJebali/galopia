@@ -89,6 +89,10 @@ model Competition {
   fences                   Fence[]
   rounds                   JumpingRound[]
   jumpingResults           JumpingResult[]
+  /// Racing: the race's distance in metres and the going.
+  distanceM                Int?
+  going                    Going?
+  raceResults              RaceResult[]
 
   @@index([eventId, position])
 }
@@ -212,27 +216,37 @@ enum EntryStatus {
 
 /// A rider–horse pair in one competition. A withdrawn entry keeps its bib.
 model Entry {
-  id            String           @id @default(uuid()) @db.Uuid
-  competitionId String           @db.Uuid
-  competition   Competition      @relation(fields: [competitionId], references: [id], onDelete: Cascade)
-  bib           Int? // assigned by the organiser; unique within the competition
-  riderId       String           @db.Uuid
-  rider         Rider            @relation(fields: [riderId], references: [id], onDelete: Restrict)
-  horseId       String           @db.Uuid
-  horse         Horse            @relation(fields: [horseId], references: [id], onDelete: Restrict)
-  clubId        String?          @db.Uuid // the club named on the entry
-  club          Club?            @relation(fields: [clubId], references: [id], onDelete: SetNull)
-  status        EntryStatus      @default(ENTERED)
-  createdAt     DateTime         @default(now()) @db.Timestamptz
-  records       GateRecord[]
-  result        EnduranceResult?
+  id               String           @id @default(uuid()) @db.Uuid
+  competitionId    String           @db.Uuid
+  competition      Competition      @relation(fields: [competitionId], references: [id], onDelete: Cascade)
+  bib              Int? // assigned by the organiser; unique within the competition
+  riderId          String           @db.Uuid
+  rider            Rider            @relation(fields: [riderId], references: [id], onDelete: Restrict)
+  horseId          String           @db.Uuid
+  horse            Horse            @relation(fields: [horseId], references: [id], onDelete: Restrict)
+  clubId           String?          @db.Uuid // the club named on the entry
+  club             Club?            @relation(fields: [clubId], references: [id], onDelete: SetNull)
+  status           EntryStatus      @default(ENTERED)
+  createdAt        DateTime         @default(now()) @db.Timestamptz
+  records          GateRecord[]
+  result           EnduranceResult?
   /// Show jumping: where the pair goes in the first round (from 1); the jump-off keeps the order.
-  startOrder    Int?
-  rounds        JumpingRound[]
-  jumpingResult JumpingResult?
+  startOrder       Int?
+  rounds           JumpingRound[]
+  jumpingResult    JumpingResult?
+  /// Racing, on the race card: the rider is the jockey, the bib the saddle-cloth number.
+  trainer          String?
+  draw             Int? // the starting stall, from 1
+  weightKg         Float? // carried, in half kilograms
+  rating           Int?
+  silkColour       String? // #RRGGBB
+  silkSecondColour String? // #RRGGBB, for the pattern
+  silkPattern      SilkPattern?
+  raceResult       RaceResult?
 
   @@unique([competitionId, bib])
   @@unique([competitionId, startOrder])
+  @@unique([competitionId, draw])
   @@unique([competitionId, riderId])
   @@unique([competitionId, horseId])
 }
@@ -450,6 +464,7 @@ enum ChangeSubject {
   ENTRY
   GATE_RECORD
   JUMPING_ROUND
+  RACE_RESULT
 }
 
 enum ChangeAction {
@@ -556,5 +571,65 @@ model JumpingResult {
   timeCs        Int?
   jumpOff       Boolean // placed from the jump-off
 
+  @@index([competitionId, position])
+}
+
+enum Going {
+  HEAVY
+  SOFT
+  GOOD_TO_SOFT
+  GOOD
+  GOOD_TO_FIRM
+  FIRM
+}
+
+enum SilkPattern {
+  PLAIN
+  HOOP
+  SASH
+  QUARTERS
+  STRIPES
+}
+
+enum RaceOutcome {
+  FINISHED
+  PULLED_UP
+  FELL
+  UNSEATED
+  BROUGHT_DOWN
+  REFUSED
+  DISQUALIFIED
+  NON_RUNNER // withdrawn before the off
+}
+
+/// How far a horse finished behind the one in front of it.
+enum Margin {
+  DEAD_HEAT
+  NOSE
+  SHORT_HEAD
+  HEAD
+  SHORT_NECK
+  NECK
+  LENGTHS // with `lengths`
+  DISTANCE // more than 30 lengths
+}
+
+/// A runner's result in a race, as the organiser enters it. Positions are worked out from the
+/// finishing order, dead heats sharing a place. It counts as final once the race is closed.
+model RaceResult {
+  id            String      @id @default(uuid()) @db.Uuid
+  competitionId String      @db.Uuid
+  competition   Competition @relation(fields: [competitionId], references: [id], onDelete: Cascade)
+  entryId       String      @unique @db.Uuid
+  entry         Entry       @relation(fields: [entryId], references: [id], onDelete: Cascade)
+  outcome       RaceOutcome
+  finishOrder   Int? // finishers only, from 1, as they crossed the line
+  position      Int? // finishers only: a dead heat shares the place in front
+  margin        Margin? // behind the horse in front; none for the winner
+  lengths       Float? // with margin LENGTHS, in quarters
+  timeCs        Int? // hundredths of a second; the winner's is required
+  updatedAt     DateTime    @updatedAt @db.Timestamptz
+
+  @@unique([competitionId, finishOrder])
   @@index([competitionId, position])
 }

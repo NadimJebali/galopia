@@ -1689,6 +1689,165 @@
         ]
       }
     },
+    "/competitions/{id}/race": {
+      "get": {
+        "operationId": "RaceController_view",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Race"
+                }
+              }
+            }
+          }
+        },
+        "summary": "A race: its card, each horse's recent form, and its result once entered (final when closed).",
+        "tags": [
+          "Race"
+        ]
+      }
+    },
+    "/organiser/events/{id}/competitions/{competitionId}/race-card": {
+      "put": {
+        "operationId": "OrganiserRaceController_setCard",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "competitionId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RaceCardInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Race"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Sets the race's distance and going, and every runner's trainer, draw, weight, rating and silks.",
+        "tags": [
+          "OrganiserRace"
+        ]
+      }
+    },
+    "/organiser/events/{id}/competitions/{competitionId}/race-result": {
+      "put": {
+        "operationId": "OrganiserRaceController_setResult",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "competitionId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RaceResultInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Race"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Enters or corrects the result while the race is live; logged in the event's history.",
+        "tags": [
+          "OrganiserRace"
+        ]
+      },
+      "delete": {
+        "operationId": "OrganiserRaceController_clearResult",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "competitionId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "summary": "Takes back a result entered by mistake, while the race is live.",
+        "tags": [
+          "OrganiserRace"
+        ]
+      }
+    },
     "/admin/users": {
       "get": {
         "operationId": "AdminController_search",
@@ -3552,6 +3711,61 @@
               "jumpOff"
             ],
             "additionalProperties": false
+          },
+          "race": {
+            "nullable": true,
+            "type": "object",
+            "properties": {
+              "position": {
+                "nullable": true,
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "outcome": {
+                "type": "string",
+                "enum": [
+                  "FINISHED",
+                  "PULLED_UP",
+                  "FELL",
+                  "UNSEATED",
+                  "BROUGHT_DOWN",
+                  "REFUSED",
+                  "DISQUALIFIED",
+                  "NON_RUNNER"
+                ]
+              },
+              "margin": {
+                "nullable": true,
+                "type": "string",
+                "enum": [
+                  "DEAD_HEAT",
+                  "NOSE",
+                  "SHORT_HEAD",
+                  "HEAD",
+                  "SHORT_NECK",
+                  "NECK",
+                  "LENGTHS",
+                  "DISTANCE"
+                ]
+              },
+              "lengths": {
+                "nullable": true,
+                "type": "number"
+              },
+              "time": {
+                "nullable": true,
+                "type": "number"
+              }
+            },
+            "required": [
+              "position",
+              "outcome",
+              "margin",
+              "lengths",
+              "time"
+            ],
+            "additionalProperties": false
           }
         },
         "required": [
@@ -3563,7 +3777,8 @@
           "bib",
           "status",
           "result",
-          "jumping"
+          "jumping",
+          "race"
         ],
         "additionalProperties": false
       },
@@ -5479,6 +5694,433 @@
           }
         ]
       },
+      "Race": {
+        "type": "object",
+        "properties": {
+          "competitionId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "class": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "SCHEDULED",
+              "LIVE",
+              "CLOSED"
+            ]
+          },
+          "startsAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "distanceM": {
+            "nullable": true,
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "going": {
+            "nullable": true,
+            "type": "string",
+            "enum": [
+              "HEAVY",
+              "SOFT",
+              "GOOD_TO_SOFT",
+              "GOOD",
+              "GOOD_TO_FIRM",
+              "FIRM"
+            ]
+          },
+          "runners": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Runner"
+            }
+          }
+        },
+        "required": [
+          "competitionId",
+          "class",
+          "status",
+          "startsAt",
+          "distanceM",
+          "going",
+          "runners"
+        ],
+        "additionalProperties": false
+      },
+      "Runner": {
+        "type": "object",
+        "properties": {
+          "entry": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "bib": {
+                "nullable": true,
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "ENTERED",
+                  "WITHDRAWN"
+                ]
+              },
+              "rider": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "name": {
+                    "$ref": "#/components/schemas/LocalizedText"
+                  }
+                },
+                "required": [
+                  "id",
+                  "name"
+                ],
+                "additionalProperties": false
+              },
+              "horse": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "name": {
+                    "$ref": "#/components/schemas/LocalizedText"
+                  }
+                },
+                "required": [
+                  "id",
+                  "name"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "id",
+              "bib",
+              "status",
+              "rider",
+              "horse"
+            ],
+            "additionalProperties": false
+          },
+          "trainer": {
+            "nullable": true,
+            "type": "string"
+          },
+          "draw": {
+            "nullable": true,
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "weightKg": {
+            "nullable": true,
+            "type": "number"
+          },
+          "rating": {
+            "nullable": true,
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "silks": {
+            "nullable": true,
+            "type": "object",
+            "properties": {
+              "colour": {
+                "type": "string",
+                "pattern": "^#[0-9A-Fa-f]{6}$"
+              },
+              "secondColour": {
+                "nullable": true,
+                "type": "string",
+                "pattern": "^#[0-9A-Fa-f]{6}$"
+              },
+              "pattern": {
+                "type": "string",
+                "enum": [
+                  "PLAIN",
+                  "HOOP",
+                  "SASH",
+                  "QUARTERS",
+                  "STRIPES"
+                ]
+              }
+            },
+            "required": [
+              "colour",
+              "secondColour",
+              "pattern"
+            ],
+            "additionalProperties": false
+          },
+          "form": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "result": {
+            "nullable": true,
+            "type": "object",
+            "properties": {
+              "position": {
+                "nullable": true,
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "outcome": {
+                "type": "string",
+                "enum": [
+                  "FINISHED",
+                  "PULLED_UP",
+                  "FELL",
+                  "UNSEATED",
+                  "BROUGHT_DOWN",
+                  "REFUSED",
+                  "DISQUALIFIED",
+                  "NON_RUNNER"
+                ]
+              },
+              "margin": {
+                "nullable": true,
+                "type": "string",
+                "enum": [
+                  "DEAD_HEAT",
+                  "NOSE",
+                  "SHORT_HEAD",
+                  "HEAD",
+                  "SHORT_NECK",
+                  "NECK",
+                  "LENGTHS",
+                  "DISTANCE"
+                ]
+              },
+              "lengths": {
+                "nullable": true,
+                "type": "number"
+              },
+              "time": {
+                "nullable": true,
+                "type": "number"
+              },
+              "behind": {
+                "nullable": true,
+                "type": "number"
+              }
+            },
+            "required": [
+              "position",
+              "outcome",
+              "margin",
+              "lengths",
+              "time",
+              "behind"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "entry",
+          "trainer",
+          "draw",
+          "weightKg",
+          "rating",
+          "silks",
+          "form",
+          "result"
+        ],
+        "additionalProperties": false
+      },
+      "RaceCardInput": {
+        "type": "object",
+        "properties": {
+          "distanceM": {
+            "nullable": true,
+            "type": "integer",
+            "minimum": 400,
+            "maximum": 8000
+          },
+          "going": {
+            "nullable": true,
+            "type": "string",
+            "enum": [
+              "HEAVY",
+              "SOFT",
+              "GOOD_TO_SOFT",
+              "GOOD",
+              "GOOD_TO_FIRM",
+              "FIRM"
+            ]
+          },
+          "runners": {
+            "maxItems": 60,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "entryId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "trainer": {
+                  "nullable": true,
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100
+                },
+                "draw": {
+                  "nullable": true,
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 40
+                },
+                "weightKg": {
+                  "nullable": true,
+                  "type": "number",
+                  "minimum": 40,
+                  "maximum": 80
+                },
+                "rating": {
+                  "nullable": true,
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 150
+                },
+                "silks": {
+                  "nullable": true,
+                  "type": "object",
+                  "properties": {
+                    "colour": {
+                      "type": "string",
+                      "pattern": "^#[0-9A-Fa-f]{6}$"
+                    },
+                    "secondColour": {
+                      "nullable": true,
+                      "type": "string",
+                      "pattern": "^#[0-9A-Fa-f]{6}$"
+                    },
+                    "pattern": {
+                      "type": "string",
+                      "enum": [
+                        "PLAIN",
+                        "HOOP",
+                        "SASH",
+                        "QUARTERS",
+                        "STRIPES"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "colour",
+                    "secondColour",
+                    "pattern"
+                  ]
+                }
+              },
+              "required": [
+                "entryId",
+                "trainer",
+                "draw",
+                "weightKg",
+                "rating",
+                "silks"
+              ]
+            }
+          }
+        },
+        "required": [
+          "distanceM",
+          "going",
+          "runners"
+        ]
+      },
+      "RaceResultInput": {
+        "type": "object",
+        "properties": {
+          "runners": {
+            "maxItems": 60,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "entryId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "outcome": {
+                  "type": "string",
+                  "enum": [
+                    "FINISHED",
+                    "PULLED_UP",
+                    "FELL",
+                    "UNSEATED",
+                    "BROUGHT_DOWN",
+                    "REFUSED",
+                    "DISQUALIFIED",
+                    "NON_RUNNER"
+                  ]
+                },
+                "margin": {
+                  "type": "string",
+                  "enum": [
+                    "DEAD_HEAT",
+                    "NOSE",
+                    "SHORT_HEAD",
+                    "HEAD",
+                    "SHORT_NECK",
+                    "NECK",
+                    "LENGTHS",
+                    "DISTANCE"
+                  ]
+                },
+                "lengths": {
+                  "type": "number",
+                  "minimum": 0.25,
+                  "maximum": 30
+                },
+                "time": {
+                  "type": "number",
+                  "minimum": 0,
+                  "exclusiveMinimum": true,
+                  "maximum": 1200
+                }
+              },
+              "required": [
+                "entryId",
+                "outcome"
+              ]
+            }
+          }
+        },
+        "required": [
+          "runners"
+        ]
+      },
       "AdminUser": {
         "type": "object",
         "properties": {
@@ -5550,7 +6192,8 @@
               "COMPETITION",
               "ENTRY",
               "GATE_RECORD",
-              "JUMPING_ROUND"
+              "JUMPING_ROUND",
+              "RACE_RESULT"
             ]
           },
           "subjectId": {

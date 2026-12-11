@@ -9,6 +9,7 @@ export const history = {
     horse: { select: { id: true, name: true } },
     result: true,
     jumpingResult: true,
+    raceResult: true,
     competition: {
       select: {
         id: true,
@@ -16,6 +17,7 @@ export const history = {
         class: true,
         distanceKm: true,
         startsAt: true,
+        status: true,
         event: { select: { slug: true, name: true, isSample: true } },
       },
     },
@@ -54,5 +56,16 @@ export function toHistoryItem({ competition: c, ...entry }: Row): HistoryItem {
       time: entry.jumpingResult.timeCs === null ? null : entry.jumpingResult.timeCs / 100,
       jumpOff: entry.jumpingResult.jumpOff,
     },
+    // A race's result is entered as it is; it is final once the race is closed.
+    race:
+      entry.raceResult && c.status === 'CLOSED'
+        ? {
+            position: entry.raceResult.position,
+            outcome: entry.raceResult.outcome,
+            margin: entry.raceResult.margin,
+            lengths: entry.raceResult.lengths,
+            time: entry.raceResult.timeCs === null ? null : entry.raceResult.timeCs / 100,
+          }
+        : null,
   };
 }

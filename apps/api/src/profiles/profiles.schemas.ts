@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { MARGINS, RACE_OUTCOMES } from '../racing/racing.schemas.js';
 import { Discipline } from '../events/events.schemas.js';
 import { Governorate } from '../events/governorates.js';
 import { LocalizedText } from '../localized-text.js';
@@ -87,6 +88,17 @@ export const HistoryItem = z
         /** In seconds, of the round that placed the pair. */
         time: z.number().nullable(),
         jumpOff: z.boolean(),
+      })
+      .nullable(),
+    /** A race's result, once it is closed. */
+    race: z
+      .object({
+        position: z.int().nullable(),
+        outcome: z.enum(RACE_OUTCOMES),
+        margin: z.enum(MARGINS).nullable(),
+        lengths: z.number().nullable(),
+        /** In seconds; the winner's, at least. */
+        time: z.number().nullable(),
       })
       .nullable(),
   })
