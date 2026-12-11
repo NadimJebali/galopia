@@ -75,6 +75,7 @@ async function Gate({ params }: Pick<Props, 'params'>) {
       heartRateLimit={standings?.heartRateLimit ?? 64}
       locale={locale}
       back={back}
+      renderedAt={new Date().toISOString()}
     />
   );
 }
@@ -88,6 +89,7 @@ function GateView({
   heartRateLimit,
   locale,
   back,
+  renderedAt,
 }: {
   gate: OfficialGate;
   passages: Map<string, Passage>;
@@ -97,6 +99,7 @@ function GateView({
   heartRateLimit: number;
   locale: Locale;
   back: ReactNode;
+  renderedAt: string;
 }) {
   const t = useTranslations('officials.gatePage');
   const name = useGateName()(gate.gate);
@@ -129,6 +132,7 @@ function GateView({
             gateId={gate.gate.id}
             gateKind={gate.gate.kind}
             locale={locale}
+            renderedAt={renderedAt}
             rows={gate.entries.map((e) => ({
               entryId: e.id,
               bib: e.bib,

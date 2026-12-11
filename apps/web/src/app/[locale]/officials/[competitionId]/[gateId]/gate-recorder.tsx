@@ -1,14 +1,27 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { useState, useTransition } from 'react';
+import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
+import { useOfflineReady, useOnline } from '@/components/officials/offline-app';
 import { primaryButton, quietButton } from '@/components/organiser/styles';
 import type { Locale } from '@/i18n/routing';
 import type { GateRecordInput, Passage } from '@/lib/api/client';
 import { formatDate } from '@/lib/dates';
 import { describeReason, OUT_REASON_GROUPS, type OutReason as Reason } from '@/lib/fei';
 import { cn } from '@/lib/utils';
-import { recordAtGate } from '../../actions';
+import {
+  gateKey,
+  keep,
+  settle,
+  sync,
+  timeOf,
+  useClock,
+  useGateStore,
+  useLatest,
+  withQueued,
+  type GateStore,
+} from '@/lib/officials/gate-queue';
+import { recordAtGate, serverClock } from '../../actions';
 
 type Kind = GateRecordInput['kind'];
 type GateKind = 'CHECKPOINT' | 'VET_GATE' | 'FINISH';
@@ -26,18 +39,27 @@ export type GateRow = {
   passage: Passage | null;
 };
 
+/** Records for one horse, made now or at a time the official typed. */
+type Make = (
+  kinds: { kind: Kind; heartRate?: number; result?: 'PASS' | 'OUT'; reason?: Reason }[],
+  typed?: string,
+) => void;
+
 /**
- * The horses expected at an official's gate, with the next thing to record for each: a tap
- * records it at this phone's time. Timers and working offline come with the officials' app.
+ * The horses expected at an official's gate, with the next thing to record for each. A tap
+ * records it at the official time (this phone's clock, set by the server's), or at a time typed
+ * by hand. Records are saved on the phone first and sent when there is a connection, so the gate
+ * works with no signal; the table shows them as soon as they are made.
  */
 export function GateRecorder({
-  live,
+  live: freshLive,
   heartRateLimit,
   competitionId,
   gateId,
   gateKind,
-  rows,
+  rows: freshRows,
   locale,
+  renderedAt,
 }: {
   /** Records are taken only while the competition is live. */
   live: boolean;
@@ -47,8 +69,52 @@ export function GateRecorder({
   gateKind: GateKind;
   rows: GateRow[];
   locale: Locale;
+  /** When the server rendered these rows. */
+  renderedAt: string;
 }) {
   const t = useTranslations('officials.gatePage');
+  const key = gateKey(competitionId, gateId);
+  const latest = useLatest(key, { renderedAt, rows: freshRows, live: freshLive });
+  const live = latest.live;
+  const store = useGateStore(key);
+  const clockState = useClock();
+
+  const syncNow = useCallback(
+    () => void sync(key, (records) => recordAtGate(competitionId, gateId, records), serverClock),
+    [key, competitionId, gateId],
+  );
+  // Records the server now shows need keeping no longer.
+  useEffect(() => settle(key, latest.renderedAt), [key, latest.renderedAt]);
+  // Send what is waiting now, every 15 seconds, and as soon as the connection returns.
+  useEffect(() => {
+    syncNow();
+    const timer = setInterval(syncNow, 15_000);
+    window.addEventListener('online', syncNow);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener('online', syncNow);
+    };
+  }, [syncNow]);
+
+  const rows = latest.rows.map((row) => {
+    const mine = store.queue.filter((r) => r.entryId === row.entryId);
+    return {
+      ...row,
+      passage: withQueued(row.passage, gateId, mine),
+      notSent: mine.some((r) => r.sentAt === undefined),
+      refused: store.refused.find((f) => f.entryId === row.entryId)?.problem,
+    };
+  });
+  const make =
+    (entryId: string): Make =>
+    (kinds, typed) => {
+      const time = timeOf(clockState, typed);
+      keep(
+        key,
+        kinds.map((k) => ({ id: crypto.randomUUID(), entryId, ...time, ...k })),
+      );
+      syncNow();
+    };
   const vets = gateKind !== 'CHECKPOINT';
   const reasonText = (r: Reason | null | undefined) =>
     r ? describeReason(t(`reasons.${r}`), r) : '';
@@ -63,8 +129,33 @@ export function GateRecorder({
           hourCycle: 'h23',
         })
       : '—';
+  /** A time cell, marked when the official typed the time by hand. */
+  const timeCell = (p: Passage | null, kind: 'ARRIVAL' | 'PRESENTATION' | 'DEPARTURE') => {
+    const iso =
+      p?.[
+        ({ ARRIVAL: 'arrival', PRESENTATION: 'presentation', DEPARTURE: 'departure' } as const)[
+          kind
+        ]
+      ];
+    return (
+      <>
+        {clock(iso)}
+        {iso && p?.handTyped.includes(kind) && (
+          <span className="block text-[12.5px] font-semibold whitespace-nowrap text-muted-foreground">
+            {t('typedByHand')}
+          </span>
+        )}
+      </>
+    );
+  };
   return (
     <div className="grid gap-2">
+      <SyncStatus
+        store={store}
+        syncedAt={clockState.syncedAt}
+        offsetMs={clockState.offsetMs}
+        locale={locale}
+      />
       <div className="relative overflow-x-auto rounded-[10px] border bg-card">
         <table aria-labelledby="expected" className="w-full border-collapse text-[15px]">
           <thead>
@@ -102,11 +193,16 @@ export function GateRecorder({
                       {row.withdrawn && <> · {t('withdrawn')}</>}
                       {row.outEarlier && <> · {t('outEarlier')}</>}
                     </span>
+                    {row.notSent && (
+                      <span className="block text-[13px] font-semibold whitespace-nowrap text-gold-text">
+                        {t('notSent')}
+                      </span>
+                    )}
                   </td>
-                  <td className={cn(td, 'tabular-nums')}>{clock(p?.arrival)}</td>
+                  <td className={cn(td, 'tabular-nums')}>{timeCell(p, 'ARRIVAL')}</td>
                   {vets && (
                     <td className={cn(td, 'tabular-nums')}>
-                      {clock(p?.presentation)}
+                      {timeCell(p, 'PRESENTATION')}
                       {p?.heartRate != null && (
                         <span className="block font-heading text-[17px] font-bold">
                           {p.heartRate} bpm
@@ -131,7 +227,7 @@ export function GateRecorder({
                     </td>
                   )}
                   {gateKind === 'VET_GATE' && (
-                    <td className={cn(td, 'tabular-nums')}>{clock(p?.departure)}</td>
+                    <td className={cn(td, 'tabular-nums')}>{timeCell(p, 'DEPARTURE')}</td>
                   )}
                   <td className={td}>
                     {live && !row.withdrawn && !row.outEarlier && row.outHere === undefined && (
@@ -139,8 +235,8 @@ export function GateRecorder({
                         row={row}
                         heartRateLimit={heartRateLimit}
                         gateKind={gateKind}
-                        competitionId={competitionId}
-                        gateId={gateId}
+                        make={make(row.entryId)}
+                        refused={row.refused}
                       />
                     )}
                   </td>
@@ -160,48 +256,34 @@ function NextStep({
   row,
   heartRateLimit,
   gateKind,
-  competitionId,
-  gateId,
+  make,
+  refused,
 }: {
   row: GateRow;
   heartRateLimit: number;
   gateKind: GateKind;
-  competitionId: string;
-  gateId: string;
+  make: Make;
+  /** Why the server refused this horse's last records, if it did. */
+  refused?: GateStore['refused'][number]['problem'];
 }) {
   const t = useTranslations('officials.gatePage');
   const [heartRate, setHeartRate] = useState('');
   const [reason, setReason] = useState<Reason | ''>('');
   const [error, setError] = useState<string | null>(null);
-  const [pending, startTransition] = useTransition();
+  const [typing, setTyping] = useState(false);
+  const [typed, setTyped] = useState('');
   const p = row.passage;
   const bib = row.bib ?? '—';
 
-  /** Records now, at this phone's time; several kinds at once share the same time. */
-  const send = (
-    kinds: { kind: Kind; heartRate?: number; result?: 'PASS' | 'OUT'; reason?: Reason }[],
-  ) =>
-    startTransition(async () => {
-      const now = new Date().toISOString();
-      const results = await recordAtGate(
-        competitionId,
-        gateId,
-        kinds.map((k) => ({
-          id: crypto.randomUUID(),
-          entryId: row.entryId,
-          officialTime: now,
-          deviceTime: now,
-          clockOffsetMs: 0,
-          handTyped: false,
-          ...k,
-        })),
-      );
-      if (results === 'failed') return setError(t('failed'));
-      const rejected = results.find((r) => r.status === 'rejected');
-      setError(
-        rejected?.problem ? t('rejected', { problem: t(`problems.${rejected.problem}`) }) : null,
-      );
-    });
+  /** Records now, or at the typed time; several kinds at once share the same time. */
+  const send = (kinds: Parameters<Make>[0]) => {
+    const time = typing ? typedTime(typed) : undefined;
+    if (time === null) return setError(t('typedMissing'));
+    setError(null);
+    make(kinds, time);
+    setTyping(false);
+    setTyped('');
+  };
 
   // Over the limit at a vet gate with a presentation left: the FEI allows one more, in the time.
   const again =
@@ -237,7 +319,6 @@ function NextStep({
       </select>
       <button
         type="button"
-        disabled={pending}
         aria-label={t('outLabel', { bib })}
         onClick={() =>
           reason
@@ -256,7 +337,6 @@ function NextStep({
     step = (
       <button
         type="button"
-        disabled={pending}
         aria-label={t('arrivedLabel', { bib })}
         onClick={() => send([{ kind: 'ARRIVAL' }])}
         className={primaryButton}
@@ -286,7 +366,6 @@ function NextStep({
           />
           <button
             type="button"
-            disabled={pending}
             aria-label={t(again ? 'presentedAgainLabel' : 'presentedLabel', { bib })}
             onClick={() => {
               const bpm = Number(heartRate);
@@ -307,7 +386,6 @@ function NextStep({
       <span className="flex flex-wrap items-center gap-2">
         <button
           type="button"
-          disabled={pending}
           aria-label={t('passLabel', { bib })}
           onClick={() => send([{ kind: 'RESULT', result: 'PASS' }])}
           className={primaryButton}
@@ -321,7 +399,6 @@ function NextStep({
     step = (
       <button
         type="button"
-        disabled={pending}
         aria-label={t('departedLabel', { bib })}
         onClick={() => send([{ kind: 'DEPARTURE' }])}
         className={primaryButton}
@@ -330,14 +407,108 @@ function NextStep({
       </button>
     );
   }
+  const problem = error ?? (refused ? t('rejected', { problem: t(`problems.${refused}`) }) : null);
   return (
-    <span className="grid justify-items-start gap-1">
+    <span className="grid justify-items-start gap-1.5">
       {step}
-      {error && (
+      {step && (
+        <span className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            aria-expanded={typing}
+            aria-label={t('typeTimeLabel', { bib })}
+            onClick={() => setTyping(!typing)}
+            className="text-[13px] font-semibold text-link hover:underline"
+          >
+            {t('typeTime')}
+          </button>
+          {typing && (
+            <input
+              type="text"
+              inputMode="numeric"
+              autoComplete="off"
+              placeholder="hh:mm:ss"
+              value={typed}
+              onChange={(e) => setTyped(e.target.value)}
+              aria-label={t('typedLabel', { bib })}
+              className="h-9 w-28 rounded-md border bg-background px-2 text-[15px] tabular-nums outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            />
+          )}
+        </span>
+      )}
+      {problem && (
         <span role="alert" className="text-[13px] font-semibold text-live-text">
-          {error}
+          {problem}
         </span>
       )}
     </span>
+  );
+}
+
+/** The ticking official clock, and how the phone stands with the server. */
+const subscribeTick = (changed: () => void) => {
+  const id = setInterval(changed, 1000);
+  return () => clearInterval(id);
+};
+// The current second: the same all through a render, and current whenever anything redraws.
+const readTick = () => Math.floor(Date.now() / 1000) * 1000;
+
+/**
+ * A time typed as hh:mm[:ss], or as 4 or 6 digits (a phone's number pad has no colon), in
+ * hh:mm:ss; null if it isn't a time of day.
+ */
+function typedTime(text: string): string | null {
+  const digits = text.replace(/\D/g, '');
+  if (!/^(\d{4}|\d{6})$/.test(digits) || /[^\d:\s]/.test(text)) return null;
+  const [h, m, sec = '00'] = digits.match(/\d\d/g)!;
+  return Number(h) < 24 && Number(m) < 60 && Number(sec) < 60 ? `${h}:${m}:${sec}` : null;
+}
+
+function SyncStatus({
+  store,
+  syncedAt,
+  offsetMs,
+  locale,
+}: {
+  store: GateStore;
+  syncedAt: string | null;
+  offsetMs: number;
+  locale: Locale;
+}) {
+  const t = useTranslations('officials.sync');
+  const online = useOnline();
+  const ready = useOfflineReady();
+  const now = useSyncExternalStore(subscribeTick, readTick, () => null);
+  const time = (ms: number | string) =>
+    formatDate(locale, new Date(ms), {
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hourCycle: 'h23',
+    });
+  const waiting = store.queue.filter((r) => r.sentAt === undefined).length;
+  const parts = [
+    !online ? t('offline') : ready ? t('ready') : null,
+    t('waiting', { n: waiting }),
+    syncedAt ? t('lastSync', { time: time(syncedAt) }) : t('neverSynced'),
+  ].filter(Boolean);
+  return (
+    <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 rounded-[10px] border bg-card px-4 py-3">
+      <p role="timer" aria-label={t('officialTime')} className="text-[14px] text-muted-foreground">
+        {t('officialTime')}{' '}
+        <b className="font-heading text-[24px] font-bold text-foreground tabular-nums">
+          {now === null ? '--:--:--' : time(now + offsetMs)}
+        </b>
+      </p>
+      <p
+        role="status"
+        className={cn(
+          'text-[14px]',
+          !online || waiting ? 'font-semibold text-gold-text' : 'text-muted-foreground',
+        )}
+      >
+        {parts.join(' · ')}
+      </p>
+    </div>
   );
 }

@@ -45,6 +45,52 @@ describe('recording at a gate', () => {
     });
   });
 
+  it('stores only what is new when a phone sends its queue again after losing the receipt', async () => {
+    const r = await ride();
+    const { record } = await r.official('VET_GATE');
+    // Recorded offline: the first send reached the server, but its receipt never reached the phone.
+    const arrival = r.rec('A', 'ARRIVAL', '09:12');
+    const presented = r.presented('A', '09:20', 56);
+    await record([arrival, ...presented.slice(0, 1)]).expect(200);
+
+    // The phone sends its whole queue, with one record in it twice, an hour late and out of order.
+    const { body } = await record([...presented.toReversed(), arrival, arrival]).expect(200);
+    expect(body.results.map((x: { status: string }) => x.status)).toEqual([
+      'stored',
+      'stored',
+      'duplicate',
+      'duplicate',
+      'duplicate',
+    ]);
+
+    // What counts is when things happened, not when they were sent.
+    const passage = r.byHorse(await r.standings()).A.gates[0];
+    expect(passage).toMatchObject({
+      arrival: at('09:12'),
+      presentation: at('09:20'),
+      heartRate: 56,
+      result: 'PASS',
+      recoveryMs: minutes(8),
+      presentations: 1,
+    });
+    const count = await db.gateRecord.count({ where: { entryId: r.horses.A } });
+    expect(count).toBe(4);
+  });
+
+  it('marks the times an official typed by hand', async () => {
+    const r = await ride();
+    const { record } = await r.official('VET_GATE');
+    await record([
+      r.rec('A', 'ARRIVAL', '09:12', { handTyped: true }),
+      ...r.presented('A', '09:20', 56),
+      r.rec('B', 'ARRIVAL', '09:14'),
+    ]).expect(200);
+
+    const horses = r.byHorse(await r.standings());
+    expect(horses.A.gates[0].handTyped).toEqual(['ARRIVAL']);
+    expect(horses.B.gates[0].handTyped).toEqual([]);
+  });
+
   it('takes records only at the official’s own gate, and only what that gate records', async () => {
     const r = await ride();
     const checkpoint = await r.official('CHECKPOINT');

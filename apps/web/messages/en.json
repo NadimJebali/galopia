@@ -671,7 +671,7 @@
         "DSQ_HNP": "Horse not presented"
       },
       "chooseReason": "Reason…",
-      "timesNote": "Times are taken from this phone when you tap.",
+      "timesNote": "Times come from the official clock when you tap, or from the time you type.",
       "record": "Record",
       "outEarlier": "Out at an earlier gate",
       "notLive": "Recording opens while the competition is live: the organiser starts it on the day, and closes it once results are final.",
@@ -684,7 +684,26 @@
       "hrAgainLabel": "Heart rate again (bpm): bib {bib}",
       "presentedAgainLabel": "Presented again: bib {bib}",
       "presentedAgainButton": "Presented again",
-      "reinspection": "Re-inspection due in the hold"
+      "reinspection": "Re-inspection due in the hold",
+      "notSent": "Not sent yet",
+      "typeTime": "Type the time",
+      "typeTimeLabel": "Type the time: bib {bib}",
+      "typedLabel": "Time, typed by hand: bib {bib}",
+      "typedByHand": "typed by hand",
+      "typedMissing": "Type the time as hh:mm:ss, for example 09:12:30."
+    },
+    "app": {
+      "name": "Galopia Officials",
+      "shortName": "Officials",
+      "description": "Record gate times with or without a signal."
+    },
+    "sync": {
+      "officialTime": "Official time",
+      "offline": "No connection: records stay on this phone",
+      "ready": "Ready to work offline",
+      "waiting": "{n, plural, =0 {All records sent} one {# record waiting to send} other {# records waiting to send}}",
+      "lastSync": "Last sync {time}",
+      "neverSynced": "Not synced yet"
     }
   }
 }

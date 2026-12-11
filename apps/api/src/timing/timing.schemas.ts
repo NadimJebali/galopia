@@ -98,6 +98,8 @@ export const Passage = z
     result: z.enum(['PASS', 'OUT']).nullable(),
     reason: OutReason.nullable(),
     departure: instant,
+    /** The times shown here that the official typed by hand rather than tapped. */
+    handTyped: z.array(z.enum(['ARRIVAL', 'PRESENTATION', 'DEPARTURE'])),
     /** How many times the horse was presented here; the FEI allows two at a vet gate, one at the finish. */
     presentations: z.int(),
     /** Took more than 10 minutes to recover at a vet gate: the vets re-inspect it in the hold. */
