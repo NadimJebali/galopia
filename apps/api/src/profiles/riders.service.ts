@@ -5,14 +5,14 @@ import { history, toHistoryItem } from './history.js';
 import { nameMatches, thisYear } from './profiles.js';
 import type { RiderProfile, RiderSummary, RidersQuery } from './profiles.schemas.js';
 
-const forSummary = {
+export const riderForSummary = {
   club: { select: { id: true, name: true } },
   entries: { select: { competition: { select: { discipline: true } } } },
 } satisfies Prisma.RiderInclude;
 const DISCIPLINE_ORDER: Discipline[] = ['ENDURANCE', 'SHOW_JUMPING', 'RACING'];
 
-function toRiderSummary(
-  rider: Prisma.RiderGetPayload<{ include: typeof forSummary }>,
+export function toRiderSummary(
+  rider: Prisma.RiderGetPayload<{ include: typeof riderForSummary }>,
 ): RiderSummary {
   const disciplines = new Set(rider.entries.map((e) => e.competition.discipline));
   return {
@@ -33,7 +33,7 @@ export class RidersService {
   async list({ q, club }: RidersQuery): Promise<RiderSummary[]> {
     const riders = await this.db.client.rider.findMany({
       where: { ...nameMatches(q), clubId: club },
-      include: forSummary,
+      include: riderForSummary,
       orderBy: { nameKey: 'asc' },
     });
     return riders.map(toRiderSummary);
@@ -41,7 +41,7 @@ export class RidersService {
 
   async get(id: string): Promise<RiderProfile> {
     const [rider, entries] = await Promise.all([
-      this.db.client.rider.findUnique({ where: { id }, include: forSummary }),
+      this.db.client.rider.findUnique({ where: { id }, include: riderForSummary }),
       this.db.client.entry.findMany({
         where: { riderId: id },
         ...history,

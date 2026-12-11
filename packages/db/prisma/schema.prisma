@@ -43,6 +43,7 @@ model Event {
   changes      Change[]
   createdAt    DateTime      @default(now()) @db.Timestamptz
   updatedAt    DateTime      @updatedAt @db.Timestamptz
+  follows      Follow[]
 
   @@index([startsAt])
   @@index([organiserId])
@@ -149,17 +150,18 @@ model Club {
 }
 
 model Rider {
-  id          String  @id @default(uuid()) @db.Uuid
+  id          String   @id @default(uuid()) @db.Uuid
   name        Json // { en, fr, ar }
   nameKey     String // normalised Latin name, for matching
-  feiId       String? @unique
-  licence     String? @unique // national federation licence, e.g. FTSE-04417
+  feiId       String?  @unique
+  licence     String?  @unique // national federation licence, e.g. FTSE-04417
   governorate String? // code, e.g. "tozeur"
   bornYear    Int?
-  clubId      String? @db.Uuid // their current club
-  club        Club?   @relation(fields: [clubId], references: [id], onDelete: SetNull)
-  isSample    Boolean @default(false)
+  clubId      String?  @db.Uuid // their current club
+  club        Club?    @relation(fields: [clubId], references: [id], onDelete: SetNull)
+  isSample    Boolean  @default(false)
   entries     Entry[]
+  follows     Follow[]
 
   @@index([nameKey])
 }
@@ -182,6 +184,7 @@ model Horse {
   club        Club?        @relation(fields: [clubId], references: [id], onDelete: SetNull)
   isSample    Boolean      @default(false)
   entries     Entry[]
+  follows     Follow[]
 
   @@index([nameKey])
 }
@@ -272,6 +275,7 @@ model User {
   assignments         OfficialAssignment[]
   gateRecords         GateRecord[]
   changes             Change[]
+  follows             Follow[]
 }
 
 /// One row per sign-in code requested: the API counts recent rows to limit codes per number
@@ -632,4 +636,26 @@ model RaceResult {
 
   @@unique([competitionId, finishOrder])
   @@index([competitionId, position])
+}
+
+/// Something an account follows: exactly one of an event, a horse or a rider (the database
+/// checks it). At most 500 per account, a limit the API keeps.
+model Follow {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  eventId   String?  @db.Uuid
+  event     Event?   @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  horseId   String?  @db.Uuid
+  horse     Horse?   @relation(fields: [horseId], references: [id], onDelete: Cascade)
+  riderId   String?  @db.Uuid
+  rider     Rider?   @relation(fields: [riderId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now()) @db.Timestamptz
+
+  @@unique([userId, eventId])
+  @@unique([userId, horseId])
+  @@unique([userId, riderId])
+  @@index([eventId])
+  @@index([horseId])
+  @@index([riderId])
 }

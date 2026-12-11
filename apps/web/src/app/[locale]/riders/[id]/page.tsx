@@ -6,6 +6,7 @@ import { connection } from 'next/server';
 import { Suspense } from 'react';
 import { DisciplineTag } from '@/components/event-labels';
 import { Breadcrumb, HistoryTable, Initials } from '@/components/profile';
+import { Follow } from '@/components/follow/follow';
 import { Link } from '@/i18n/navigation';
 import type { Locale } from '@/i18n/routing';
 import { api } from '@/lib/api/client';
@@ -71,6 +72,9 @@ async function Rider({ params }: Pick<Props, 'params'>) {
           {rider.isSample && (
             <p className="text-[13.5px] text-muted-foreground italic">{t('sample')}</p>
           )}
+          <div className="pt-1">
+            <Follow kind="rider" id={rider.id} path={`/riders/${rider.id}`} />
+          </div>
         </div>
       </header>
 

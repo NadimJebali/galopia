@@ -10,14 +10,11 @@ import type { Event, EventDetail, EventsQuery } from './events.schemas.js';
 export class EventsService {
   constructor(private readonly db: DatabaseService) {}
 
-  async list({
-    from,
-    to,
-    discipline,
-    governorate,
-    status,
-    order = 'asc',
-  }: EventsQuery): Promise<Event[]> {
+  /** `only` narrows the list further, such as to what an account follows. */
+  async list(
+    { from, to, discipline, governorate, status, order = 'asc' }: EventsQuery,
+    only: Prisma.EventWhereInput = {},
+  ): Promise<Event[]> {
     const start = tunisDay(from);
     // An event is in the range if any part of it is: it starts before the range ends,
     // and it ends (or, for a one-day event, starts) after the range begins.
@@ -28,6 +25,7 @@ export class EventsService {
         discipline,
         governorate,
         status: status && { in: [status].flat() },
+        AND: [only],
       },
       orderBy: { startsAt: order },
       include: withWinner,
@@ -68,7 +66,7 @@ export class EventsService {
 const NO_TEXT = { en: '', fr: '', ar: '' };
 
 /** Each competition's winner, once its results are final. */
-const withWinner = {
+export const withWinner = {
   competitions: {
     orderBy: { position: 'asc' },
     include: {
@@ -103,7 +101,7 @@ const withWinner = {
 
 type EventRow = Prisma.EventGetPayload<{ include: typeof withWinner }>;
 
-function toEvent(row: EventRow): Event {
+export function toEvent(row: EventRow): Event {
   // The event's winner: the winner of the first competition in its programme with final results.
   const won = row.competitions.flatMap((c) => [
     ...c.results,

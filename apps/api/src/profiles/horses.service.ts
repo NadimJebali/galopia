@@ -15,14 +15,14 @@ const latestEntry = {
   take: 1,
   select: { rider: { select: { id: true, name: true } } },
 } satisfies Prisma.Horse$entriesArgs;
-const forSummary = {
+export const horseForSummary = {
   club: { select: { name: true } },
   entries: latestEntry,
   _count: { select: { entries: true } },
 } satisfies Prisma.HorseInclude;
 
 export function toHorseSummary(
-  horse: Prisma.HorseGetPayload<{ include: typeof forSummary }>,
+  horse: Prisma.HorseGetPayload<{ include: typeof horseForSummary }>,
 ): HorseSummary {
   const rider = horse.entries[0]?.rider;
   return {
@@ -55,7 +55,7 @@ export class HorsesService {
         governorate,
         ...(band && { bornYear: { gte: thisYear() - band[1], lte: thisYear() - band[0] } }),
       },
-      include: forSummary,
+      include: horseForSummary,
       orderBy: { nameKey: 'asc' },
     });
     return horses.map(toHorseSummary);
@@ -64,7 +64,7 @@ export class HorsesService {
   async get(id: string): Promise<HorseProfile> {
     const horse = await this.db.client.horse.findUnique({
       where: { id },
-      include: { ...forSummary, entries: history },
+      include: { ...horseForSummary, entries: history },
     });
     if (!horse) throw new NotFoundException('No such horse');
     return {

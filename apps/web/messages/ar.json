@@ -16,7 +16,8 @@
     "signOut": "تسجيل الخروج",
     "organiserArea": "فضاء المنظّمين",
     "admin": "الإدارة",
-    "officialArea": "نقاطك"
+    "officialArea": "نقاطك",
+    "account": "Galopia الخاص بي"
   },
   "calendar": {
     "title": "الرزنامة",
@@ -46,7 +47,10 @@
     "noMatchHint": "جرّب ولاية أو اختصاصًا أو حالة أخرى.",
     "noResults": "لا توجد نتائج بعد.",
     "results": "النتائج الأخيرة",
-    "winner": "الفائز: {horse} · {rider}"
+    "winner": "الفائز: {horse} · {rider}",
+    "following": "المتابَعة",
+    "entered": "{names} {count, plural, one {مسجَّل} other {مسجَّلون}}",
+    "followedEvent": "أنت تتابع هذه التظاهرة"
   },
   "event": {
     "discipline": {
@@ -1165,5 +1169,29 @@
       "DISQUALIFIED": "استُبعد",
       "NON_RUNNER": "لم يشارك"
     }
+  },
+  "follow": {
+    "follow": "متابعة",
+    "following": "تتابعه",
+    "unfollow": "إلغاء المتابعة",
+    "unfollowLabel": "إلغاء متابعة {name}",
+    "failed": "لم يُحفظ ذلك. أعد المحاولة.",
+    "limit": "أنت تتابع 500 تظاهرة وحصان وفارس: ألغِ متابعة بعضها في Galopia الخاص بي أولًا."
+  },
+  "account": {
+    "title": "Galopia الخاص بي",
+    "loading": "جارٍ التحميل…",
+    "unavailable": "تعذّر عرض متابعاتك حاليًا. أعد المحاولة قريبًا.",
+    "following": "المتابَعة",
+    "followingHint": "التظاهرات والخيول والفرسان الذين تتابعهم. يمكن للتقويم أن يعرضهم وحدهم عبر «المتابَعة».",
+    "events": "التظاهرات",
+    "horses": "الخيول",
+    "riders": "الفرسان",
+    "noEvents": "لا تتابع أي تظاهرة بعد.",
+    "noHorses": "لا تتابع أي حصان بعد.",
+    "noRiders": "لا تتابع أي فارس بعد.",
+    "browseEvents": "ابحث عن تظاهرات في التقويم",
+    "browseHorses": "تصفّح الخيول",
+    "browseRiders": "تصفّح الفرسان"
   }
 }

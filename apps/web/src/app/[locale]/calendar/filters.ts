@@ -19,7 +19,8 @@ export type Filters = {
   tab: 'upcoming' | 'results';
   discipline?: keyof typeof DISCIPLINES;
   governorate?: string;
-  status?: keyof typeof STATUSES;
+  /** A status, or what the signed-in visitor follows. */
+  status?: keyof typeof STATUSES | 'following';
 };
 
 type SearchParams = Record<string, string | string[] | undefined>;
@@ -39,7 +40,10 @@ export function parseFilters(params: SearchParams, governorates: readonly string
     discipline: isKey(DISCIPLINES, discipline) ? discipline : undefined,
     governorate: governorate && governorates.includes(governorate) ? governorate : undefined,
     // Status only narrows upcoming events; results are all finished.
-    status: tab === 'upcoming' && isKey(STATUSES, status) ? status : undefined,
+    status:
+      tab === 'upcoming' && (isKey(STATUSES, status) || status === 'following')
+        ? status
+        : undefined,
   };
 }
 
