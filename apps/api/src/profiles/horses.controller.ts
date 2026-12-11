@@ -1,7 +1,7 @@
 import { AllowAnonymous } from '@thallesp/nestjs-better-auth';
 import { Controller, Get, Param, ParseUUIDPipe, Query } from '@nestjs/common';
 import { ApiOkResponse } from '@nestjs/swagger';
-import { HorseList, HorseProfile, HorsesQuery } from './profiles.schemas.js';
+import { HorsePage, HorseProfile, HorsesQuery } from './profiles.schemas.js';
 import { HorsesService } from './horses.service.js';
 
 @AllowAnonymous()
@@ -9,9 +9,9 @@ import { HorsesService } from './horses.service.js';
 export class HorsesController {
   constructor(private readonly horses: HorsesService) {}
 
-  /** Horses by name, filtered by discipline, age band and governorate. */
+  /** A page of horses by name, filtered by discipline, age band and governorate. */
   @Get()
-  @ApiOkResponse({ standardSchema: HorseList })
+  @ApiOkResponse({ standardSchema: HorsePage })
   list(@Query({ schema: HorsesQuery }) query: HorsesQuery) {
     return this.horses.list(query);
   }

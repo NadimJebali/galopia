@@ -100,7 +100,9 @@ describe('the horses list', () => {
   });
 
   it('lists every horse with its rider, club, discipline and age', async () => {
-    const { body } = await api().get('/horses').expect(200);
+    const {
+      body: { items: body },
+    } = await api().get('/horses').expect(200);
     expect(names(body)).toEqual(['Rih El Janoub', 'Zahrat El Jerid', 'Zitouna']);
     expect(body.find((h: { name: { en: string } }) => h.name.en === 'Rih El Janoub')).toMatchObject(
       {
@@ -116,18 +118,20 @@ describe('the horses list', () => {
   });
 
   it('searches names in Latin letters, without regard to case or accents, and in Arabic', async () => {
-    expect(names((await api().get('/horses').query({ q: 'ZAHRAT' })).body)).toEqual([
+    expect(names((await api().get('/horses').query({ q: 'ZAHRAT' })).body.items)).toEqual([
       'Zahrat El Jerid',
     ]);
-    expect(names((await api().get('/horses').query({ q: 'jérid' })).body)).toEqual([
+    expect(names((await api().get('/horses').query({ q: 'jérid' })).body.items)).toEqual([
       'Zahrat El Jerid',
     ]);
-    expect(names((await api().get('/horses').query({ q: 'ريح' })).body)).toEqual(['Rih El Janoub']);
+    expect(names((await api().get('/horses').query({ q: 'ريح' })).body.items)).toEqual([
+      'Rih El Janoub',
+    ]);
   });
 
   it('filters by discipline, age and governorate, together', async () => {
     const list = async (query: object) =>
-      names((await api().get('/horses').query(query).expect(200)).body);
+      names((await api().get('/horses').query(query).expect(200)).body.items);
     expect(await list({ discipline: 'SHOW_JUMPING' })).toEqual(['Zitouna']);
     expect(await list({ age: '4-7' })).toEqual(['Zahrat El Jerid']);
     expect(await list({ age: '8-11' })).toEqual(['Rih El Janoub']);
@@ -175,7 +179,9 @@ describe('a horse’s profile', () => {
       club: { en: 'Écurie Ben Ammar' },
       entries: 2,
     });
-    const { body: list } = await api().get('/horses').query({ q: 'rih' });
+    const {
+      body: { items: list },
+    } = await api().get('/horses').query({ q: 'rih' });
     expect(list[0].rider.name.en).toBe('Yassine Ben Ammar');
     expect(body.history).toMatchObject([
       {
@@ -228,7 +234,9 @@ describe('riders', () => {
   });
 
   it('lists riders with their club, disciplines and number of entries; by name and by club', async () => {
-    const { body: all } = await api().get('/riders').expect(200);
+    const {
+      body: { items: all },
+    } = await api().get('/riders').expect(200);
     expect(names(all)).toEqual([
       'Hichem Jaziri',
       'Karim Haddad',
@@ -242,24 +250,25 @@ describe('riders', () => {
     });
 
     const douz = all.find((r: { name: { en: string } }) => r.name.en === 'Hichem Jaziri').club.id;
-    expect(names((await api().get('/riders').query({ club: douz }).expect(200)).body)).toEqual([
-      'Hichem Jaziri',
-      'Nour Chaabane',
-    ]);
-    expect(names((await api().get('/riders').query({ q: 'ben ammar' })).body)).toEqual([
+    expect(
+      names((await api().get('/riders').query({ club: douz }).expect(200)).body.items),
+    ).toEqual(['Hichem Jaziri', 'Nour Chaabane']);
+    expect(names((await api().get('/riders').query({ q: 'ben ammar' })).body.items)).toEqual([
       'Yassine Ben Ammar',
     ]);
-    expect(names((await api().get('/riders').query({ q: 'شعبان' })).body)).toEqual([
+    expect(names((await api().get('/riders').query({ q: 'شعبان' })).body.items)).toEqual([
       'Nour Chaabane',
     ]);
-    expect(names((await api().get('/riders').query({ q: 'nour', club: douz })).body)).toEqual([
-      'Nour Chaabane',
-    ]);
+    expect(names((await api().get('/riders').query({ q: 'nour', club: douz })).body.items)).toEqual(
+      ['Nour Chaabane'],
+    );
   });
 
   it('shows a rider’s club, horses and competitions, most recent first', async () => {
     await eventWithEntries('Douz Winter Ride', 15, ['3,Yassine Ben Ammar,,Sahm,,Écurie Ben Ammar']);
-    const { body: list } = await api().get('/riders').query({ q: 'yassine' });
+    const {
+      body: { items: list },
+    } = await api().get('/riders').query({ q: 'yassine' });
     await db.rider.update({
       where: { id: list[0].id },
       data: { licence: 'FTSE-04417', governorate: 'tozeur', bornYear: 1991 },

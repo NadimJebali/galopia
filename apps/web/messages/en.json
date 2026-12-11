@@ -324,7 +324,10 @@
         "GATE_RECORD": {
           "CORRECTED": "Gate record corrected"
         }
-      }
+      },
+      "older": "Older changes",
+      "newest": "Newest changes",
+      "pageNote": "The latest 100 changes are shown at a time."
     },
     "arena": {
       "link": "Course plan",
@@ -766,7 +769,8 @@
     "noMatchHint": "Check the spelling, or clear a filter to widen the search.",
     "empty": "No horses on Galopia yet. They arrive with organisers’ entry lists.",
     "unavailable": "The horses can’t be loaded right now. Please try again.",
-    "sample": "Sample horses and riders, invented for the demo."
+    "sample": "Sample horses and riders, invented for the demo.",
+    "more": "Show more horses"
   },
   "riders": {
     "title": "Riders",
@@ -788,7 +792,8 @@
     "disciplines": "Disciplines",
     "governorate": "Governorate",
     "competitions": "Competitions",
-    "sample": "Sample horses and riders, invented for the demo."
+    "sample": "Sample horses and riders, invented for the demo.",
+    "more": "Show more riders"
   },
   "profile": {
     "breadcrumb": "Breadcrumb",
@@ -1193,5 +1198,9 @@
     "browseEvents": "Find events on the calendar",
     "browseHorses": "Browse horses",
     "browseRiders": "Browse riders"
+  },
+  "lists": {
+    "shown": "Showing {shown} of {total}",
+    "failed": "More couldn’t be loaded. Try again."
   }
 }

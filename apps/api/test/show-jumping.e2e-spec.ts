@@ -272,10 +272,9 @@ describe('results', () => {
     await api().delete(`${c.base}/jumping/${c.horses.D}/round-1`).set('Cookie', c.as).expect(204);
     expect((await c.byHorse()).D!.round1).toBeNull();
 
-    const { body: changes } = await api()
-      .get(`/organiser/events/${c.event.id}/changes`)
-      .set('Cookie', c.as)
-      .expect(200);
+    const {
+      body: { items: changes },
+    } = await api().get(`/organiser/events/${c.event.id}/changes`).set('Cookie', c.as).expect(200);
     const rounds = changes.filter((x: { subject: string }) => x.subject === 'JUMPING_ROUND');
     expect(rounds.map((x: { action: string }) => x.action)).toEqual([
       'DELETED',

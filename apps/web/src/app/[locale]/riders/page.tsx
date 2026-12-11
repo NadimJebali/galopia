@@ -2,14 +2,11 @@ import { useTranslations } from 'next-intl';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { connection } from 'next/server';
 import { Suspense } from 'react';
-import { DisciplineTag } from '@/components/event-labels';
 import { definedQuery, FilterRail, NoMatch, SearchForm, without } from '@/components/filters';
-import { Initials } from '@/components/profile';
+import { RiderList } from '@/components/lists/rider-list';
 import { QuerySelect } from '@/components/query-select';
-import { Link } from '@/i18n/navigation';
 import type { Locale } from '@/i18n/routing';
 import { api } from '@/lib/api/client';
-import { byName } from '@/lib/names';
 
 type SearchParams = Record<string, string | string[] | undefined>;
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v)?.trim();
@@ -41,12 +38,11 @@ async function Riders({ searchParams }: { searchParams: Promise<SearchParams> })
     club: club && UUID.test(club) ? club : undefined,
   };
   const query = definedQuery(filters);
-  const [t, g, locale, riders, clubs] = await Promise.all([
+  const locale = (await getLocale()) as Locale;
+  const [t, riders, clubs] = await Promise.all([
     getTranslations('riders'),
-    getTranslations('governorates'),
-    getLocale() as Promise<Locale>,
     api
-      .GET('/riders', { params: { query: filters } })
+      .GET('/riders', { params: { query: { ...definedQuery(filters), lang: locale } } })
       .then(({ data }) => data ?? null)
       .catch(() => null),
     api
@@ -54,8 +50,6 @@ async function Riders({ searchParams }: { searchParams: Promise<SearchParams> })
       .then(({ data }) => data ?? [])
       .catch(() => []),
   ]);
-  const th = 'px-4 py-2.5 text-start text-[12.5px] font-bold tracking-wide text-ink-soft uppercase';
-  const td = 'border-t px-4 py-3';
 
   return (
     <div className="grid items-start gap-[18px] lg:grid-cols-[260px_minmax(0,1fr)]">
@@ -83,9 +77,9 @@ async function Riders({ searchParams }: { searchParams: Promise<SearchParams> })
         ) : (
           <>
             <p role="status" className="mb-3 text-[13.5px] font-semibold text-muted-foreground">
-              {t('count', { count: riders.length })}
+              {t('count', { count: riders.total })}
             </p>
-            {riders.length === 0 ? (
+            {riders.total === 0 ? (
               Object.keys(query).length > 0 ? (
                 <NoMatch
                   title={t('noMatch')}
@@ -97,53 +91,9 @@ async function Riders({ searchParams }: { searchParams: Promise<SearchParams> })
                 <p className="rounded-[10px] border bg-card p-6">{t('empty')}</p>
               )
             ) : (
-              <div className="overflow-x-auto rounded-[10px] border bg-card">
-                <table className="w-full min-w-[560px] border-collapse text-[15px]">
-                  <thead>
-                    <tr>
-                      <th className={th}>{t('rider')}</th>
-                      <th className={th}>{t('disciplines')}</th>
-                      <th className={th}>{t('governorate')}</th>
-                      <th className={`${th} text-end`}>{t('competitions')}</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {byName(riders, locale).map((rider) => (
-                      <tr key={rider.id}>
-                        <td className={td}>
-                          <Link
-                            href={`/riders/${rider.id}`}
-                            className="flex items-center gap-3 hover:underline"
-                          >
-                            <Initials name={rider.name[locale]} />
-                            <span className="grid">
-                              <span className="font-semibold">{rider.name[locale]}</span>
-                              {rider.club && (
-                                <span className="text-[13.5px] text-muted-foreground">
-                                  {rider.club.name[locale]}
-                                </span>
-                              )}
-                            </span>
-                          </Link>
-                        </td>
-                        <td className={td}>
-                          <span className="flex flex-wrap gap-x-3 gap-y-1">
-                            {rider.disciplines.length
-                              ? rider.disciplines.map((d) => (
-                                  <DisciplineTag key={d} discipline={d} />
-                                ))
-                              : '—'}
-                          </span>
-                        </td>
-                        <td className={td}>{rider.governorate ? g(rider.governorate) : '—'}</td>
-                        <td className={`${td} text-end tabular-nums`}>{rider.entries}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+              <RiderList key={JSON.stringify(query)} first={riders} query={definedQuery(filters)} />
             )}
-            {riders.some((r) => r.isSample) && (
+            {riders.items.some((r) => r.isSample) && (
               <p className="mt-3 text-[13px] text-muted-foreground">{t('sample')}</p>
             )}
           </>

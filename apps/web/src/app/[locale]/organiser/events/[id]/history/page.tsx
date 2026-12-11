@@ -11,24 +11,29 @@ import { formatDate } from '@/lib/dates';
 
 type Props = PageProps<'/[locale]/organiser/events/[id]/history'>;
 
-export default function HistoryPage({ params }: Props) {
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export default function HistoryPage({ params, searchParams }: Props) {
   const t = useTranslations('organiser');
   return (
     <main className="mx-auto w-full max-w-[1100px] flex-1 px-7 pt-[22px] pb-12 max-[900px]:px-3.5">
       <Suspense fallback={<p className="text-muted-foreground">{t('loading')}</p>}>
-        <History params={params} />
+        <History params={params} searchParams={searchParams} />
       </Suspense>
     </main>
   );
 }
 
-async function History({ params }: Pick<Props, 'params'>) {
+async function History({ params, searchParams }: Props) {
   if ((await requireRole('organiser')) === 'forbidden') return <AccessNotice area="organiser" />;
   const { id } = await params;
+  const before = (await searchParams).before;
+  // Older changes start after the last change of the page before (any other value: the newest).
+  const query = typeof before === 'string' && UUID.test(before) ? { before } : {};
   const api = await apiAsVisitor();
   const [{ data: event }, { data: changes }, locale] = await Promise.all([
     api.GET('/organiser/events/{id}', { params: { path: { id } } }),
-    api.GET('/organiser/events/{id}/changes', { params: { path: { id } } }),
+    api.GET('/organiser/events/{id}/changes', { params: { path: { id }, query } }),
     getLocale() as Promise<Locale>,
   ]);
   if (!event || !changes) notFound(); // missing, or someone else's
@@ -46,7 +51,9 @@ async function History({ params }: Pick<Props, 'params'>) {
   return (
     <HistoryView
       event={event}
-      changes={changes}
+      changes={changes.items}
+      older={changes.next}
+      newest={'before' in query}
       entries={new Map(lists.flat().map((e) => [e.id, e]))}
       locale={locale}
     />
@@ -59,11 +66,17 @@ const HIDDEN = new Set(['id', 'entryId', 'gateId', 'competitionId', 'eventId', '
 function HistoryView({
   event,
   changes,
+  older,
+  newest,
   entries,
   locale,
 }: {
   event: OrganiserEvent;
   changes: Change[];
+  /** Where older changes start, if there are any. */
+  older: string | null;
+  /** Whether this page is of older changes, so it links back to the newest. */
+  newest: boolean;
   entries: Map<string, Entry>;
   locale: Locale;
 }) {
@@ -202,6 +215,27 @@ function HistoryView({
             </tbody>
           </table>
         </div>
+      )}
+      {(older || newest) && (
+        <nav aria-label={t('title')} className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2">
+          {newest && (
+            <Link
+              href={`/organiser/events/${event.id}/history`}
+              className="text-[14px] font-semibold text-link hover:underline"
+            >
+              {t('newest')}
+            </Link>
+          )}
+          {older && (
+            <Link
+              href={{ pathname: `/organiser/events/${event.id}/history`, query: { before: older } }}
+              className="text-[14px] font-semibold text-link hover:underline"
+            >
+              {t('older')}
+            </Link>
+          )}
+          <span className="text-[13px] text-muted-foreground">{t('pageNote')}</span>
+        </nav>
       )}
     </div>
   );
