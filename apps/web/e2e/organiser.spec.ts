@@ -1,6 +1,7 @@
-import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { signUpAs } from './support/accounts';
+import { uniqueName } from './support/names';
+import { axe } from './support/axe';
 
 const main = (page: Page) => page.getByRole('main');
 const field = (page: Page, label: string) =>
@@ -8,10 +9,6 @@ const field = (page: Page, label: string) =>
 /** Tunisia's date N days from today. */
 const day = (n: number) =>
   new Date(Date.now() + 3_600_000 + n * 86_400_000).toISOString().slice(0, 10);
-const axe = async (page: Page) =>
-  (await new AxeBuilder({ page }).analyze()).violations.map(
-    (v) => `${v.id}: ${v.nodes.map((n) => n.target).join(', ')}`,
-  );
 
 test('an admin makes someone an organiser, and can take the role back', async ({
   page,
@@ -56,7 +53,7 @@ test('an organiser creates an event with two competitions, finds it in the calen
   await expect(main(page).getByRole('heading', { level: 1, name: 'Your events' })).toBeVisible();
   await main(page).getByRole('link', { name: 'New event' }).click();
 
-  const name = `Sbeitla Spring Endurance ${Date.now()}`;
+  const name = uniqueName('Sbeitla Spring Endurance');
   await field(page, 'Name in English').fill(name);
   await field(page, 'Name in French').fill('Endurance de printemps de Sbeïtla');
   await field(page, 'Name in Arabic').fill('تحمّل ربيع سبيطلة');
