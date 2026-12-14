@@ -55,14 +55,25 @@ export class NotificationSender implements OnApplicationBootstrap, OnModuleDestr
     private readonly live: LiveStandings,
   ) {}
 
-  async onApplicationBootstrap() {
+  onApplicationBootstrap() {
     this.subscription = this.live.changes.subscribe((id) => void this.check(id));
-    // Rides under way when the app started: their clocks are watched again.
-    const rides = await this.db.client.competition.findMany({
-      where: { status: 'LIVE', discipline: 'ENDURANCE' },
-      select: { id: true },
-    });
-    for (const { id } of rides) void this.check(id);
+    void this.resume();
+  }
+
+  /**
+   * Watches again the clocks of rides under way when the app started. In the background: the
+   * app starts even if the database can't be reached yet.
+   */
+  private async resume() {
+    try {
+      const rides = await this.db.client.competition.findMany({
+        where: { status: 'LIVE', discipline: 'ENDURANCE' },
+        select: { id: true },
+      });
+      for (const { id } of rides) void this.check(id);
+    } catch (err) {
+      this.logger.error('Rides under way could not be resumed', err);
+    }
   }
 
   /** On shutdown: no new checks, and those under way finish before the database closes. */
