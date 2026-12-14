@@ -33,10 +33,11 @@ export function NotificationSettingsForm({ initial }: { initial: NotificationSet
             type="button"
             role="switch"
             aria-checked={settings[kind]}
-            disabled={pending}
-            onClick={() => turn(kind)}
+            // Not `disabled`: that would drop the keyboard focus while it saves.
+            aria-disabled={pending}
+            onClick={() => pending || turn(kind)}
             className={cn(
-              'relative h-6 w-11 shrink-0 rounded-full border transition-colors disabled:opacity-60',
+              'relative h-6 w-11 shrink-0 rounded-full border transition-colors aria-disabled:opacity-60',
               settings[kind] ? 'bg-primary' : 'bg-muted',
             )}
           >
