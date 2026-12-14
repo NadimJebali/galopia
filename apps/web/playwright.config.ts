@@ -12,13 +12,24 @@ export default defineConfig({
   globalSetup: './e2e/support/global-setup.ts',
   use: { baseURL: `http://localhost:${WEB_PORT}`, trace: 'retain-on-failure' },
   projects: [
-    { name: 'chromium', use: { ...devices['Desktop Chrome'] }, testIgnore: /home-without-live/ },
-    // Needs no ride live anywhere, so it runs once every other test is done.
+    {
+      name: 'chromium',
+      use: { ...devices['Desktop Chrome'] },
+      testIgnore: /home-without-live|journey/,
+    },
+    // An event day whose ride leads the home page, so it runs alone once the others are done.
+    {
+      name: 'journey',
+      use: { ...devices['Desktop Chrome'] },
+      testMatch: /journey/,
+      dependencies: ['chromium'],
+    },
+    // Needs no ride live anywhere, so it runs last of all.
     {
       name: 'last',
       use: { ...devices['Desktop Chrome'] },
       testMatch: /home-without-live/,
-      dependencies: ['chromium'],
+      dependencies: ['journey'],
     },
   ],
   // CI serves the builds made by the step before; locally the API and a web dev server start here.
