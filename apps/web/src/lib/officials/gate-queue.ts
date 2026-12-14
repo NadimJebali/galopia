@@ -71,6 +71,18 @@ export const useGateStore = (key: string) => useStored(key, NO_STORE);
 export const useClock = () => useStored(CLOCK_KEY, NO_CLOCK);
 
 /**
+ * Whether the phone's stored records have been read. They can't be while the page is rendered on
+ * the server, nor until it comes to life in the browser: till then the queue only looks empty.
+ */
+const noChanges = () => () => {};
+export const useStoreRead = () =>
+  useSyncExternalStore(
+    noChanges,
+    () => true,
+    () => false,
+  );
+
+/**
  * The newest of what the server just rendered and what the phone kept from before. A page reloaded
  * with no signal comes from the offline cache, so its own data can be hours old.
  */

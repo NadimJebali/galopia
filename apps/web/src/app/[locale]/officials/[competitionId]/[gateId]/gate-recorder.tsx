@@ -20,6 +20,7 @@ import {
   useClock,
   useGateStore,
   useLatest,
+  useStoreRead,
   withQueued,
   type GateStore,
   type OwnRecord,
@@ -868,10 +869,12 @@ function SyncStatus({
       second: '2-digit',
       hourCycle: 'h23',
     });
+  const read = useStoreRead();
   const waiting = store.queue.filter((r) => r.sentAt === undefined).length;
   const parts = [
     !online ? t('offline') : ready ? t('ready') : null,
-    t('waiting', { n: waiting }),
+    // Until the phone's records are read, the queue only looks empty: say nothing of it.
+    read && t('waiting', { n: waiting }),
     syncedAt ? t('lastSync', { time: time(syncedAt) }) : t('neverSynced'),
   ].filter(Boolean);
   return (

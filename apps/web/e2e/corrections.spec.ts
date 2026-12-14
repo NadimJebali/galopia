@@ -41,15 +41,19 @@ test('an official corrects their own mistaken records at the gate, even with no 
   await expect(gate.getByRole('button', { name: 'Remove: Result, bib 21' })).toHaveCount(0);
   expect(await axe(official)).toEqual([]);
 
-  // With signal again, the corrections are sent and the server agrees.
+  // With signal again, the corrections are sent and the server agrees. A slow phone takes a
+  // while to bring the reloaded page to life: until then, nothing may claim all was sent.
   await official.unrouteAll();
+  const cdp = await official.context().newCDPSession(official);
+  await cdp.send('Emulation.setCPUThrottlingRate', { rate: 20 });
   await official.reload();
-  await expect(gate.getByRole('status')).toContainText('All records sent');
+  await expect(gate.getByRole('status')).toContainText('All records sent', { timeout: 30_000 });
   expect((await horse(21)).gates[0]).toMatchObject({
     arrival: new Date(arrived).toISOString(),
     heartRate: 60,
     result: null,
   });
+  await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
   // The corrected records are the ones to correct now.
   await gate.getByRole('button', { name: 'Correct: bib 21' }).click();
   await expect(gate.getByRole('group', { name: 'Your records: bib 21' })).toContainText('60 bpm');
