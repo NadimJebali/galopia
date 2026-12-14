@@ -11,7 +11,16 @@ export default defineConfig({
   reporter: ci ? 'github' : 'list',
   globalSetup: './e2e/support/global-setup.ts',
   use: { baseURL: `http://localhost:${WEB_PORT}`, trace: 'retain-on-failure' },
-  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
+  projects: [
+    { name: 'chromium', use: { ...devices['Desktop Chrome'] }, testIgnore: /home-without-live/ },
+    // Needs no ride live anywhere, so it runs once every other test is done.
+    {
+      name: 'last',
+      use: { ...devices['Desktop Chrome'] },
+      testMatch: /home-without-live/,
+      dependencies: ['chromium'],
+    },
+  ],
   // CI serves the builds made by the step before; locally the API and a web dev server start here.
   webServer: [
     {

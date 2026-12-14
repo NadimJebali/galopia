@@ -104,6 +104,15 @@ Settled with the product owner on 7 Dec 2026, before any feature code. Change a 
 - Notifications are stored as facts and worded in the reader's language when shown. Each account keeps the latest 200 from the last 90 days. The bell shows the unread count ("9+" above nine), asked again on each page and every minute while the tab is in view. Opening the list reads what it shows; new ones are still marked on that visit. Four switches on My Galopia, all on at first, choose what is sent. No push, SMS or email yet.
 - Times are stored to the millisecond, as the API shows them, so "read up to" this notification is exact.
 
+## Home page
+
+- The home page leads with what is live. The stage belongs to a live endurance ride: the one in the event that began first, and within it the longest ride. Other rides under way are linked under it as "Also live" (three at most). A live show-jumping or racing event gets no stage, since its live scoring is v2; it shows in Coming up with a Live chip.
+- The stage shows the event, the ride's class and distance, venue and start, the time of day, four figures (the leader, the leader's average speed, how many are riding, on hold or out, and the next vet gate after the leader), the carpet track with its leader banner, "Open live timing", Follow event and "Updated … ago". Beside it is the top eight of the timing: position, horse and rider, km, gate heart rate and gap. The stage, the table and the horses followed share one live stream.
+- With no ride live, the page leads with the next event that has entries open or start lists out: its discipline, venue, first start ("in 5 days"), how many are entered, Open event and Follow event. No track or table, since nothing is timed yet.
+- Coming up shows up to seven events over the next five weeks, the live one included. The discipline buttons filter them in the page, so the stage isn't reloaded. Events show how many are entered (withdrawn entries left out).
+- Signed in, a Following panel lists up to four followed horses. Each shows its place and gap if it is in the ride on the stage, otherwise its next event (its soonest entry, not withdrawn, in a competition not yet over), otherwise "No upcoming events". Signed out, there is no panel.
+- Latest results are the four most recent finished events of the past year, each with its winner. The prototype's Marketplace panel waits for the marketplace (v2).
+
 ## Data
 
 - Profiles are created from organiser CSV entry-list imports and matched on passport or FEI number to avoid duplicates. Riders and owners claim them in v2.

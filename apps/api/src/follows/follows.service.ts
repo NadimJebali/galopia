@@ -77,17 +77,44 @@ export class FollowsService {
       .sort((a, b) => time(b) - time(a));
     const byName = <T extends { nameKey: string }>(a: T, b: T) =>
       a.nameKey.localeCompare(b.nameKey);
+    const horses = follows.flatMap((f) => (f.horse ? [f.horse] : [])).sort(byName);
+    const next = await this.nextRides(horses.map((h) => h.id));
     return {
       events: [...upcoming, ...finished].map(toEvent),
-      horses: follows
-        .flatMap((f) => (f.horse ? [f.horse] : []))
-        .sort(byName)
-        .map(toHorseSummary),
+      horses: horses.map((h) => ({ ...toHorseSummary(h), next: next.get(h.id) ?? null })),
       riders: await riderSummaries(
         this.db.client,
         follows.flatMap((f) => (f.rider ? [f.rider] : [])).sort(byName),
       ),
     };
+  }
+
+  /** Where each horse rides next: its soonest entry in a competition not yet over. */
+  private async nextRides(horseIds: string[]) {
+    const entries = await this.db.client.entry.findMany({
+      where: {
+        horseId: { in: horseIds },
+        status: 'ENTERED',
+        competition: { status: { not: 'CLOSED' }, event: { status: { not: 'FINISHED' } } },
+      },
+      select: {
+        horseId: true,
+        competition: {
+          select: { startsAt: true, event: { select: { slug: true, name: true } } },
+        },
+      },
+      orderBy: { competition: { startsAt: 'asc' } },
+    });
+    const next = new Map<string, { slug: string; name: LocalizedText; startsAt: string }>();
+    for (const { horseId, competition: c } of entries) {
+      if (next.has(horseId)) continue;
+      next.set(horseId, {
+        slug: c.event.slug,
+        name: c.event.name as LocalizedText,
+        startsAt: c.startsAt.toISOString(),
+      });
+    }
+    return next;
   }
 
   /**

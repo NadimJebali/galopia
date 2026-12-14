@@ -70,6 +70,7 @@ export const withWinner = {
   competitions: {
     orderBy: { position: 'asc' },
     include: {
+      _count: { select: { entries: { where: { status: 'ENTERED' } } } },
       results: {
         where: { position: 1 },
         include: {
@@ -121,6 +122,7 @@ export function toEvent(row: EventRow): Event {
     endsAt: row.endsAt?.toISOString() ?? null,
     status: row.status,
     isSample: row.isSample,
+    entered: row.competitions.reduce((sum, c) => sum + c._count.entries, 0),
     winner: won
       ? {
           horse: won.entry.horse.name as LocalizedText,

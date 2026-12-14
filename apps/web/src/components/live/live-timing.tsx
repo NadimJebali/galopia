@@ -10,12 +10,9 @@ import { cn } from '@/lib/utils';
 import { stableColour } from '@/lib/stable-colours';
 import { CourseTrack } from './course-track';
 import { HorsePanel } from './horse-panel';
+import { GapCell, HeartRateLegend, heartRateTone } from './standing-cells';
 
 type Gate = Standings['gates'][number];
-
-/** How close a heart rate is to the limit: well under, nearer, or within 4 bpm (DESIGN.md). */
-const heartRateTone = (bpm: number, limit: number) =>
-  bpm <= limit - 8 ? 'text-recovery' : bpm <= limit - 4 ? 'text-foreground' : 'text-live-text';
 
 const time = (locale: Locale, iso: string) =>
   formatDate(locale, iso, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
@@ -75,36 +72,6 @@ export function LiveTiming({
       });
     if (r.state === 'FINISHED') return t('finishedNote');
     return null;
-  };
-
-  const flag = 'rounded-[3px] px-[7px] py-0.5 text-[12.5px] font-bold whitespace-nowrap';
-  const gapCell = (r: Standing) => {
-    if (r.state === 'ON_HOLD')
-      return (
-        <span className={cn(flag, 'shadow-[inset_0_0_0_1px] shadow-ink-soft')}>{t('onHold')}</span>
-      );
-    if (r.state === 'OUT')
-      return <span className={cn(flag, 'bg-muted text-muted-foreground')}>{t('out')}</span>;
-    if (r.state === 'NOT_STARTED')
-      return <span className="text-muted-foreground">{t('notStarted')}</span>;
-    if (closed && r.rideTimeMs !== null)
-      return (
-        <span className="font-heading text-[17px] font-semibold tabular-nums">
-          {formatDuration(r.rideTimeMs)}
-        </span>
-      );
-    if (r.position === 1)
-      return (
-        <span className="font-heading text-[17px] font-semibold whitespace-nowrap">
-          {t('leader')}
-        </span>
-      );
-    if (r.gapMs === null) return '—';
-    return (
-      <bdi dir="ltr" className="font-heading text-[17px] font-semibold">
-        +{formatDuration(r.gapMs)}
-      </bdi>
-    );
   };
 
   const open =
@@ -239,27 +206,15 @@ export function LiveTiming({
                       <td className={cn(td, num, 'font-heading text-[17px] max-sm:hidden')}>
                         {r.averageSpeedKmh !== null ? r.averageSpeedKmh.toFixed(1) : '—'}
                       </td>
-                      <td className={cn(td, num)}>{gapCell(r)}</td>
+                      <td className={cn(td, num)}>
+                        <GapCell standing={r} closed={closed} />
+                      </td>
                     </tr>
                   );
                 })}
               </tbody>
             </table>
-            <div className="flex flex-wrap gap-x-4 gap-y-1.5 border-t px-4 py-2.5 text-[12.5px] text-muted-foreground">
-              <span className="inline-flex items-center gap-1.5">
-                <i aria-hidden="true" className="size-2.5 rounded-full bg-recovery" />
-                {t('legendOk', { max: limit - 8 })}
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <i aria-hidden="true" className="size-2.5 rounded-full bg-foreground" />
-                {t('legendMid', { from: limit - 7, to: limit - 4 })}
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <i aria-hidden="true" className="size-2.5 rounded-full bg-live-text" />
-                {t('legendHigh', { from: limit - 3, to: limit })}
-              </span>
-              <span>{t('legendRecovery')}</span>
-            </div>
+            <HeartRateLegend limit={limit} />
           </div>
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-muted-foreground">
             <p>

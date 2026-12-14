@@ -12,11 +12,16 @@ export type FollowKind = z.infer<typeof FollowKind>;
 export const FollowState = z.object({ following: z.boolean() }).meta({ id: 'FollowState' });
 export type FollowState = z.infer<typeof FollowState>;
 
+/** A followed horse, with the event it is entered in next (not withdrawn, not yet over). */
+export const FollowedHorse = HorseSummary.extend({
+  next: z.object({ slug: z.string(), name: LocalizedText, startsAt: z.iso.datetime() }).nullable(),
+}).meta({ id: 'FollowedHorse' });
+
 /** Everything an account follows: events upcoming soonest first, then finished, newest first. */
 export const Following = z
   .object({
     events: z.array(Event),
-    horses: z.array(HorseSummary),
+    horses: z.array(FollowedHorse),
     riders: z.array(RiderSummary),
   })
   .meta({ id: 'Following' });
