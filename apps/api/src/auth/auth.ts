@@ -41,6 +41,13 @@ export function createAuth(db: PrismaClient, mail: MailService, sms: SmsService)
         role: { type: 'string', required: false, defaultValue: 'fan', input: false },
       },
     },
+    advanced: {
+      // Reset emails and texted codes go out after the answer, never before it: a slow mail
+      // server can't hold a request up, and how long one takes never shows whether an address
+      // has an account. The API is a long-running server, so the sends simply carry on; a failed
+      // one is logged by Better Auth.
+      backgroundTasks: { handler: () => {} },
+    },
     emailAndPassword: {
       enabled: true,
       minPasswordLength: 8,
