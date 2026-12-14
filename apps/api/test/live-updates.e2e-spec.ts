@@ -42,6 +42,10 @@ afterAll(async () => {
   await db.$disconnect();
 });
 
+/** Standings without when they were read, which differs between any two reads. */
+const withoutTime = ({ serverTime: _readAt, ...standings }: object & { serverTime?: string }) =>
+  standings;
+
 describe('a competition’s live stream', { timeout: 20_000 }, () => {
   it('sends the standings on connect, then each change as a numbered update', async () => {
     const r = await ride();
@@ -54,7 +58,7 @@ describe('a competition’s live stream', { timeout: 20_000 }, () => {
 
     const snapshot = await stream.next();
     expect(snapshot).toMatchObject({ event: 'standings' });
-    expect(JSON.parse(snapshot!.data)).toEqual(await r.standings());
+    expect(withoutTime(JSON.parse(snapshot!.data))).toEqual(withoutTime(await r.standings()));
 
     await checkpoint.record([r.rec('A', 'ARRIVAL', '08:20')]).expect(200);
     const first = await stream.next();
@@ -66,7 +70,7 @@ describe('a competition’s live stream', { timeout: 20_000 }, () => {
     const second = await stream.next();
     expect(Number(second!.id)).toBeGreaterThan(Number(first!.id));
     expect(states(second)).toMatchObject({ A: 'ON_HOLD', B: 'NOT_STARTED' });
-    expect(standingsIn(second)).toEqual(await r.standings());
+    expect(withoutTime(standingsIn(second))).toEqual(withoutTime(await r.standings()));
 
     // The same records sent again change nothing, so nothing is sent.
     await vetGate.record(batch).expect(200);

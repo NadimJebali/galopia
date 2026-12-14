@@ -18,7 +18,10 @@ const NARROW = 600;
 const SAFFRON = '#E2A72E';
 const NIGHT = '#0D0E18';
 
-/** The clock the estimates run on: ticks every 15 s; none during server rendering. */
+/**
+ * The clock the estimates run on: ticks every 15 s. The server's render and the browser's first
+ * one use when the standings were read instead, so the horses don't jump as the page comes alive.
+ */
 let clock = 0;
 const subscribeClock = (tick: () => void) => {
   const id = setInterval(() => {
@@ -50,7 +53,7 @@ export function CourseTrack({
   const t = useTranslations('eventPage');
   const locale = useLocale() as Locale;
   const rtl = locale === 'ar';
-  const now = useSyncExternalStore(subscribeClock, readClock, () => null);
+  const now = useSyncExternalStore(subscribeClock, readClock, () => Date.parse(s.serverTime));
   const box = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState<number | null>(null);
   useEffect(() => {

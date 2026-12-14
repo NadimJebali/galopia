@@ -65,6 +65,32 @@ test('back and forward move between the riders chosen on the track', async ({ pa
   await expect(panel).toHaveText('Ghibli');
 });
 
+test('a horse’s tag stays where the server drew it as the page comes alive', async ({
+  page,
+  browser,
+}) => {
+  // Chergui is at the vet gate; Ghibli has no gate yet, so its place is estimated from the time.
+  const { event, number } = await rideUnderWay(page);
+  const official = await (await browser.newContext()).newPage();
+  await officialAtGate(official, number);
+  await main(official).getByRole('button', { name: 'Arrived: bib 21' }).click();
+  const address = `/en/events/${event.slug}?tab=live`;
+
+  // As the server draws it: the page without its scripts, so it never comes alive.
+  const drawn = await (await browser.newContext()).newPage();
+  await drawn.route(/\/_next\/static\/chunks\/.*\.js/, (route) => route.abort());
+  await drawn.goto(address);
+  const before = await track(drawn).getByRole('link', { name: '#22 Ghibli' }).boundingBox();
+
+  await page.goto(address);
+  await page.waitForLoadState('load');
+  await page.waitForTimeout(1_000);
+  const after = await track(page).getByRole('link', { name: '#22 Ghibli' }).boundingBox();
+  const width = (await track(page).boundingBox())!.width;
+  // The server guesses the track's width, so the browser's may shift it a little; no more.
+  expect(Math.abs(after!.x - before!.x)).toBeLessThan(width * 0.12);
+});
+
 test('in Arabic the track runs right to left', async ({ page }) => {
   for (const [locale, startSide] of [
     ['en', 'left'],

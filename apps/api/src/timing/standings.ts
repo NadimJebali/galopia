@@ -67,6 +67,7 @@ function timedStandingsOf(competition: Timed): TimedStandings {
       heartRateLimit: competition.heartRateLimit,
       presentationMinutes: competition.presentationMinutes,
       finalPresentationMinutes: competition.finalPresentationMinutes,
+      serverTime: new Date().toISOString(),
       gates: gates.map(({ id, kind, distanceKm, loop, restMinutes }) => ({
         id,
         kind,
