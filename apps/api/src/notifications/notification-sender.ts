@@ -55,20 +55,48 @@ export class NotificationSender implements OnApplicationBootstrap, OnModuleDestr
     private readonly live: LiveStandings,
   ) {}
 
-  async onApplicationBootstrap() {
+  onApplicationBootstrap() {
     this.subscription = this.live.changes.subscribe((id) => void this.check(id));
-    // Rides under way when the app started: their clocks are watched again.
-    const rides = await this.db.client.competition.findMany({
-      where: { status: 'LIVE', discipline: 'ENDURANCE' },
-      select: { id: true },
-    });
-    for (const { id } of rides) void this.check(id);
+    void this.resume();
   }
 
-  onModuleDestroy() {
+  /**
+   * Watches again the clocks of rides under way when the app started. In the background: the
+   * app starts even if the database can't be reached yet.
+   */
+  private async resume() {
+    try {
+      const rides = await this.db.client.competition.findMany({
+        where: { status: 'LIVE', discipline: 'ENDURANCE' },
+        select: { id: true },
+      });
+      for (const { id } of rides) void this.check(id);
+    } catch (err) {
+      this.logger.error('Rides under way could not be resumed', err);
+    }
+  }
+
+  /** On shutdown: no new checks, and those under way finish before the database closes. */
+  async onModuleDestroy() {
     this.subscription?.unsubscribe();
-    for (const check of this.checks.values()) if (check.timer) clearTimeout(check.timer);
-    this.checks.clear();
+    await this.settle();
+  }
+
+  /**
+   * Stops waiting on clocks and waits until no check is under way, so nothing is written after:
+   * for tests, before they empty the database.
+   */
+  async settle() {
+    for (;;) {
+      for (const [id, check] of this.checks) {
+        if (check.timer) clearTimeout(check.timer);
+        check.timer = null;
+        if (!check.running) this.checks.delete(id);
+      }
+      const running = [...this.checks.values()].map((check) => check.running);
+      if (!running.length) return;
+      await Promise.all(running);
+    }
   }
 
   /** Sends what is new for a competition, one check at a time per competition. */
