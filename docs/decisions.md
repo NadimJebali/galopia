@@ -113,6 +113,16 @@ Settled with the product owner on 7 Dec 2026, before any feature code. Change a 
 - Signed in, a Following panel lists up to four followed horses. Each shows its place and gap if it is in the ride on the stage, otherwise its next event (its soonest entry, not withdrawn, in a competition not yet over), otherwise "No upcoming events". Signed out, there is no panel.
 - Latest results are the four most recent finished events of the past year, each with its winner. The prototype's Marketplace panel waits for the marketplace (v2).
 
+## Accessibility
+
+- The target is WCAG 2.2 AA on every page, in both themes and all three languages. How it is checked, and the conventions below in detail, are in [`accessibility.md`](accessibility.md).
+- Every page opens with a "Skip to content" link. The layout owns the one `<main>` landmark, so no page can leave it out.
+- An address with no page gets a not-found page in the visitor's language, inside the site's header (status 404). An unknown event, horse or rider is found out after its page has begun streaming, so it keeps status 200 and is marked `noindex` (Next.js's documented behaviour); checking first would hold every such page back until its data arrives.
+- A button that stays on screen while it saves is `aria-disabled`, not `disabled`, so the keyboard focus stays on it.
+- Inline confirmations and editors take the focus when they open (on their warning, so it is read before the confirm button can be pressed) and give it back to their button when cancelled.
+- The course track estimates where horses are from when the standings were read (`serverTime`, sent with them), both on the server and in the browser's first render; the page's own clock takes over after that. Tags then stay where they were drawn as the page comes alive, rather than jumping across the track, so an early tap lands on its horse and the layout doesn't shift.
+- The screen-reader check with Orca is done by hand before a release, from the script in `accessibility.md`.
+
 ## Data
 
 - Profiles are created from organiser CSV entry-list imports and matched on passport or FEI number to avoid duplicates. Riders and owners claim them in v2.

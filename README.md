@@ -109,6 +109,7 @@ The approved design is the **Kairouan Broadcast** direction: live sport on TV, w
 - [`docs/prototype/`](docs/prototype/): the clickable prototype every screen is built from. Serve it with `python3 -m http.server -d docs/prototype 8765` and open http://localhost:8765.
 - [`docs/PRODUCT.md`](docs/PRODUCT.md): who it is for and what it must do.
 - [`docs/decisions.md`](docs/decisions.md): every product and technical decision so far. Read this before changing direction.
+- [`docs/accessibility.md`](docs/accessibility.md): what the accessibility tests check, the conventions, and the screen-reader check done by hand.
 
 ## Stack
 
