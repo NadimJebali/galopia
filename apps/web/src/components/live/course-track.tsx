@@ -303,7 +303,8 @@ function BibTag({
       onClick={selectInPlace}
       aria-label={`#${r.entry.bib ?? '—'} ${r.entry.horse.name[locale]}`}
       aria-current={selected ? 'true' : undefined}
-      className="cursor-pointer outline-none [&:focus-visible>rect]:stroke-gold"
+      // The focus outline is in the text colour, as a chosen tag is already outlined in saffron.
+      className="cursor-pointer outline-none [&:focus-visible>rect]:stroke-foreground [&:focus-visible>rect]:stroke-3"
     >
       <rect
         x={x - 15}
