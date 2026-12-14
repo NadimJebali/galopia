@@ -46,7 +46,10 @@ test('governorate and status filters combine through the address', async ({ page
   await page.goto('/en/calendar?governorate=manouba&status=live');
   await expect(page.getByRole('main').getByText('No events match these filters')).toBeVisible();
   await page.goto('/en/calendar?status=live');
-  await expectEvents(page, ['Tozeur Desert Endurance']);
+  // Other tests' rides can be live at the same moment, so this checks the sample's events only.
+  const listed = page.getByRole('article');
+  await expect(listed.filter({ hasText: 'Tozeur Desert Endurance' })).toHaveCount(1);
+  await expect(listed.filter({ hasText: /Douz|Hammamet|Carthage/ })).toHaveCount(0);
 });
 
 test('the results tab lists past events, newest first', async ({ page }) => {
