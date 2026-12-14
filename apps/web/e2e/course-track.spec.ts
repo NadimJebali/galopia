@@ -28,10 +28,15 @@ test('the course track shows the leader and each rider on course; a tag selects 
   await expect(leader).toContainText('40.0 km');
   await expect(leader).toContainText('gate HR 56');
 
-  // Every rider on course has a tag; choosing one opens that rider's panel.
+  // Every rider on course has a tag; choosing one opens that rider's panel at once, even when
+  // the server is slow to answer (a venue's mobile signal).
+  await page.route(/entry=/, async (route) => {
+    await new Promise((done) => setTimeout(done, 10_000));
+    await route.continue().catch(() => {});
+  });
   await expect(track(page).getByRole('link')).toHaveCount(2);
   await track(page).getByRole('link', { name: '#22 Ghibli' }).click();
-  await expect(page).toHaveURL(/entry=/);
+  await expect(page).toHaveURL(/entry=/, { timeout: 1_000 });
   await expect(main(page).getByRole('heading', { level: 3 })).toHaveText('Ghibli');
   await expect(track(page).getByRole('link', { name: '#22 Ghibli' })).toHaveAttribute(
     'aria-current',

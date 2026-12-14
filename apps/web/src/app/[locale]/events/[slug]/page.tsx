@@ -113,9 +113,7 @@ async function Event({ params, searchParams }: Props) {
       </nav>
 
       {tab === 'programme' && <Programme competitions={event.competitions} locale={locale} />}
-      {tab === 'live' && (
-        <Live competitions={endurance} slug={slug} selected={one(query.entry)} locale={locale} />
-      )}
+      {tab === 'live' && <Live competitions={endurance} slug={slug} locale={locale} />}
       {tab === 'results' && (
         <Results
           competitions={jumping}
@@ -242,12 +240,10 @@ async function CourseTable({ course }: { course: NonNullable<Competition['course
 async function Live({
   competitions,
   slug,
-  selected,
   locale,
 }: {
   competitions: Competition[];
   slug: string;
-  selected?: string;
   locale: Locale;
 }) {
   const standings = await Promise.all(
@@ -268,7 +264,6 @@ async function Live({
             <LiveStandings
               standings={standings[i]}
               slug={slug}
-              selected={selected}
               competition={
                 c.distanceKm !== null ? `${c.class} · ${t('km', { value: c.distanceKm })}` : c.class
               }

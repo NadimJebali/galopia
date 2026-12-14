@@ -8,6 +8,7 @@ import type { Standing, Standings } from '@/lib/api/client';
 import { positionKm } from '@/lib/course-position';
 import { stableColour } from '@/lib/stable-colours';
 import { cn } from '@/lib/utils';
+import { selectInPlace } from './select-in-place';
 
 const HEIGHT = 236;
 const BAND_H = 30;
@@ -299,6 +300,7 @@ function BibTag({
     <Link
       href={{ pathname: `/events/${slug}`, query: { tab: 'live', entry: r.entry.id } }}
       scroll={false}
+      onClick={selectInPlace}
       aria-label={`#${r.entry.bib ?? '—'} ${r.entry.horse.name[locale]}`}
       aria-current={selected ? 'true' : undefined}
       className="cursor-pointer outline-none [&:focus-visible>rect]:stroke-gold"
