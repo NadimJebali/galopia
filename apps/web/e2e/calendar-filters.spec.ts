@@ -1,12 +1,21 @@
 import { expect, test, type Page } from '@playwright/test';
+import { MADE_BY_A_TEST } from './support/names';
 
 // Sample events (seeded relative to today): upcoming Tozeur (endurance, live), Hammamet and
 // Sousse (show jumping), Carthage, Ksar Saïd GP and Hiver (racing, Manouba), Douz and Kairouan
 // (endurance), Monastir (show jumping); finished Automne (-8 days), La Soukra (-9), Kairouan (-22).
 
-/** The listed event names; a retrying assertion, since the list streams in after navigation. */
+/**
+ * The listed event names; a retrying assertion, since the list streams in after navigation.
+ * Events other tests make (named with uniqueName's timestamp) are left out: they come and go.
+ */
 const expectEvents = (page: Page, names: string[]) =>
-  expect(page.getByRole('article').getByRole('heading', { level: 4 })).toHaveText(names);
+  expect(
+    page
+      .getByRole('article')
+      .filter({ hasNotText: MADE_BY_A_TEST })
+      .getByRole('heading', { level: 4 }),
+  ).toHaveText(names);
 
 const SHOW_JUMPING = [
   'Hammamet Show Jumping Classic',
@@ -27,7 +36,10 @@ test('choosing a discipline narrows the list and grids, and the address keeps it
     'aria-current',
     'true',
   );
-  await expect(page.getByRole('main').getByRole('status')).toHaveText('3 events');
+  // The count says how many are listed, other tests' events included.
+  await expect(page.getByRole('main').getByRole('status')).toHaveText(
+    `${await page.getByRole('article').count()} events`,
+  );
   await expect(page.getByTitle('Tozeur Desert Endurance')).toHaveCount(0); // gone from the grid too
 
   await page.reload();
@@ -44,12 +56,9 @@ test('governorate and status filters combine through the address', async ({ page
   await expectEvents(page, ['Prix de Carthage', 'Ksar Saïd Grand Prix', 'Prix d’Hiver']);
 
   await page.goto('/en/calendar?governorate=manouba&status=live');
-  await expect(page.getByRole('main').getByText('No events match these filters')).toBeVisible();
+  await expectEvents(page, []);
   await page.goto('/en/calendar?status=live');
-  // Other tests' rides can be live at the same moment, so this checks the sample's events only.
-  const listed = page.getByRole('article');
-  await expect(listed.filter({ hasText: 'Tozeur Desert Endurance' })).toHaveCount(1);
-  await expect(listed.filter({ hasText: /Douz|Hammamet|Carthage/ })).toHaveCount(0);
+  await expectEvents(page, ['Tozeur Desert Endurance']);
 });
 
 test('the results tab lists past events, newest first', async ({ page }) => {
