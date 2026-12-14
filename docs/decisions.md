@@ -97,6 +97,13 @@ Settled with the product owner on 7 Dec 2026, before any feature code. Change a 
 - **The calendar's Following option** (signed-in visitors, Upcoming tab, with the discipline and governorate filters) shows the events followed and those where a followed horse or rider is entered and not withdrawn, each saying why ("Antar is entered", "You follow this event").
 - **No follower counts** in v1. An account follows at most 500 things. One `Follow` table points at exactly one event, horse or rider (the database checks it); follows go with the account or the thing followed.
 
+## Notifications
+
+- A horse's moments (passed a vet gate, out with the reason, finished with the place) go to the followers of the horse or its rider in that ride, one notification per moment however many of them a person follows. They are found by comparing the standings after every change (records, corrections, start, close, reopen) and on the clock when a presentation time may run out, whether or not anyone watches the ride. Each moment is claimed in the database (`HorseMoment`), so it is sent once per horse; a correction that makes a new moment sends it, and earlier notifications are left as they were. A slow recovery counts as passed only once the vets pass the re-inspection. Horses still riding at the close are told of by the results, not one by one.
+- Closing a competition, in any discipline, publishes its results to the followers of the event and of the horses and riders in them, with their placings; closing again after a reopening sends "Results corrected". Provisional live results send nothing. Each close is announced once (`Competition.resultsNotifiedAt`).
+- Notifications are stored as facts and worded in the reader's language when shown. Each account keeps the latest 200 from the last 90 days. The bell shows the unread count ("9+" above nine), asked again on each page and every minute while the tab is in view. Opening the list reads what it shows; new ones are still marked on that visit. Four switches on My Galopia, all on at first, choose what is sent. No push, SMS or email yet.
+- Times are stored to the millisecond, as the API shows them, so "read up to" this notification is exact.
+
 ## Data
 
 - Profiles are created from organiser CSV entry-list imports and matched on passport or FEI number to avoid duplicates. Riders and owners claim them in v2.

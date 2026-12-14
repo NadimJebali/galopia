@@ -20,5 +20,6 @@ import { TimingService } from './timing.service.js';
     AdminCompetitionsController,
   ],
   providers: [TimingService, LiveStandings],
+  exports: [LiveStandings],
 })
 export class TimingModule {}

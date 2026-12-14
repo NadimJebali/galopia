@@ -4,6 +4,7 @@ import { getLocale, getTranslations } from 'next-intl/server';
 import { Suspense, type ReactNode } from 'react';
 import { DisciplineTag, StatusChip } from '@/components/event-labels';
 import { Unfollow } from '@/components/follow/unfollow';
+import { NotificationSettingsForm } from '@/components/notifications/settings-form';
 import { Link } from '@/i18n/navigation';
 import type { Locale } from '@/i18n/routing';
 import { apiAsVisitor, type Following } from '@/lib/api/client';
@@ -20,7 +21,32 @@ export default function AccountPage() {
       <Suspense fallback={<p className="text-muted-foreground">{t('loading')}</p>}>
         <FollowingList />
       </Suspense>
+      <Suspense>
+        <NotificationChoices />
+      </Suspense>
     </main>
+  );
+}
+
+/** Which news of what they follow the visitor hears about. */
+async function NotificationChoices() {
+  await requireSignIn('/account');
+  const api = await apiAsVisitor();
+  const [{ data }, t] = await Promise.all([
+    api.GET('/me/notification-settings').catch(() => ({ data: undefined })),
+    getTranslations('notifications.settings'),
+  ]);
+  if (!data) return null;
+  return (
+    <section aria-labelledby="notification-settings" className="mt-10 grid gap-4">
+      <div>
+        <h2 id="notification-settings" className="text-[28px] font-bold">
+          {t('title')}
+        </h2>
+        <p className="text-muted-foreground">{t('hint')}</p>
+      </div>
+      <NotificationSettingsForm initial={data} />
+    </section>
   );
 }
 

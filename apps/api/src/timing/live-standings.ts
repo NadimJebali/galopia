@@ -35,6 +35,8 @@ type Feed = {
 @Injectable()
 export class LiveStandings implements OnModuleDestroy {
   private readonly feeds = new Map<string, Feed>();
+  /** Every competition whose standings or state may have changed, watched or not. */
+  readonly changes = new Subject<string>();
 
   constructor(private readonly db: DatabaseService) {}
 
@@ -62,6 +64,7 @@ export class LiveStandings implements OnModuleDestroy {
 
   /** Something that changes a competition's standings happened: tell anyone watching. */
   changed(competitionId: string) {
+    this.changes.next(competitionId);
     if (this.feeds.get(competitionId)?.watchers) void this.refresh(competitionId);
   }
 

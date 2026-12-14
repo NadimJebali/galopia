@@ -689,6 +689,74 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/me/notifications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Newest first, 30 at a time, with how many are unread. */
+        get: operations["NotificationsController_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/notifications/unread": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** How many notifications are unread, for the bell. */
+        get: operations["NotificationsController_unread"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/notifications/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Marks read every notification up to the newest one shown. */
+        post: operations["NotificationsController_read"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/notification-settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Which kinds of notification the account wants; all of them unless it said otherwise. */
+        get: operations["NotificationsController_settings"];
+        put: operations["NotificationsController_saveSettings"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/users": {
         parameters: {
             query?: never;
@@ -1660,6 +1728,75 @@ export interface components {
                 horses: components["schemas"]["LocalizedText"][];
                 riders: components["schemas"]["LocalizedText"][];
             };
+        };
+        NotificationPage: {
+            items: components["schemas"]["Notification"][];
+            unread: number;
+            /** Format: uuid */
+            next: string | null;
+        };
+        Notification: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            kind: "GATE_PASSED" | "OUT" | "FINISHED" | "RESULTS" | "RESULTS_CORRECTED";
+            /** Format: date-time */
+            createdAt: string;
+            read: boolean;
+            event: {
+                /** Format: uuid */
+                id: string;
+                slug: string;
+                name: components["schemas"]["LocalizedText"];
+            };
+            competition: {
+                /** Format: uuid */
+                id: string;
+                class: string;
+                /** @enum {string} */
+                discipline: "ENDURANCE" | "SHOW_JUMPING" | "RACING";
+            };
+            /** Format: uuid */
+            entryId: string | null;
+            horse: {
+                /** Format: uuid */
+                id: string;
+                name: components["schemas"]["LocalizedText"];
+            } | null;
+            rider: {
+                /** Format: uuid */
+                id: string;
+                name: components["schemas"]["LocalizedText"];
+            } | null;
+            gate: {
+                /** @enum {string} */
+                kind: "CHECKPOINT" | "VET_GATE" | "FINISH";
+                distanceKm: number;
+            } | null;
+            /** @enum {string|null} */
+            reason: "FTQ_GA" | "FTQ_ME" | "FTQ_GA_ME" | "FTQ_MI" | "FTQ_SI_MUSCU" | "FTQ_SI_META" | "FTQ_CI" | "FTQ_SP" | "FTQ_OT" | "FTQ_FTC" | "RET" | "DSQ_LP" | "DSQ_HA" | "DSQ_HYPO" | "DSQ_UW" | "DSQ_HNP" | null;
+            position: number | null;
+            placings: components["schemas"]["Placing"][];
+        };
+        Placing: {
+            /** Format: uuid */
+            entryId: string;
+            horse: components["schemas"]["LocalizedText"];
+            rider: components["schemas"]["LocalizedText"];
+            position: number | null;
+        };
+        UnreadCount: {
+            count: number;
+        };
+        ReadInput: {
+            /** Format: date-time */
+            upTo: string;
+        };
+        NotificationSettings: {
+            gatePassed: boolean;
+            out: boolean;
+            finished: boolean;
+            results: boolean;
         };
         AdminUser: {
             id: string;
@@ -2824,6 +2961,109 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["FollowedEvent"][];
+                };
+            };
+        };
+    };
+    NotificationsController_list: {
+        parameters: {
+            query?: {
+                before?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotificationPage"];
+                };
+            };
+        };
+    };
+    NotificationsController_unread: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UnreadCount"];
+                };
+            };
+        };
+    };
+    NotificationsController_read: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReadInput"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    NotificationsController_settings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotificationSettings"];
+                };
+            };
+        };
+    };
+    NotificationsController_saveSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NotificationSettings"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotificationSettings"];
                 };
             };
         };

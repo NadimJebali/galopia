@@ -1202,5 +1202,43 @@
   "lists": {
     "shown": "Showing {shown} of {total}",
     "failed": "More couldn’t be loaded. Try again."
+  },
+  "notifications": {
+    "title": "Notifications",
+    "intro": "News of the horses, riders and events you follow: vet gates passed, horses out, finishes and results.",
+    "loading": "Loading your notifications…",
+    "unavailable": "Your notifications can’t be shown right now. Try again in a moment.",
+    "empty": "No notifications yet. Follow horses, riders and events to hear how they do.",
+    "whatYouFollow": "What you follow",
+    "bellUnread": "Notifications: {count} unread",
+    "new": "New",
+    "pages": "More notifications",
+    "older": "Older notifications",
+    "newest": "Newest notifications",
+    "at": {
+      "VET_GATE": "the vet gate at {distance}",
+      "FINISH": "the final inspection",
+      "CHECKPOINT": "the checkpoint at {distance}"
+    },
+    "gatePassed": "<b>{horse}</b> passed {where}",
+    "outAt": "<b>{horse}</b> is out at {where}: {reason}",
+    "out": "<b>{horse}</b> is out: {reason}",
+    "finishedPlace": "<b>{horse}</b> finished {place}",
+    "finished": "<b>{horse}</b> finished",
+    "ridden": "Ridden by {rider}",
+    "results": "Results are out",
+    "resultsCorrected": "Results were corrected",
+    "placing": "{horse} with {rider}: {place}",
+    "notPlaced": "not placed",
+    "settings": {
+      "title": "Notifications",
+      "hint": "What you hear about the horses, riders and events you follow.",
+      "gatePassed": "A horse passes a vet gate",
+      "out": "A horse is out",
+      "finished": "A horse finishes",
+      "results": "Results are published",
+      "saved": "Saved",
+      "failed": "Couldn’t save. Try again."
+    }
   }
 }
