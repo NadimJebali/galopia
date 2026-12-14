@@ -1,14 +1,11 @@
-import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { signUpAs } from './support/accounts';
 import { API_PORT } from './support/env';
 import { freshNumber, latestCodeFor } from './support/texts';
+import { uniqueName } from './support/names';
+import { axe } from './support/axe';
 
 const main = (page: Page) => page.getByRole('main');
-const axe = async (page: Page) =>
-  (await new AxeBuilder({ page }).analyze()).violations.map(
-    (v) => `${v.id}: ${v.nodes.map((n) => n.target).join(', ')}`,
-  );
 const day = (n: number) =>
   new Date(Date.now() + 3_600_000 + n * 86_400_000).toISOString().slice(0, 10);
 const API = `http://localhost:${API_PORT}`;
@@ -19,7 +16,7 @@ const API = `http://localhost:${API_PORT}`;
  */
 async function officialsPage(page: Page) {
   await signUpAs(page.request, 'Karim Organiser', 'fan,organiser');
-  const name = `Douz Ride ${Date.now()}`;
+  const name = uniqueName('Douz Ride');
   const res = await page.request.post(`${API}/organiser/events`, {
     data: {
       name: { en: name, fr: name, ar: 'رحلة دوز' },

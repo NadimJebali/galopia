@@ -1,6 +1,6 @@
-import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { db } from './support/db';
+import { axe } from './support/axe';
 
 // Runs after every other test (playwright.config.ts): it needs no ride under way anywhere.
 test('without a live ride, the home page leads with the next event', async ({ page }) => {
@@ -17,10 +17,7 @@ test('without a live ride, the home page leads with the next event', async ({ pa
     await expect(next).toContainText('No entries yet');
     await expect(page.getByRole('main').getByRole('region', { name: 'Live now' })).toHaveCount(0);
     await expect(page.getByRole('table', { name: 'Live timing, top eight' })).toHaveCount(0);
-    const { violations } = await new AxeBuilder({ page }).analyze();
-    expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(', ')}`)).toEqual(
-      [],
-    );
+    expect(await axe(page)).toEqual([]);
     await next.getByRole('link', { name: 'Open event' }).click();
     await expect(page).toHaveURL(/\/en\/events\/hammamet$/);
   } finally {

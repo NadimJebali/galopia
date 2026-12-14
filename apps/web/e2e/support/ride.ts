@@ -3,6 +3,7 @@ import { signUpAs } from './accounts';
 import { db } from './db';
 import { API_PORT } from './env';
 import { freshNumber, latestCodeFor } from './texts';
+import { uniqueName } from './names';
 
 const main = (page: Page) => page.getByRole('main');
 const day = (n: number) =>
@@ -20,7 +21,7 @@ export async function rideUnderWay(
   { start = true, hoursAgo = 1, restMinutes = 40 } = {},
 ) {
   await signUpAs(page.request, 'Karim Organiser', 'fan,organiser');
-  const name = `Kebili Ride ${Date.now()}`;
+  const name = uniqueName('Kebili Ride');
   const res = await page.request.post(`${API}/organiser/events`, {
     data: {
       name: { en: name, fr: name, ar: 'رحلة قبلي' },

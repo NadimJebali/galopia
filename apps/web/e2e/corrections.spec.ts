@@ -1,13 +1,9 @@
-import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { signUpAs } from './support/accounts';
 import { officialOnPhone, rideUnderWay, tunisClock } from './support/ride';
+import { axe } from './support/axe';
 
 const main = (page: Page) => page.getByRole('main');
-const axe = async (page: Page) =>
-  (await new AxeBuilder({ page }).analyze()).violations.map(
-    (v) => `${v.id}: ${v.nodes.map((n) => n.target).join(', ')}`,
-  );
 
 test('an official corrects their own mistaken records at the gate, even with no signal', async ({
   page,

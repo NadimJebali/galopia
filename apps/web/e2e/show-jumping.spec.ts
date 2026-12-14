@@ -1,5 +1,5 @@
-import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
+import { axe } from './support/axe';
 
 const main = (page: Page) => page.getByRole('main');
 const rows = (page: Page) =>
@@ -70,8 +70,7 @@ test('a show-jumping class shows its standings, start order and each pair’s fe
   await expect(main(page).getByRole('table', { name: 'Start order: CSN 3* 1.40 m' })).toBeVisible();
   expect((await rows(page)).map((r) => r[0])).toEqual(['1', '2', '3', '4', '5', '6', '7', '8']);
 
-  const axe = await new AxeBuilder({ page }).analyze();
-  expect(axe.violations).toEqual([]);
+  expect(await axe(page)).toEqual([]);
 });
 
 test('a show-jumping placing shows in the horse’s and the rider’s history', async ({ page }) => {

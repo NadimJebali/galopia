@@ -1,7 +1,7 @@
-import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { signUpAs } from './support/accounts';
 import { db } from './support/db';
+import { axe } from './support/axe';
 
 const main = (page: Page) => page.getByRole('main');
 const bell = (page: Page) => page.getByRole('banner').getByRole('link', { name: /^Notifications/ });
@@ -153,6 +153,5 @@ test('notifications need an account, and the page passes an accessibility scan',
   await news(email, 'FINISHED', 5, { position: 1 });
   await page.goto('/ar/notifications');
   await expect(main(page).getByRole('listitem')).toHaveCount(1);
-  const scan = await new AxeBuilder({ page }).include('main').analyze();
-  expect(scan.violations).toEqual([]);
+  expect(await axe(page, { include: 'main' })).toEqual([]);
 });

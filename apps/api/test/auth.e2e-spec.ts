@@ -1,4 +1,5 @@
 import type { INestApplication } from '@nestjs/common';
+import { createServer, type AddressInfo, type Server, type Socket } from 'node:net';
 import request from 'supertest';
 import { createTestApp, resetDatabase, testDb } from './support/app.js';
 import { latestEmailTo } from './support/mailpit.js';
@@ -98,6 +99,46 @@ describe('email and password sign-in', () => {
       200,
     );
     await expect(latestEmailTo(email, 1500)).rejects.toThrow('No email');
+  });
+});
+
+describe('a password reset while the mail server is slow', () => {
+  let app: INestApplication;
+  let stalled: Server;
+  const sockets = new Set<Socket>();
+
+  beforeAll(async () => {
+    // A mail server that takes the connection and never says a word.
+    stalled = createServer((socket) => sockets.add(socket));
+    await new Promise<void>((done) => stalled.listen(0, '127.0.0.1', done));
+    vi.stubEnv('SMTP_HOST', '127.0.0.1');
+    vi.stubEnv('SMTP_PORT', String((stalled.address() as AddressInfo).port));
+    app = await createTestApp();
+  });
+  afterAll(async () => {
+    for (const socket of sockets) socket.destroy();
+    stalled.close();
+    vi.unstubAllEnvs();
+    await app.close();
+  });
+
+  it('answers at once, so how long it takes never shows whether the address has an account', async () => {
+    const api = () => request(app.getHttpServer());
+    const email = `rider-${Date.now()}@example.com`;
+    await api()
+      .post('/api/auth/sign-up/email')
+      .set('Origin', WEB)
+      .send({ name: 'Salma Gharbi', email, password: 'saddle-up-42' })
+      .expect(200);
+
+    const started = Date.now();
+    await api()
+      .post('/api/auth/request-password-reset')
+      .set('Origin', WEB)
+      .send({ email, redirectTo: `${WEB}/en/reset-password` })
+      .timeout(3_000)
+      .expect(200);
+    expect(Date.now() - started).toBeLessThan(1_000);
   });
 });
 

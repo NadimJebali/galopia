@@ -10,6 +10,7 @@ import { cn } from '@/lib/utils';
 import { stableColour } from '@/lib/stable-colours';
 import { CourseTrack } from './course-track';
 import { HorsePanel } from './horse-panel';
+import { selectInPlace } from './select-in-place';
 import { GapCell, HeartRateLegend, heartRateTone } from './standing-cells';
 
 type Gate = Standings['gates'][number];
@@ -161,6 +162,7 @@ export function LiveTiming({
                             query: { tab: 'live', entry: r.entry.id },
                           }}
                           scroll={false}
+                          onClick={selectInPlace}
                           aria-current={r.entry.id === open?.entry.id ? 'true' : undefined}
                           className="block font-semibold hover:underline aria-[current]:underline"
                         >

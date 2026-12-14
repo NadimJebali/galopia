@@ -1,13 +1,9 @@
-import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { db } from './support/db';
 import { API, officialAtGate, rideUnderWay } from './support/ride';
+import { axe } from './support/axe';
 
 const main = (page: Page) => page.getByRole('main');
-const axe = async (page: Page) =>
-  (await new AxeBuilder({ page }).analyze()).violations.map(
-    (v) => `${v.id}: ${v.nodes.map((n) => n.target).join(', ')}`,
-  );
 /** The ride started five hours ago; `after(n)` is n minutes after its start. */
 const start = new Date(Date.now() - 5 * 3_600_000);
 const after = (n: number) => new Date(start.getTime() + n * 60_000).toISOString();

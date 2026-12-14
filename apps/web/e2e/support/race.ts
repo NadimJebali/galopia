@@ -1,6 +1,7 @@
 import { expect, type Page } from '@playwright/test';
 import { signUpAs } from './accounts';
 import { API } from './ride';
+import { uniqueName } from './names';
 
 const day = (n: number) =>
   new Date(Date.now() + 3_600_000 + n * 86_400_000).toISOString().slice(0, 10);
@@ -11,7 +12,7 @@ const day = (n: number) =>
  */
 export async function race(page: Page, { start = false } = {}) {
   await signUpAs(page.request, 'Karim Organiser', 'fan,organiser');
-  const name = `Ksar Saïd Races ${Date.now()}`;
+  const name = uniqueName('Ksar Saïd Races');
   const res = await page.request.post(`${API}/organiser/events`, {
     data: {
       name: { en: name, fr: name, ar: 'سباقات قصر السعيد' },
