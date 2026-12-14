@@ -17,7 +17,8 @@
     "organiserArea": "Organiser area",
     "admin": "Admin",
     "officialArea": "Your gates",
-    "account": "My Galopia"
+    "account": "My Galopia",
+    "skipToContent": "Skip to content"
   },
   "calendar": {
     "title": "Calendar",
@@ -1281,5 +1282,10 @@
     "latestResults": "Latest results",
     "allResults": "All results",
     "noResults": "No results in the past year."
+  },
+  "notFound": {
+    "title": "Page not found",
+    "text": "There is no page at this address. It may have moved, or the address may be mistyped.",
+    "backHome": "Back to the home page"
   }
 }

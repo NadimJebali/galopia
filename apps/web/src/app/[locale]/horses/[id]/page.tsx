@@ -15,11 +15,11 @@ type Props = PageProps<'/[locale]/horses/[id]'>;
 export default function HorsePage({ params }: Props) {
   const t = useTranslations('profile');
   return (
-    <main className="mx-auto w-full max-w-[1100px] flex-1 px-7 pb-12 max-[900px]:px-3.5">
+    <div className="mx-auto w-full max-w-[1100px] flex-1 px-7 pb-12 max-[900px]:px-3.5">
       <Suspense fallback={<p className="pt-[22px] text-muted-foreground">{t('loading')}</p>}>
         <Horse params={params} />
       </Suspense>
-    </main>
+    </div>
   );
 }
 

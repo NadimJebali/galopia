@@ -15,7 +15,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export default function RidersPage({ searchParams }: PageProps<'/[locale]/riders'>) {
   const t = useTranslations('riders');
   return (
-    <main className="mx-auto w-full max-w-[1440px] flex-1 px-7 pb-12 max-[900px]:px-3.5">
+    <div className="mx-auto w-full max-w-[1440px] flex-1 px-7 pb-12 max-[900px]:px-3.5">
       <div className="pt-[22px] pb-4">
         <h1 className="text-[44px] leading-tight font-bold max-[900px]:text-[32px]">
           {t('title')}
@@ -25,7 +25,7 @@ export default function RidersPage({ searchParams }: PageProps<'/[locale]/riders
       <Suspense fallback={<p className="text-muted-foreground">{t('loading')}</p>}>
         <Riders searchParams={searchParams} />
       </Suspense>
-    </main>
+    </div>
   );
 }
 

@@ -14,7 +14,7 @@ import { formatDate } from '@/lib/dates';
 export default function AccountPage() {
   const t = useTranslations('account');
   return (
-    <main className="mx-auto w-full max-w-[1000px] flex-1 px-7 pt-[22px] pb-12 max-[900px]:px-3.5">
+    <div className="mx-auto w-full max-w-[1000px] flex-1 px-7 pt-[22px] pb-12 max-[900px]:px-3.5">
       <h1 className="pb-6 text-[44px] leading-tight font-bold max-[900px]:text-[32px]">
         {t('title')}
       </h1>
@@ -24,7 +24,7 @@ export default function AccountPage() {
       <Suspense>
         <NotificationChoices />
       </Suspense>
-    </main>
+    </div>
   );
 }
 

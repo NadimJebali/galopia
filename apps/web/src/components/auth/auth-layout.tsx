@@ -5,7 +5,7 @@ import type { ReactNode } from 'react';
 export function AuthLayout({ children }: { children: ReactNode }) {
   const t = useTranslations('auth');
   return (
-    <main className="mx-auto grid w-full max-w-[1100px] flex-1 items-start gap-[18px] px-7 py-10 max-[900px]:px-3.5 md:grid-cols-[minmax(0,1fr)_440px]">
+    <div className="mx-auto grid w-full max-w-[1100px] flex-1 items-start gap-[18px] px-7 py-10 max-[900px]:px-3.5 md:grid-cols-[minmax(0,1fr)_440px]">
       <div className="relative hidden min-h-[460px] overflow-hidden rounded-[10px] bg-indigo-deep p-8 text-[#F0E6D3] md:block">
         <h2 className="text-[40px] leading-tight font-bold">{t('plateTitle')}</h2>
         <p className="mt-3 max-w-[46ch] text-[15px] text-[#CFC5B3]">{t('plateText')}</p>
@@ -15,6 +15,6 @@ export function AuthLayout({ children }: { children: ReactNode }) {
         />
       </div>
       <div className="grid gap-4 rounded-[10px] border bg-card p-7 max-sm:p-5">{children}</div>
-    </main>
+    </div>
   );
 }
