@@ -7,6 +7,7 @@ import type { Locale } from '@/i18n/routing';
 import type { Standing, Standings } from '@/lib/api/client';
 import { positionKm } from '@/lib/course-position';
 import { stableColour } from '@/lib/stable-colours';
+import { cn } from '@/lib/utils';
 
 const HEIGHT = 236;
 const BAND_H = 30;
@@ -37,11 +38,13 @@ export function CourseTrack({
   standings: s,
   slug,
   selected,
+  className,
 }: {
   standings: Standings;
   slug: string;
   /** The rider whose panel is open. */
   selected?: string;
+  className?: string;
 }) {
   const t = useTranslations('eventPage');
   const locale = useLocale() as Locale;
@@ -88,7 +91,7 @@ export function CourseTrack({
   ).map((spot, i) => ({ r: onCourse[i]!.r, px: x(onCourse[i]!.km), ...spot }));
 
   return (
-    <div ref={box} className="rounded-[10px] border bg-card px-4 pt-5 pb-3">
+    <div ref={box} className={cn('rounded-[10px] border bg-card px-4 pt-5 pb-3', className)}>
       <svg
         role="group"
         aria-label={t('trackLabel', { km: total })}

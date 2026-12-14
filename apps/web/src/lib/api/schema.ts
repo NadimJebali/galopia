@@ -831,6 +831,7 @@ export interface components {
             /** @enum {string} */
             status: "ENTRIES_OPEN" | "START_LISTS_OUT" | "LIVE" | "FINISHED";
             isSample: boolean;
+            entered: number;
             winner: {
                 horse: components["schemas"]["LocalizedText"];
                 rider: components["schemas"]["LocalizedText"];
@@ -859,6 +860,7 @@ export interface components {
             /** @enum {string} */
             status: "ENTRIES_OPEN" | "START_LISTS_OUT" | "LIVE" | "FINISHED";
             isSample: boolean;
+            entered: number;
             winner: {
                 horse: components["schemas"]["LocalizedText"];
                 rider: components["schemas"]["LocalizedText"];
@@ -1695,8 +1697,38 @@ export interface components {
         };
         Following: {
             events: components["schemas"]["Event"][];
-            horses: components["schemas"]["HorseSummary"][];
+            horses: components["schemas"]["FollowedHorse"][];
             riders: components["schemas"]["RiderSummary"][];
+        };
+        FollowedHorse: {
+            /** Format: uuid */
+            id: string;
+            name: components["schemas"]["LocalizedText"];
+            /** @enum {string|null} */
+            discipline: "ENDURANCE" | "SHOW_JUMPING" | "RACING" | null;
+            /** @enum {string|null} */
+            breed: "PUREBRED_ARABIAN" | "ANGLO_ARAB" | "ARAB_BARB" | "BARB" | "SELLE_FRANCAIS" | "KWPN" | null;
+            /** @enum {string|null} */
+            sex: "MARE" | "GELDING" | "STALLION" | null;
+            /** @enum {string|null} */
+            colour: "GREY" | "BAY" | "DARK_BAY" | "CHESTNUT" | "BLACK" | null;
+            bornYear: number | null;
+            age: number | null;
+            governorate: string | null;
+            rider: {
+                /** Format: uuid */
+                id: string;
+                name: components["schemas"]["LocalizedText"];
+            } | null;
+            club: components["schemas"]["LocalizedText"] | null;
+            entries: number;
+            isSample: boolean;
+            next: {
+                slug: string;
+                name: components["schemas"]["LocalizedText"];
+                /** Format: date-time */
+                startsAt: string;
+            } | null;
         };
         FollowState: {
             following: boolean;
@@ -1719,6 +1751,7 @@ export interface components {
             /** @enum {string} */
             status: "ENTRIES_OPEN" | "START_LISTS_OUT" | "LIVE" | "FINISHED";
             isSample: boolean;
+            entered: number;
             winner: {
                 horse: components["schemas"]["LocalizedText"];
                 rider: components["schemas"]["LocalizedText"];

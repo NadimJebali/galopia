@@ -31,3 +31,22 @@ export function addDays(day: string, days: number) {
 
 /** Whether a moment has passed: competitions that started are no longer "entered next". */
 export const hasStarted = (instant: string) => Date.parse(instant) <= Date.now();
+
+/** How long ago a moment was, in the largest whole unit: "20 seconds ago", "3 minutes ago". */
+export function formatAgo(locale: string, date: Date | string, now: Date | number = Date.now()) {
+  const seconds = Math.round((new Date(date).getTime() - new Date(now).getTime()) / 1000);
+  const format = new Intl.RelativeTimeFormat(intlLocale(locale), { numeric: 'auto' });
+  const abs = Math.abs(seconds);
+  if (abs < 60) return format.format(seconds, 'second');
+  if (abs < 3600) return format.format(Math.trunc(seconds / 60), 'minute');
+  if (abs < 86_400) return format.format(Math.trunc(seconds / 3600), 'hour');
+  return format.format(Math.trunc(seconds / 86_400), 'day');
+}
+
+/** A moment's day against today's, in Tunisia: "today", "tomorrow", "in 5 days". */
+export function formatDayFromToday(locale: string, date: Date | string, today = tunisDay()) {
+  const days = Math.round(
+    (Date.parse(`${tunisDay(date)}T12:00:00Z`) - Date.parse(`${today}T12:00:00Z`)) / 86_400_000,
+  );
+  return new Intl.RelativeTimeFormat(intlLocale(locale), { numeric: 'auto' }).format(days, 'day');
+}

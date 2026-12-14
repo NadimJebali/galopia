@@ -4,7 +4,7 @@ Tunisia's equestrian events, live. Galopia follows endurance rides, show jumping
 
 Languages: English, French and Arabic (right to left). Dark and light themes.
 
-> **Status:** stages 1 to 4 are built, apart from Google sign-in ([#7](https://github.com/NadimJebali/galopia/issues/7)) and in-app notifications ([#52](https://github.com/NadimJebali/galopia/pull/52), in review). Next are the home page ([#24](https://github.com/NadimJebali/galopia/issues/24)) and launch hardening ([#25](https://github.com/NadimJebali/galopia/issues/25)). See [Build stages](#build-stages).
+> **Status:** stages 1 to 4 are built, apart from Google sign-in ([#7](https://github.com/NadimJebali/galopia/issues/7)), and so is the home page. Next is launch hardening ([#25](https://github.com/NadimJebali/galopia/issues/25)). See [Build stages](#build-stages).
 
 ## Features
 
@@ -15,6 +15,11 @@ What Galopia does today. The reasons behind each rule are in [`docs/decisions.md
 - **Three languages and two themes:**
   - English, French and Arabic (right to left), with locale addresses (`/en`, `/fr`, `/ar`) and Western digits in every language.
   - Dark (the default) and light themes.
+- **Home page:**
+  - leads with the live endurance ride: its figures, the carpet track and leader, and the top eight of the timing, all updating live; or, with nothing live, the next event;
+  - Coming up: the next five weeks' events, filtered by discipline;
+  - signed in, the horses you follow, with their place in the live ride or their next event;
+  - the latest results with their winners.
 - **Events calendar:**
   - upcoming events by month;
   - past events with each one's winner;
@@ -42,7 +47,7 @@ What Galopia does today. The reasons behind each rule are in [`docs/decisions.md
   - follow events, horses and riders;
   - My Galopia lists everything you follow;
   - the calendar's **Following** option shows the events you follow and those where a followed horse or rider is entered.
-- **Notifications** ([#52](https://github.com/NadimJebali/galopia/pull/52), in review):
+- **Notifications:**
   - news of what you follow: a horse passing a vet gate, being out, or finishing, and results when a competition closes, or corrected after it reopens;
   - a bell in the header with the unread count;
   - a notifications page;

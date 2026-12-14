@@ -160,6 +160,40 @@ describe('follows', () => {
     // Following something already followed is still fine.
     await api().put(`/me/follows/horse/${horses[0]!.id}`).set('Cookie', fan.cookie).expect(200);
   });
+
+  it('says where each followed horse rides next', async () => {
+    const withdrawn = await meeting('Nefta Ride', 5, [['Antar', 'Fares Hamdi']]);
+    const soon = await meeting('Tozeur Spring Ride', 10, [['Antar', 'Fares Hamdi']]);
+    await meeting('Douz Desert Ride', 40, [['Antar', 'Fares Hamdi']]);
+    const past = await meeting('Kairouan Winter Ride', 2, [['Baraka', 'Salma Trabelsi']]);
+    const called = await meeting('Sbeitla Ride', 3, [['Baraka', 'Salma Trabelsi']]);
+    await withdrawn.withdraw('Antar');
+    // Baraka's ride has been run and closed, though its event goes on...
+    await db.competition.updateMany({
+      where: { eventId: past.event.id },
+      data: { status: 'CLOSED' },
+    });
+    // ...and its other event was called off: marked finished, its ride never run.
+    await db.event.update({ where: { id: called.event.id }, data: { status: 'FINISHED' } });
+    const fan = await account(app, db, 'Mona Fan', 'fan');
+    for (const horse of [soon.entries.Antar!.horse.id, past.entries.Baraka!.horse.id]) {
+      await api().put(`/me/follows/horse/${horse}`).set('Cookie', fan.cookie).expect(200);
+    }
+
+    const { body } = await api().get('/me/follows').set('Cookie', fan.cookie).expect(200);
+    expect(body.horses).toMatchObject([
+      {
+        name: { en: 'Antar' },
+        // Not the nearer ride it was withdrawn from, nor the later one.
+        next: {
+          slug: soon.event.slug,
+          name: { en: 'Tozeur Spring Ride' },
+          startsAt: new Date(`${day(10)}T06:00:00Z`).toISOString(),
+        },
+      },
+      { name: { en: 'Baraka' }, next: null },
+    ]);
+  });
 });
 
 describe('the calendar of what you follow', () => {

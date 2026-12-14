@@ -419,4 +419,32 @@ describe('the public event', () => {
       },
     ]);
   });
+  it('counts the horses entered on the calendar, leaving out withdrawn ones', async () => {
+    const { event, path, as } = await rideWithOrganiser();
+    await api()
+      .post(path('/import'))
+      .set('Cookie', as)
+      .send({
+        csv: csv(
+          header,
+          '14,Yassine Ben Ammar,,,,Rih El Janoub,,,,,',
+          '7,Mariem Trabelsi,,,,Zahrat El Jerid,,,,,',
+          '3,Fares Hamdi,,,,Antar,,,,,',
+        ),
+      })
+      .expect(201);
+    const { body: entries } = await api().get(path()).set('Cookie', as);
+    await api()
+      .patch(path(`/${entries[0].id}`))
+      .set('Cookie', as)
+      .send({ status: 'WITHDRAWN' })
+      .expect(200);
+
+    const { body: list } = await api()
+      .get('/events')
+      .query({ from: day(40), to: day(40) })
+      .expect(200);
+    expect(list).toMatchObject([{ slug: event.slug, entered: 2 }]);
+    expect((await api().get(`/events/${event.slug}`).expect(200)).body.entered).toBe(2);
+  });
 });

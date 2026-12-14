@@ -2512,6 +2512,11 @@
           "isSample": {
             "type": "boolean"
           },
+          "entered": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
           "winner": {
             "nullable": true,
             "type": "object",
@@ -2543,6 +2548,7 @@
           "endsAt",
           "status",
           "isSample",
+          "entered",
           "winner"
         ],
         "additionalProperties": false
@@ -2623,6 +2629,11 @@
           },
           "isSample": {
             "type": "boolean"
+          },
+          "entered": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
           },
           "winner": {
             "nullable": true,
@@ -2724,6 +2735,7 @@
           "endsAt",
           "status",
           "isSample",
+          "entered",
           "winner",
           "description",
           "competitions"
@@ -6639,7 +6651,7 @@
           "horses": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/HorseSummary"
+              "$ref": "#/components/schemas/FollowedHorse"
             }
           },
           "riders": {
@@ -6653,6 +6665,151 @@
           "events",
           "horses",
           "riders"
+        ],
+        "additionalProperties": false
+      },
+      "FollowedHorse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "name": {
+            "$ref": "#/components/schemas/LocalizedText"
+          },
+          "discipline": {
+            "nullable": true,
+            "type": "string",
+            "enum": [
+              "ENDURANCE",
+              "SHOW_JUMPING",
+              "RACING"
+            ]
+          },
+          "breed": {
+            "nullable": true,
+            "type": "string",
+            "enum": [
+              "PUREBRED_ARABIAN",
+              "ANGLO_ARAB",
+              "ARAB_BARB",
+              "BARB",
+              "SELLE_FRANCAIS",
+              "KWPN"
+            ]
+          },
+          "sex": {
+            "nullable": true,
+            "type": "string",
+            "enum": [
+              "MARE",
+              "GELDING",
+              "STALLION"
+            ]
+          },
+          "colour": {
+            "nullable": true,
+            "type": "string",
+            "enum": [
+              "GREY",
+              "BAY",
+              "DARK_BAY",
+              "CHESTNUT",
+              "BLACK"
+            ]
+          },
+          "bornYear": {
+            "nullable": true,
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "age": {
+            "nullable": true,
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "governorate": {
+            "nullable": true,
+            "type": "string"
+          },
+          "rider": {
+            "nullable": true,
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "name": {
+                "$ref": "#/components/schemas/LocalizedText"
+              }
+            },
+            "required": [
+              "id",
+              "name"
+            ],
+            "additionalProperties": false
+          },
+          "club": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LocalizedText"
+              }
+            ]
+          },
+          "entries": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "isSample": {
+            "type": "boolean"
+          },
+          "next": {
+            "nullable": true,
+            "type": "object",
+            "properties": {
+              "slug": {
+                "type": "string"
+              },
+              "name": {
+                "$ref": "#/components/schemas/LocalizedText"
+              },
+              "startsAt": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+              }
+            },
+            "required": [
+              "slug",
+              "name",
+              "startsAt"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "discipline",
+          "breed",
+          "sex",
+          "colour",
+          "bornYear",
+          "age",
+          "governorate",
+          "rider",
+          "club",
+          "entries",
+          "isSample",
+          "next"
         ],
         "additionalProperties": false
       },
@@ -6725,6 +6882,11 @@
           "isSample": {
             "type": "boolean"
           },
+          "entered": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
           "winner": {
             "nullable": true,
             "type": "object",
@@ -6782,6 +6944,7 @@
           "endsAt",
           "status",
           "isSample",
+          "entered",
           "winner",
           "because"
         ],

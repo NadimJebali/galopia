@@ -34,6 +34,8 @@ export const Event = z
     endsAt: z.iso.datetime().nullable(),
     status: EventStatus,
     isSample: z.boolean(),
+    /** Entries across its competitions, withdrawn ones left out. */
+    entered: z.int(),
     /** The winner of the first competition with final results; null until then. */
     winner: z.object({ horse: LocalizedText, rider: LocalizedText }).nullable(),
   })
