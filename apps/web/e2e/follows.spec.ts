@@ -1,7 +1,7 @@
-import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { signUpAs } from './support/accounts';
 import { sampleHorse, sampleRider } from './support/samples';
+import { axe } from './support/axe';
 
 const main = (page: Page) => page.getByRole('main');
 const field = (page: Page, label: string) =>
@@ -119,12 +119,7 @@ test('My Galopia and the calendar of what is followed are accessible, in every l
               ? main(page).getByRole('article').first()
               : main(page).getByRole('button', { name: /./ }).first(),
         ).toBeVisible();
-        const { violations } = await new AxeBuilder({ page }).analyze();
-        expect(
-          violations.map(
-            (v) => `${locale}${path} ${theme} ${v.id}: ${v.nodes.map((n) => n.target).join(', ')}`,
-          ),
-        ).toEqual([]);
+        expect((await axe(page)).map((v) => `${locale}${path} ${theme} ${v}`)).toEqual([]);
       }
   }
 });

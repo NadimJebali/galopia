@@ -1,6 +1,6 @@
-import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { jumpingClass } from './support/jumping';
+import { axe } from './support/axe';
 
 const main = (page: Page) => page.getByRole('main');
 
@@ -33,8 +33,7 @@ test('an organiser lays out the course: fences in order, those in the jump-off, 
   await page.keyboard.press('ArrowUp');
   await expect(main(page).getByRole('group', { name: 'Course plan' })).toBeVisible();
 
-  const axe = await new AxeBuilder({ page }).analyze();
-  expect(axe.violations).toEqual([]);
+  expect(await axe(page)).toEqual([]);
 
   await main(page).getByRole('button', { name: 'Save the course' }).click();
   await expect(page).toHaveURL(new RegExp(`/en/organiser/events/${c.event.id}$`));
@@ -123,8 +122,7 @@ test('an organiser draws the start order and enters each round; the class is pla
   await form.getByRole('button', { name: 'Save' }).click();
   await expect(main(page).getByRole('row', { name: /Ramla/ })).toContainText('Retired');
 
-  const axe = await new AxeBuilder({ page }).analyze();
-  expect(axe.violations).toEqual([]);
+  expect(await axe(page)).toEqual([]);
 
   // Sirocco wins on 4 in the jump-off; Ramla, retired there, is still second; then Tamra.
   const places = Object.fromEntries(

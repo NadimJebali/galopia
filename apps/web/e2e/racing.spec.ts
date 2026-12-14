@@ -1,5 +1,5 @@
-import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
+import { axe } from './support/axe';
 
 const main = (page: Page) => page.getByRole('main');
 const rows = (page: Page, table: string) =>
@@ -42,8 +42,7 @@ test('a race card lists the runners with their draw, jockey, silks, weight, rati
     main(page).getByRole('img', { name: 'Silks: red, cream hoop' }).first(),
   ).toBeVisible();
 
-  const axe = await new AxeBuilder({ page }).analyze();
-  expect(axe.violations).toEqual([]);
+  expect(await axe(page)).toEqual([]);
 });
 
 test('a race’s result shows the finishing order, the distances between horses and the times', async ({
@@ -66,8 +65,7 @@ test('a race’s result shows the finishing order, the distances between horses 
   await expect(ladder).toContainText('Antar');
   await expect(ladder).toContainText('Dhahab');
 
-  const axe = await new AxeBuilder({ page }).analyze();
-  expect(axe.violations).toEqual([]);
+  expect(await axe(page)).toEqual([]);
 
   // The winner's record shows the race.
   await main(page).getByRole('table').getByRole('link', { name: 'Antar' }).click();

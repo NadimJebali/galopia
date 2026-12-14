@@ -1,6 +1,6 @@
-import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { race } from './support/race';
+import { axe } from './support/axe';
 
 const main = (page: Page) => page.getByRole('main');
 type Runner = {
@@ -47,8 +47,7 @@ test('an organiser makes the race card: distance, going, the draw, and each runn
   await main(page).getByLabel('Second silks colour for Zarzis').selectOption({ label: 'Gold' });
   await expect(main(page).getByRole('img', { name: 'Silks: royal blue, gold sash' })).toBeVisible();
 
-  const axe = await new AxeBuilder({ page }).analyze();
-  expect(axe.violations).toEqual([]);
+  expect(await axe(page)).toEqual([]);
 
   await main(page).getByRole('button', { name: 'Save the race card' }).click();
   await expect(page).toHaveURL(new RegExp(`/en/organiser/events/${r.event.id}$`));
@@ -83,8 +82,7 @@ test('an organiser enters the result once the race is run, then corrects it', as
   await main(page).getByLabel('Outcome for Medjez').selectOption({ label: 'Pulled up' });
   await expect(main(page).getByLabel('Distance behind for Borj')).toBeDisabled();
 
-  const axe = await new AxeBuilder({ page }).analyze();
-  expect(axe.violations).toEqual([]);
+  expect(await axe(page)).toEqual([]);
 
   await main(page).getByRole('button', { name: 'Save the result' }).click();
   await expect(main(page)).toContainText('Result saved.');
