@@ -7,6 +7,7 @@ import type { CorrectionInput, GateRecordView } from '@/lib/api/client';
 import { formatDate, tunisDay } from '@/lib/dates';
 import { describeReason, OUT_REASON_GROUPS, type OutReason } from '@/lib/fei';
 import { control, fieldLabel, primaryButton, quietButton } from './styles';
+import { useFocusHandOff } from '@/lib/use-focus-hand-off';
 
 const TIME = /^([01]\d|2[0-3]):([0-5]\d)(?::([0-5]\d))?$/;
 
@@ -36,6 +37,7 @@ export function RecordCorrection({
     hourCycle: 'h23',
   });
   const [open, setOpen] = useState(false);
+  const handOff = useFocusHandOff(open ? 'correct' : null);
   const [time, setTime] = useState(shownTime);
   const [heartRate, setHeartRate] = useState(String(record.heartRate ?? ''));
   const [result, setResult] = useState(record.result ?? 'PASS');
@@ -80,6 +82,7 @@ export function RecordCorrection({
   if (!open)
     return (
       <button
+        id={handOff.buttonId('correct')}
         type="button"
         aria-label={label}
         onClick={() => setOpen(true)}
@@ -90,9 +93,11 @@ export function RecordCorrection({
     );
   return (
     <div
+      id={handOff.panelId}
+      tabIndex={-1}
       role="group"
       aria-label={label}
-      className="grid min-w-64 justify-items-start gap-3 rounded-md bg-muted p-3"
+      className="grid min-w-64 justify-items-start gap-3 rounded-md bg-muted p-3 outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
     >
       <label className="flex items-center gap-2 text-[14px] font-semibold">
         <input type="checkbox" checked={remove} onChange={(e) => setRemove(e.target.checked)} />
