@@ -44,6 +44,27 @@ test('the course track shows the leader and each rider on course; a tag selects 
   );
 });
 
+test('back and forward move between the riders chosen on the track', async ({ page, browser }) => {
+  const { event, number } = await rideUnderWay(page);
+  const official = await (await browser.newContext()).newPage();
+  await officialAtGate(official, number);
+  await main(official).getByRole('button', { name: 'Arrived: bib 21' }).click();
+  await page.goto(`/en/events/${event.slug}?tab=live`);
+  const panel = main(page).getByRole('heading', { level: 3 });
+  await expect(panel).toHaveText('Chergui'); // the leader's, until one is chosen
+  await track(page).getByRole('link', { name: '#22 Ghibli' }).click();
+  await expect(panel).toHaveText('Ghibli');
+  await track(page).getByRole('link', { name: '#21 Chergui' }).click();
+  await expect(panel).toHaveText('Chergui');
+  await page.goBack();
+  await expect(panel).toHaveText('Ghibli');
+  await page.goBack();
+  await expect(page).not.toHaveURL(/entry=/);
+  await expect(panel).toHaveText('Chergui');
+  await page.goForward();
+  await expect(panel).toHaveText('Ghibli');
+});
+
 test('in Arabic the track runs right to left', async ({ page }) => {
   for (const [locale, startSide] of [
     ['en', 'left'],
