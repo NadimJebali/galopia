@@ -65,10 +65,27 @@ export class NotificationSender implements OnApplicationBootstrap, OnModuleDestr
     for (const { id } of rides) void this.check(id);
   }
 
-  onModuleDestroy() {
+  /** On shutdown: no new checks, and those under way finish before the database closes. */
+  async onModuleDestroy() {
     this.subscription?.unsubscribe();
-    for (const check of this.checks.values()) if (check.timer) clearTimeout(check.timer);
-    this.checks.clear();
+    await this.settle();
+  }
+
+  /**
+   * Stops waiting on clocks and waits until no check is under way, so nothing is written after:
+   * for tests, before they empty the database.
+   */
+  async settle() {
+    for (;;) {
+      for (const [id, check] of this.checks) {
+        if (check.timer) clearTimeout(check.timer);
+        check.timer = null;
+        if (!check.running) this.checks.delete(id);
+      }
+      const running = [...this.checks.values()].map((check) => check.running);
+      if (!running.length) return;
+      await Promise.all(running);
+    }
   }
 
   /** Sends what is new for a competition, one check at a time per competition. */
