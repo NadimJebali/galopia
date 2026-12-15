@@ -123,6 +123,15 @@ Settled with the product owner on 7 Dec 2026, before any feature code. Change a 
 - The course track estimates where horses are from when the standings were read (`serverTime`, sent with them), both on the server and in the browser's first render; the page's own clock takes over after that. Tags then stay where they were drawn as the page comes alive, rather than jumping across the track, so an early tap lands on its horse and the layout doesn't shift.
 - The screen-reader check with Orca is done by hand before a release, from the script in `accessibility.md`.
 
+## Performance
+
+- Budgets, checked in CI (the `performance` job, `pnpm test:perf`): largest contentful paint ≤ 2.5 s, total blocking time ≤ 300 ms, cumulative layout shift ≤ 0.1, JavaScript ≤ 200 kB gzipped per page, on home, the calendar, an event's live tab, a horse's page and the officials' gate. The job fails over budget; the Lighthouse reports are kept as a run artifact for 7 days, never on Lighthouse's public report storage.
+- Lighthouse's mobile preset (a mid-range phone over slow 4G, 4× slower CPU) with real throttling (`devtools`), the median of three runs. Lighthouse's default only estimates slow 4G, and the estimate charges a streamed page's heading for every script loaded before it: 3.7–4.6 s for pages that a slowed browser paints in about 2 s.
+- Every page preloads the Latin fonts only; Latin-extended and Arabic faces load when text needs them.
+- The header reads the session with a plain request (`lib/api/browser-session.ts`), not Better Auth's client, and the account menu is a disclosure (a button showing links) rather than a menu widget: the two cost every page 40 kB. Links to the sign-in page aren't prefetched, as its code (Better Auth's client, the code boxes) would cost every visitor 30 kB.
+- The live tab's charts are drawn with plain elements rather than a chart library (109 kB).
+- A page keeps its layout as it comes alive: what only the browser knows (the gate's waiting records, the course track's clock) takes a place the server keeps for it.
+
 ## Data
 
 - Profiles are created from organiser CSV entry-list imports and matched on passport or FEI number to avoid duplicates. Riders and owners claim them in v2.
@@ -151,9 +160,9 @@ Settled with the product owner on 7 Dec 2026, before any feature code. Change a 
 
 ## Packages (added when first used)
 
-- Web: `next-intl`, `@tanstack/react-query`, `nuqs`, `react-hook-form`, `zod`, `recharts`, `next-themes`, `serwist`, `dexie`, `maplibre-gl` (v2).
+- Web: `next-intl`, `@tanstack/react-query`, `nuqs`, `react-hook-form`, `zod`, `next-themes`, `serwist`, `dexie`, `maplibre-gl` (v2).
 - API: `better-auth`, `nestjs-zod`, `@nestjs/swagger`, `@nestjs/throttler`, `helmet`, `nestjs-pino`, `@nestjs/schedule`.
-- Tests: Vitest, Supertest, Playwright.
+- Tests: Vitest, Supertest, Playwright, Lighthouse CI (`@lhci/cli`).
 - Prisma is pinned to 7.10.1: npm's `latest` tag points to a Prisma 8 release candidate whose client package is not yet released as stable.
 
 ## Build stages

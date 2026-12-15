@@ -156,6 +156,7 @@ Tests (Docker services must be up):
 - `pnpm test`: unit tests.
 - `pnpm test:api`: the API over HTTP against a real Postgres database, `galopia_test`, emptied for each test file.
 - `pnpm test:e2e`: the browser tests (Playwright). They start the API and the web app themselves, on a database of their own, `galopia_e2e`, seeded with the sample events.
+- `pnpm test:perf`: the performance budgets (Lighthouse, see `docs/decisions.md`), on the same servers and database as the browser tests. Run it after `pnpm build`, with `CI=1` locally to measure the built app; the reports land in `apps/web/lighthouse-reports/`.
 
 After changing an API endpoint, run `pnpm api:generate`. It rewrites `apps/api/openapi.json` and the web app's typed client, `apps/web/src/lib/api/schema.ts`, and CI fails if they are out of date. The web app calls the API only through that client; a lint rule blocks a bare `fetch`.
 

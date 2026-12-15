@@ -53,3 +53,39 @@ jobs:
           name: playwright-traces
           path: apps/web/test-results/
           retention-days: 7
+
+  # Performance budgets (docs/decisions.md): Lighthouse on a mid-range phone over slow 4G, median
+  # of three runs per page. Fails when a page is over budget; the reports are kept either way.
+  performance:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: galopia
+          POSTGRES_PASSWORD: galopia
+          POSTGRES_DB: galopia
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U galopia" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://galopia:galopia@localhost:5432/galopia
+      BETTER_AUTH_SECRET: ci-only-secret-not-used-anywhere-else-0123456789
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @galopia/db generate
+      - run: pnpm build
+      - run: pnpm --filter @galopia/web exec playwright install --with-deps chromium
+      - run: pnpm test:perf
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lighthouse-reports
+          path: apps/web/lighthouse-reports/
+          retention-days: 7
