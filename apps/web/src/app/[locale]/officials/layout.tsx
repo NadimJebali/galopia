@@ -3,6 +3,7 @@ import { getTranslations } from 'next-intl/server';
 import { locale as rootLocale } from 'next/root-params';
 import { Suspense } from 'react';
 import { OfflineApp } from '@/components/officials/offline-app';
+import { ClientMessages } from '@/i18n/client-messages';
 
 const manifestOf = (locale: string) => `/${locale}/officials/manifest.webmanifest`;
 
@@ -20,12 +21,13 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function OfficialsLayout({ children }: LayoutProps<'/[locale]/officials'>) {
   const locale = await rootLocale();
   return (
-    <>
+    // The gate, the officials' list and their sign-in by texted code.
+    <ClientMessages also={['officials', 'auth']}>
       {children}
       {/* It follows the path, which is known only per request. */}
       <Suspense>
         <OfflineApp manifest={manifestOf(locale)} />
       </Suspense>
-    </>
+    </ClientMessages>
   );
 }

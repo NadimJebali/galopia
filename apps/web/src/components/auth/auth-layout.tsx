@@ -1,5 +1,6 @@
 import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
+import { ClientMessages } from '@/i18n/client-messages';
 
 /** The sign-in screens' frame (prototype): an indigo plate beside the form card. */
 export function AuthLayout({ children }: { children: ReactNode }) {
@@ -14,7 +15,9 @@ export function AuthLayout({ children }: { children: ReactNode }) {
           className="absolute inset-x-0 bottom-0 h-6 bg-[url(/guard.svg)] bg-size-[48px_24px] bg-repeat-x"
         />
       </div>
-      <div className="grid gap-4 rounded-[10px] border bg-card p-7 max-sm:p-5">{children}</div>
+      <div className="grid gap-4 rounded-[10px] border bg-card p-7 max-sm:p-5">
+        <ClientMessages also={['auth']}>{children}</ClientMessages>
+      </div>
     </div>
   );
 }
