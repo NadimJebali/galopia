@@ -6,6 +6,7 @@ import { useSearchParams } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
 import { InputOTP, InputOTPGroup, InputOTPSlot } from '@/components/ui/input-otp';
 import { useRouter } from '@/i18n/navigation';
+import { sessionChanged } from '@/lib/api/browser-session';
 import { authClient, authErrorKey } from '@/lib/auth-client';
 import { nextPath } from '@/lib/next-path';
 import { formatPhone, toTunisianNumber } from '@/lib/phone';
@@ -68,6 +69,7 @@ export function PhoneCodeForm({ askName = false }: { askName?: boolean }) {
       return setError(t(`errors.${authErrorKey(failed.code)}`));
     }
     if (askName && name) await authClient.updateUser({ name });
+    sessionChanged();
     router.push(next);
     router.refresh();
   }

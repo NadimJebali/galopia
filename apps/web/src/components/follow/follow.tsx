@@ -19,7 +19,12 @@ export async function Follow({ kind, id, path }: { kind: FollowKind; id: string;
   if (response?.status !== 401) return null;
   const t = await getTranslations('follow');
   return (
-    <Link href={{ pathname: '/sign-in', query: { next: path } }} className={followStyle}>
+    // Not fetched ahead, like the header's Sign in link: the sign-in page's code is large.
+    <Link
+      href={{ pathname: '/sign-in', query: { next: path } }}
+      prefetch={false}
+      className={followStyle}
+    >
       <Heart aria-hidden="true" className="size-4" />
       {t('follow')}
     </Link>

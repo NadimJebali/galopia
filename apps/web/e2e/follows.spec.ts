@@ -47,7 +47,7 @@ test('a fan follows a horse, a rider and an event, and finds them on My Galopia 
     .getByRole('banner')
     .getByRole('button', { name: /Account menu/ })
     .click();
-  await page.getByRole('menuitem', { name: 'My Galopia' }).click();
+  await page.getByRole('banner').getByRole('link', { name: 'My Galopia' }).click();
   await expect(page).toHaveURL(/\/en\/account$/);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('My Galopia');
   const group = (name: string) => main(page).getByRole('region', { name });

@@ -224,14 +224,25 @@ test('the header works from the keyboard: the account menu, the theme and the la
   const header = page.getByRole('banner');
   const menuButton = header.getByRole('button', { name: 'Account menu: Mona Fan' });
   await menuButton.focus();
+  // The menu is a list of links that the button shows: Tab goes through them, Escape closes it.
   await page.keyboard.press('Enter');
-  const menu = page.getByRole('menu');
-  await expect(menu.getByRole('menuitem').first()).toBeFocused();
-  await page.keyboard.press('ArrowDown');
-  await expect(menu.getByRole('menuitem').nth(1)).toBeFocused();
+  await expect(menuButton).toHaveAttribute('aria-expanded', 'true');
+  const menu = header.getByRole('group', { name: 'Mona Fan' });
+  await page.keyboard.press('Tab');
+  await expect(menu.getByRole('link', { name: 'My Galopia' })).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(menu.getByRole('button', { name: 'Sign out' })).toBeFocused();
   await page.keyboard.press('Escape');
-  await expect(menu).toHaveCount(0);
+  await expect(menu).toBeHidden();
   await expect(menuButton).toBeFocused();
+  await expect(menuButton).toHaveAttribute('aria-expanded', 'false');
+
+  // Tabbing past the end closes it too.
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Tab');
+  await expect(menu).toBeHidden();
 
   const theme = header.getByRole('button', { name: /^Switch to (light|dark) mode$/ });
   const before = await theme.getAttribute('aria-label');

@@ -4,6 +4,7 @@ import { Lock, Mail, User } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState, type FormEvent } from 'react';
 import { useRouter } from '@/i18n/navigation';
+import { sessionChanged } from '@/lib/api/browser-session';
 import { authClient, authErrorKey, isEmail } from '@/lib/auth-client';
 import { Field, FormError, PasswordField, SubmitButton } from './fields';
 
@@ -28,6 +29,7 @@ export function SignUpForm() {
     const { error: failed } = await authClient.signUp.email({ name, email, password });
     setBusy(false);
     if (failed) return setError(t(`errors.${authErrorKey(failed.code)}`));
+    sessionChanged();
     router.push('/');
     router.refresh();
   }

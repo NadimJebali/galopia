@@ -28,7 +28,7 @@ test('an event day, from setting it up to its results', async ({ page, browser }
     .getByRole('banner')
     .getByRole('button', { name: /Account menu/ })
     .click();
-  await page.getByRole('menuitem', { name: 'Organiser area' }).click();
+  await page.getByRole('banner').getByRole('link', { name: 'Organiser area' }).click();
   await main(page).getByRole('link', { name: 'New event' }).click();
   await field(main(page), 'Name in English').fill(name);
   await field(main(page), 'Name in French').fill(`Endurance de l’oasis de Gafsa ${tag}`);

@@ -23,7 +23,7 @@ test('an admin makes someone an organiser, and can take the role back', async ({
     .getByRole('banner')
     .getByRole('button', { name: /Account menu/ })
     .click();
-  await page.getByRole('menuitem', { name: 'Admin' }).click();
+  await page.getByRole('banner').getByRole('link', { name: 'Admin' }).click();
   await expect(page).toHaveURL(/\/en\/admin$/);
 
   await field(page, 'Find an account').fill(olfa.email);
@@ -49,7 +49,7 @@ test('an organiser creates an event with two competitions, finds it in the calen
     .getByRole('banner')
     .getByRole('button', { name: /Account menu/ })
     .click();
-  await page.getByRole('menuitem', { name: 'Organiser area' }).click();
+  await page.getByRole('banner').getByRole('link', { name: 'Organiser area' }).click();
   await expect(main(page).getByRole('heading', { level: 1, name: 'Your events' })).toBeVisible();
   await main(page).getByRole('link', { name: 'New event' }).click();
 
@@ -140,7 +140,9 @@ test('the organiser area is only for organisers, and the admin page only for adm
     .getByRole('banner')
     .getByRole('button', { name: /Account menu/ })
     .click();
-  await expect(page.getByRole('menuitem', { name: 'Organiser area' })).toHaveCount(0);
+  await expect(page.getByRole('banner').getByRole('link', { name: 'Organiser area' })).toHaveCount(
+    0,
+  );
 });
 
 test('the event form reads right to left in Arabic, and passes an accessibility scan', async ({

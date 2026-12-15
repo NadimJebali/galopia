@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { unreadCount } from '@/app/[locale]/notifications/actions';
 import { Link, usePathname } from '@/i18n/navigation';
-import { authClient } from '@/lib/auth-client';
+import { useSession } from '@/lib/api/browser-session';
 
 /** Sent by the notifications page once it has marked what it shows as read. */
 export const READ_EVENT = 'galopia:notifications-read';
@@ -15,8 +15,7 @@ export const READ_EVENT = 'galopia:notifications-read';
  * again on each page, every minute while the tab is in view, and once the list has been read.
  */
 export function NotificationBell() {
-  const { data } = authClient.useSession();
-  if (!data) return null;
+  if (!useSession()) return null;
   return <SignedInBell />;
 }
 
