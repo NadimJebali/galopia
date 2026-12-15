@@ -97,9 +97,13 @@ test('in Arabic the track runs right to left', async ({ page }) => {
     ['ar', 'right'],
   ] as const) {
     await page.goto(`/${locale}/events/tozeur?tab=live`);
-    // Gate labels are translated, so find the gates by their distance.
-    const firstGate = await main(page).locator('[data-gate-km="40"]').boundingBox();
-    const finish = await main(page).locator('[data-gate-km="120"]').boundingBox();
+    // Gate labels are translated, so find the gates by their distance. The track streams in
+    // after the page, and a box isn't waited for, so wait for the gates first.
+    const gate = (km: number) => main(page).locator(`[data-gate-km="${km}"]`);
+    await expect(gate(40)).toBeVisible();
+    await expect(gate(120)).toBeVisible();
+    const firstGate = await gate(40).boundingBox();
+    const finish = await gate(120).boundingBox();
     expect(firstGate && finish, locale).toBeTruthy();
     if (startSide === 'left') expect(firstGate!.x).toBeLessThan(finish!.x);
     else expect(firstGate!.x).toBeGreaterThan(finish!.x);
