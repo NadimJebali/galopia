@@ -32,10 +32,10 @@ test('a visitor creates an account from the header, sees their account menu and 
   await createAccount(page, email);
 
   await accountMenu(page).click();
-  const menu = page.getByRole('menu');
-  await expect(menu).toContainText('Salma Gharbi');
+  // The account's name and email head what the menu opens.
+  const menu = page.getByRole('banner').getByRole('group', { name: 'Salma Gharbi' });
   await expect(menu).toContainText(email);
-  await menu.getByRole('menuitem', { name: 'Sign out' }).click();
+  await menu.getByRole('button', { name: 'Sign out' }).click();
   await expect(page.getByRole('banner').getByRole('link', { name: 'Sign in' })).toBeVisible();
 
   await page.reload(); // still signed out after a reload
@@ -46,7 +46,7 @@ test('sign-in explains what went wrong', async ({ page }) => {
   const email = unique();
   await createAccount(page, email);
   await accountMenu(page).click();
-  await page.getByRole('menuitem', { name: 'Sign out' }).click();
+  await page.getByRole('banner').getByRole('button', { name: 'Sign out' }).click();
 
   await page.goto('/en/sign-in');
   await field(page, 'Email').fill('not-an-email');
@@ -73,7 +73,7 @@ test('a forgotten password is reset through the emailed link, in French', async 
   const email = unique();
   await createAccount(page, email, 'old-password-1');
   await accountMenu(page).click();
-  await page.getByRole('menuitem', { name: 'Sign out' }).click();
+  await page.getByRole('banner').getByRole('button', { name: 'Sign out' }).click();
 
   await page.goto('/fr/sign-in');
   await page.getByRole('link', { name: 'Mot de passe oublié ?' }).click();
@@ -116,7 +116,7 @@ test('signing in returns to the page that asked for it, but never to another sit
     ['//example.com', /\/en$/],
   ] as const) {
     await accountMenu(page).click();
-    await page.getByRole('menuitem', { name: 'Sign out' }).click();
+    await page.getByRole('banner').getByRole('button', { name: 'Sign out' }).click();
     await page.goto(`/en/sign-in?next=${encodeURIComponent(next)}`);
     await field(page, 'Email').fill(email);
     await field(page, 'Password').fill('saddle-up-42');

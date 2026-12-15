@@ -13,6 +13,7 @@
     "test": "turbo run test",
     "test:e2e": "pnpm --filter @galopia/web test:e2e",
     "test:api": "pnpm --filter @galopia/api test:e2e",
+    "test:perf": "pnpm --filter @galopia/web test:perf",
     "api:generate": "pnpm --filter @galopia/api openapi && pnpm --filter @galopia/web api:types",
     "db:migrate": "pnpm --filter @galopia/db migrate",
     "db:seed": "pnpm --filter @galopia/db seed",

@@ -1,5 +1,34 @@
-import { expect, test } from '@playwright/test';
+import { devices, expect, test } from '@playwright/test';
 import { officialOnPhone, tunisClock } from './support/ride';
+
+test('on a phone, the gate stays where the server drew it as the page comes alive', async ({
+  page,
+  browser,
+}) => {
+  const { phone, official, gate } = await officialOnPhone(page, browser, {
+    phoneOptions: devices['Pixel 7'],
+  });
+  // As the server draws it: the page without its scripts, so it never comes alive. (A context of
+  // its own: the gate's service worker would otherwise hand it the scripts from its cache.)
+  const drawn = await (
+    await browser.newContext({
+      ...devices['Pixel 7'],
+      storageState: await phone.storageState(),
+      serviceWorkers: 'block',
+    })
+  ).newPage();
+  await drawn.route(/\/_next\/static\/chunks\/.*\.js/, (route) => route.abort());
+  await drawn.goto(official.url());
+  const table = drawn.getByRole('main').getByRole('table');
+  await expect(table).toBeVisible();
+  const before = await table.boundingBox();
+
+  // Alive: the phone's records read, and ready to work offline.
+  await official.reload();
+  await expect(gate.getByRole('status')).toContainText('All records sent');
+  await expect(gate.getByRole('status')).toContainText('Ready to work offline');
+  expect((await gate.getByRole('table').boundingBox())!.y).toBe(before!.y);
+});
 
 test('the officials’ app installs to the home screen and opens with no connection', async ({
   page,

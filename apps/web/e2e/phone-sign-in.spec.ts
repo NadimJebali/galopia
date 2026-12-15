@@ -27,8 +27,7 @@ test('a visitor joins with a mobile number and the texted code, correcting a typ
 
   await expect(page).toHaveURL(/\/en$/);
   await accountMenu(page).click();
-  const menu = page.getByRole('menu');
-  await expect(menu).toContainText('Youssef Trabelsi');
+  const menu = page.getByRole('banner').getByRole('group', { name: 'Youssef Trabelsi' });
   await expect(menu).toContainText(`+216 ${number.spaced}`);
 });
 
