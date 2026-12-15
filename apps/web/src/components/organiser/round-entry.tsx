@@ -1,12 +1,13 @@
 'use client';
 
 import { useLocale, useTranslations } from 'next-intl';
-import { useEffect, useId, useRef, useState, useTransition, type FormEvent } from 'react';
+import { useId, useState, useTransition, type FormEvent } from 'react';
 import { saveRound } from '@/app/[locale]/organiser/actions';
 import type { Locale } from '@/i18n/routing';
 import type { JumpingClass, JumpingRound, JumpingStanding } from '@/lib/api/client';
 import { cn } from '@/lib/utils';
 import { control, fieldLabel, primaryButton, quietButton } from './styles';
+import { useFocusHandOff } from '@/lib/use-focus-hand-off';
 
 type Round = 'round-1' | 'jump-off';
 type Outcome = JumpingRound['outcome'];
@@ -42,6 +43,7 @@ export function RoundEntry({
       (a.entry.bib ?? Infinity) - (b.entry.bib ?? Infinity),
   );
   const editing = open && c.standings.find((s) => s.entry.id === open.entryId);
+  const handOff = useFocusHandOff(open && `${open.entryId}:${open.round}`);
 
   const cell = (s: JumpingStanding, round: Round) => {
     const r = round === 'round-1' ? s.round1 : s.jumpOff;
@@ -67,6 +69,7 @@ export function RoundEntry({
           )}
           {can && (
             <button
+              id={handOff.buttonId(`${s.entry.id}:${round}`)}
               type="button"
               aria-expanded={open?.entryId === s.entry.id && open.round === round}
               aria-label={`${label}: ${s.entry.horse.name[locale]}`}
@@ -126,6 +129,7 @@ export function RoundEntry({
           jumping={c}
           standing={editing}
           round={open.round}
+          headingId={handOff.panelId}
           // A save that finishes after another round was opened leaves that one open.
           close={() =>
             setOpen((now) =>
@@ -144,12 +148,15 @@ function RoundForm({
   jumping: c,
   standing: s,
   round,
+  headingId,
   close,
 }: {
   eventId: string;
   jumping: JumpingClass;
   standing: JumpingStanding;
   round: Round;
+  /** The heading takes the focus when the form opens. */
+  headingId: string;
   close: () => void;
 }) {
   const t = useTranslations('organiser.jumping');
@@ -168,12 +175,9 @@ function RoundForm({
   const [time, setTime] = useState(saved?.time != null ? String(saved.time) : '');
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
-  const heading = useRef<HTMLHeadingElement>(null);
   const fences = c.fences.filter((f) => round === 'round-1' || f.inJumpOff);
   const horse = s.entry.horse.name[locale];
   const title = `${tj(round === 'round-1' ? 'round1' : 'jumpOff')}, ${horse}`;
-
-  useEffect(() => heading.current?.focus(), []);
 
   const send = (input: Parameters<typeof saveRound>[4]) =>
     startTransition(async () => {
@@ -203,7 +207,7 @@ function RoundForm({
       className="grid gap-4 rounded-[10px] border bg-card p-[18px] xl:sticky xl:top-20"
     >
       <div>
-        <h3 ref={heading} tabIndex={-1} className="text-[20px] font-bold outline-none">
+        <h3 id={headingId} tabIndex={-1} className="text-[20px] font-bold outline-none">
           {title}
         </h3>
         <p className="text-[13.5px] text-muted-foreground">{s.entry.rider.name[locale]}</p>

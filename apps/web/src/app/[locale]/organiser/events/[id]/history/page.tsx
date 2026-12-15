@@ -16,11 +16,11 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export default function HistoryPage({ params, searchParams }: Props) {
   const t = useTranslations('organiser');
   return (
-    <main className="mx-auto w-full max-w-[1100px] flex-1 px-7 pt-[22px] pb-12 max-[900px]:px-3.5">
+    <div className="mx-auto w-full max-w-[1100px] flex-1 px-7 pt-[22px] pb-12 max-[900px]:px-3.5">
       <Suspense fallback={<p className="text-muted-foreground">{t('loading')}</p>}>
         <History params={params} searchParams={searchParams} />
       </Suspense>
-    </main>
+    </div>
   );
 }
 

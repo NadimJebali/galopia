@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { hasLocale, NextIntlClientProvider } from 'next-intl';
+import { getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { locale as rootLocale } from 'next/root-params';
 import { Direction } from 'radix-ui';
@@ -22,6 +23,7 @@ export default async function LocaleLayout({ children }: LayoutProps<'/[locale]'
   const locale = await rootLocale();
   if (!hasLocale(routing.locales, locale)) notFound();
   const dir = locale === 'ar' ? 'rtl' : 'ltr';
+  const t = await getTranslations({ locale, namespace: 'header' });
 
   return (
     <html
@@ -35,8 +37,18 @@ export default async function LocaleLayout({ children }: LayoutProps<'/[locale]'
           {/* Menus and tabs lay themselves out from this, not from the page's dir attribute. */}
           <Direction.Provider dir={dir}>
             <ThemeProvider>
+              {/* Keyboard and screen-reader users' way past the header, shown once focused. */}
+              <a
+                href="#content"
+                className="sr-only focus:not-sr-only focus:fixed focus:start-3 focus:top-3 focus:z-50 focus:rounded-md focus:bg-background focus:px-4 focus:py-2.5 focus:font-semibold focus:text-foreground focus:shadow-lg focus:ring-3 focus:ring-ring/50"
+              >
+                {t('skipToContent')}
+              </a>
               <SiteHeader />
-              {children}
+              {/* Each page's landmark; the skip link moves the focus here. */}
+              <main id="content" tabIndex={-1} className="flex flex-1 flex-col outline-none">
+                {children}
+              </main>
             </ThemeProvider>
           </Direction.Provider>
         </NextIntlClientProvider>

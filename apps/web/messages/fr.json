@@ -17,7 +17,8 @@
     "organiserArea": "Espace organisateur",
     "admin": "Administration",
     "officialArea": "Vos postes",
-    "account": "Mon Galopia"
+    "account": "Mon Galopia",
+    "skipToContent": "Aller au contenu"
   },
   "calendar": {
     "title": "Calendrier",
@@ -1281,5 +1282,10 @@
     "latestResults": "Derniers résultats",
     "allResults": "Tous les résultats",
     "noResults": "Aucun résultat sur l’année écoulée."
+  },
+  "notFound": {
+    "title": "Page introuvable",
+    "text": "Aucune page à cette adresse. Elle a peut-être changé, ou l’adresse est mal saisie.",
+    "backHome": "Retour à l’accueil"
   }
 }

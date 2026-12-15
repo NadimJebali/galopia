@@ -13,12 +13,12 @@ import type { Locale } from '@/i18n/routing';
 export default function OrganiserPage() {
   const t = useTranslations('organiser');
   return (
-    <main className="mx-auto w-full max-w-[960px] flex-1 px-7 pt-[22px] pb-12 max-[900px]:px-3.5">
+    <div className="mx-auto w-full max-w-[960px] flex-1 px-7 pt-[22px] pb-12 max-[900px]:px-3.5">
       {/* Who is asking is only known per request. */}
       <Suspense fallback={<p className="text-muted-foreground">{t('loading')}</p>}>
         <YourEvents />
       </Suspense>
-    </main>
+    </div>
   );
 }
 

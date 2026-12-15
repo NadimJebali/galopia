@@ -1393,6 +1393,8 @@ export interface components {
             heartRateLimit: number;
             presentationMinutes: number;
             finalPresentationMinutes: number;
+            /** Format: date-time */
+            serverTime: string;
             gates: {
                 /** Format: uuid */
                 id: string;

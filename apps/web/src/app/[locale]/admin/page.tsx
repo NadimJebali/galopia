@@ -15,11 +15,11 @@ import { OrganiserButton } from './role-button';
 export default function AdminPage({ searchParams }: PageProps<'/[locale]/admin'>) {
   const t = useTranslations('organiser');
   return (
-    <main className="mx-auto w-full max-w-[960px] flex-1 px-7 pt-[22px] pb-12 max-[900px]:px-3.5">
+    <div className="mx-auto w-full max-w-[960px] flex-1 px-7 pt-[22px] pb-12 max-[900px]:px-3.5">
       <Suspense fallback={<p className="text-muted-foreground">{t('loading')}</p>}>
         <Accounts searchParams={searchParams} />
       </Suspense>
-    </main>
+    </div>
   );
 }
 

@@ -10,12 +10,12 @@ const SHORT_OF_GATE_KM = 0.5;
  * where they were last recorded. A horse riding is estimated from its last loop speed since it
  * left its last gate (or since the start), and never past the next gate.
  */
-export function positionKm(standing: Standing, standings: Standings, now: number | null): number {
+export function positionKm(standing: Standing, standings: Standings, now: number): number {
   const recorded = standing.distanceKm;
   const riding =
     standing.state === 'RIDING' ||
     (standing.state === 'NOT_STARTED' && standings.status === 'LIVE');
-  if (!riding || now === null) return recorded;
+  if (!riding) return recorded;
 
   const last = standing.gates.findLast((p) => p.arrival);
   const since = last ? (last.departure ?? last.arrival) : standings.startedAt;

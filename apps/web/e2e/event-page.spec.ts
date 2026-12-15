@@ -47,7 +47,9 @@ test('in Arabic the course reads right to left, with Western digits', async ({ p
 // not-found page and tells search engines not to index it.
 test('an event that does not exist shows the not-found page', async ({ page }) => {
   await page.goto('/en/events/no-such-event');
-  await expect(page.getByText('This page could not be found.')).toBeVisible();
+  await expect(page.getByRole('main').getByRole('heading', { level: 1 })).toHaveText(
+    'Page not found',
+  );
   await expect(page.locator('meta[name="robots"][content*="noindex"]').first()).toBeAttached();
 });
 

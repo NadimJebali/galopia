@@ -114,7 +114,9 @@ export class LiveStandings implements OnModuleDestroy {
         const found = await readStandings(this.db, competitionId);
         if (!found || !feed.watchers) return;
         const json = JSON.stringify(found.standings);
-        const digest = createHash('sha256').update(json).digest('base64url');
+        // When they were read is no change: compared without it.
+        const { serverTime: _readAt, ...standings } = found.standings;
+        const digest = createHash('sha256').update(JSON.stringify(standings)).digest('base64url');
         const known = feed.json !== null;
         feed.json = json;
         if (digest !== feed.digest) {

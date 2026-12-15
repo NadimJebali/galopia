@@ -18,7 +18,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export default function NotificationsPage({ searchParams }: Props) {
   const t = useTranslations('notifications');
   return (
-    <main className="mx-auto w-full max-w-[760px] flex-1 px-7 pt-[22px] pb-12 max-[900px]:px-3.5">
+    <div className="mx-auto w-full max-w-[760px] flex-1 px-7 pt-[22px] pb-12 max-[900px]:px-3.5">
       <h1 className="pb-2 text-[44px] leading-tight font-bold max-[900px]:text-[32px]">
         {t('title')}
       </h1>
@@ -26,7 +26,7 @@ export default function NotificationsPage({ searchParams }: Props) {
       <Suspense fallback={<p className="text-muted-foreground">{t('loading')}</p>}>
         <Notifications searchParams={searchParams} />
       </Suspense>
-    </main>
+    </div>
   );
 }
 

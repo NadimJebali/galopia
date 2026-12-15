@@ -241,6 +241,11 @@ export const Standings = z
     presentationMinutes: z.int(),
     /** Minutes to present at the final inspection. */
     finalPresentationMinutes: z.int(),
+    /**
+     * When these standings were read. A page estimates where horses are from it until its own
+     * clock takes over, so the estimate drawn on the server and in the browser is the same.
+     */
+    serverTime: z.iso.datetime(),
     gates: z.array(
       z.object({
         id: z.uuid(),

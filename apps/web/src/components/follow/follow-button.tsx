@@ -38,11 +38,12 @@ export function FollowButton({
         type="button"
         aria-pressed={following}
         aria-busy={pending}
-        disabled={pending}
-        onClick={toggle}
+        // Not `disabled`: that would drop the keyboard focus while it saves.
+        aria-disabled={pending}
+        onClick={() => pending || toggle()}
         className={cn(
           followStyle,
-          'disabled:opacity-70',
+          'aria-disabled:opacity-70',
           following && 'border-foreground bg-foreground text-background hover:bg-foreground',
         )}
       >

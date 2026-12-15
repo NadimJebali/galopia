@@ -6,6 +6,7 @@ import { changeCompetition } from '@/app/[locale]/organiser/actions';
 import { Link } from '@/i18n/navigation';
 import { cn } from '@/lib/utils';
 import { primaryButton, quietButton } from './styles';
+import { useFocusHandOff } from '@/lib/use-focus-hand-off';
 
 type Status = 'SCHEDULED' | 'LIVE' | 'CLOSED';
 
@@ -32,6 +33,7 @@ export function CompetitionDay({
 }) {
   const t = useTranslations('organiser.day');
   const [confirming, setConfirming] = useState(false);
+  const handOff = useFocusHandOff(confirming ? 'close' : null);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   const change = (to: 'start' | 'close') =>
@@ -103,6 +105,7 @@ export function CompetitionDay({
         )}
         {status === 'LIVE' && !confirming && (
           <button
+            id={handOff.buttonId('close')}
             type="button"
             disabled={pending}
             onClick={() => setConfirming(true)}
@@ -117,7 +120,13 @@ export function CompetitionDay({
       )}
       {status === 'LIVE' && confirming && (
         <div className="grid justify-items-start gap-2 rounded-md bg-muted p-3">
-          <p className="text-[14px]">{t('closeWarning')}</p>
+          <p
+            id={handOff.panelId}
+            tabIndex={-1}
+            className="text-[14px] rounded-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+          >
+            {t('closeWarning')}
+          </p>
           <span className="flex flex-wrap gap-2">
             <button
               type="button"

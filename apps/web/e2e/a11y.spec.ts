@@ -9,6 +9,12 @@ for (const path of [
   '/events/tozeur?tab=course',
   '/events/tozeur?tab=entries',
   '/events/tozeur?tab=live',
+  '/events/hammamet?tab=results',
+  '/events/hammamet?tab=results&view=order',
+  '/events/soukra?tab=results',
+  '/events/carthage?tab=card',
+  '/events/automne?tab=result',
+  '/events/kairouan-nov?tab=live',
   '/horses',
   '/horses?q=nothing-like-it',
   `/horses/${sampleHorse('rih')}`,
@@ -17,6 +23,8 @@ for (const path of [
   '/sign-in',
   '/sign-up',
   '/forgot-password',
+  '/reset-password',
+  '/no-such-page',
 ]) {
   for (const theme of ['dark', 'light'] as const) {
     for (const locale of ['en', 'fr', 'ar'] as const) {

@@ -19,11 +19,11 @@ type Gate = CompetitionOfficials['gates'][number];
 export default function OfficialsPage({ params }: Props) {
   const t = useTranslations('officials');
   return (
-    <main className="mx-auto w-full max-w-[1000px] flex-1 px-7 pt-[22px] pb-12 max-[900px]:px-3.5">
+    <div className="mx-auto w-full max-w-[1000px] flex-1 px-7 pt-[22px] pb-12 max-[900px]:px-3.5">
       <Suspense fallback={<p className="text-muted-foreground">{t('loading')}</p>}>
         <Officials params={params} />
       </Suspense>
-    </main>
+    </div>
   );
 }
 

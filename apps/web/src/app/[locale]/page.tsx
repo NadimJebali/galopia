@@ -27,11 +27,11 @@ type Ride = { event: EventDetail; competition: EventDetail['competitions'][numbe
 export default function HomePage() {
   const t = useTranslations('home');
   return (
-    <main className="mx-auto w-full max-w-[1440px] flex-1 px-7 pt-5 pb-12 max-[900px]:px-3.5">
+    <div className="mx-auto w-full max-w-[1440px] flex-1 px-7 pt-5 pb-12 max-[900px]:px-3.5">
       <Suspense fallback={<p className="text-muted-foreground">{t('loading')}</p>}>
         <Home />
       </Suspense>
-    </main>
+    </div>
   );
 }
 

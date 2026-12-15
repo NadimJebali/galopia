@@ -45,6 +45,14 @@ describe('recording at a gate', () => {
     });
   });
 
+  it('says when the standings were read, so a page estimates positions from the same moment', async () => {
+    const r = await ride();
+    const before = Date.now();
+    const standings = await r.standings();
+    expect(Date.parse(standings.serverTime)).toBeGreaterThanOrEqual(before);
+    expect(Date.parse(standings.serverTime)).toBeLessThanOrEqual(Date.now());
+  });
+
   it('stores only what is new when a phone sends its queue again after losing the receipt', async () => {
     const r = await ride();
     const { record } = await r.official('VET_GATE');

@@ -24,11 +24,11 @@ const one = (value: string | string[] | undefined) => (Array.isArray(value) ? va
 export default function EventPage({ params, searchParams }: Props) {
   const t = useTranslations('eventPage');
   return (
-    <main className="mx-auto w-full max-w-[1100px] flex-1 px-7 pt-[22px] pb-12 max-[900px]:px-3.5">
+    <div className="mx-auto w-full max-w-[1100px] flex-1 px-7 pt-[22px] pb-12 max-[900px]:px-3.5">
       <Suspense fallback={<p className="text-muted-foreground">{t('loading')}</p>}>
         <Event params={params} searchParams={searchParams} />
       </Suspense>
-    </main>
+    </div>
   );
 }
 

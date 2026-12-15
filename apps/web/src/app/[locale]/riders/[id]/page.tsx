@@ -17,11 +17,11 @@ type Props = PageProps<'/[locale]/riders/[id]'>;
 export default function RiderPage({ params }: Props) {
   const t = useTranslations('profile');
   return (
-    <main className="mx-auto w-full max-w-[1100px] flex-1 px-7 pb-12 max-[900px]:px-3.5">
+    <div className="mx-auto w-full max-w-[1100px] flex-1 px-7 pb-12 max-[900px]:px-3.5">
       <Suspense fallback={<p className="pt-[22px] text-muted-foreground">{t('loading')}</p>}>
         <Rider params={params} />
       </Suspense>
-    </main>
+    </div>
   );
 }
 
