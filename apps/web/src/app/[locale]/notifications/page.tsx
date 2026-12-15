@@ -3,7 +3,7 @@ import { useTranslations } from 'next-intl';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { Suspense } from 'react';
 import { DisciplineTag } from '@/components/event-labels';
-import { TellBellRead } from '@/components/notifications/mark-read';
+import { MarkRead } from '@/components/notifications/mark-read';
 import { Link } from '@/i18n/navigation';
 import type { Locale } from '@/i18n/routing';
 import { apiAsVisitor, type AppNotification } from '@/lib/api/client';
@@ -30,7 +30,7 @@ export default function NotificationsPage({ searchParams }: Props) {
   );
 }
 
-/** The visitor's notifications, newest first, 30 at a time; opening them reads them. */
+/** The visitor's notifications, newest first, 30 at a time; showing them reads them. */
 async function Notifications({ searchParams }: Pick<Props, 'searchParams'>) {
   await requireSignIn('/notifications');
   const before = (await searchParams).before;
@@ -43,16 +43,11 @@ async function Notifications({ searchParams }: Pick<Props, 'searchParams'>) {
   ]);
   if (!data) return <p className="rounded-[10px] border bg-card p-6">{t('unavailable')}</p>;
   const newest = data.items[0];
-  // Seen now: read from here on, though still marked new on this visit.
+  // Seen once shown: read from then on, though still marked new on this visit.
   const unread = data.items.some((n) => !n.read);
-  if (newest && unread) {
-    await api
-      .POST('/me/notifications/read', { body: { upTo: newest.createdAt } })
-      .catch(() => null);
-  }
   return (
     <>
-      {unread && <TellBellRead />}
+      {newest && unread && <MarkRead upTo={newest.createdAt} />}
       {data.items.length === 0 ? (
         <div className="grid justify-items-start gap-2 rounded-[10px] border bg-card p-6">
           <BellOff aria-hidden="true" className="size-5 text-muted-foreground" />
