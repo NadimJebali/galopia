@@ -1,4 +1,4 @@
-import { Injectable, type OnModuleDestroy } from '@nestjs/common';
+import { Injectable, Logger, type OnModuleDestroy } from '@nestjs/common';
 import { createTransport } from 'nodemailer';
 
 export type Locale = 'en' | 'fr' | 'ar';
@@ -30,16 +30,27 @@ export class MailService implements OnModuleDestroy {
     auth: process.env.SMTP_USER
       ? { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS }
       : undefined,
+    // Nodemailer would wait minutes for a server that never answers (2 minutes to connect, 30 s
+    // for its greeting, 10 minutes of silence), with nothing in the log meanwhile.
+    connectionTimeout: 10_000,
+    greetingTimeout: 5_000,
+    socketTimeout: 30_000,
   });
+  private readonly logger = new Logger('Mail');
 
   async sendPasswordReset(to: string, url: string, locale: Locale) {
     const { subject, body } = RESET[locale];
-    await this.transport.sendMail({
-      from: process.env.MAIL_FROM ?? 'Galopia <no-reply@galopia.local>',
-      to,
-      subject,
-      text: body(url),
-    });
+    try {
+      await this.transport.sendMail({
+        from: process.env.MAIL_FROM ?? 'Galopia <no-reply@galopia.local>',
+        to,
+        subject,
+        text: body(url),
+      });
+    } catch (error) {
+      this.logger.error(`The password reset email couldn't be sent: ${String(error)}`);
+      throw error;
+    }
   }
 
   onModuleDestroy() {
