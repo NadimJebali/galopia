@@ -9,6 +9,12 @@ export async function unreadCount(): Promise<number | null> {
   return data?.count ?? null;
 }
 
+/** Marks the visitor's notifications read up to the moment of the newest one shown. */
+export async function markRead(upTo: string) {
+  const api = await apiAsVisitor();
+  await api.POST('/me/notifications/read', { body: { upTo } }).catch(() => null);
+}
+
 /** Saves which kinds of notification the visitor wants; false if it couldn't be saved. */
 export async function saveNotificationSettings(settings: NotificationSettings) {
   const api = await apiAsVisitor();

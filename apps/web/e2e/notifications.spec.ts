@@ -61,6 +61,18 @@ test('a fan finds the news of what they follow under the bell; opening it reads 
   await expect(items).toHaveCount(30);
 });
 
+test('fetching the page without showing it, as a prefetch would, reads nothing', async ({
+  page,
+}) => {
+  const { email } = await signUpAs(page.request, 'Rim Fan');
+  await news(email, 'FINISHED', 1, { position: 1 });
+  const fetched = await page.request.get('/en/notifications');
+  expect(fetched.ok()).toBe(true);
+  expect(await fetched.text()).toContain('finished 1st');
+  await page.goto('/en/calendar');
+  await expect(bell(page)).toHaveAccessibleName('Notifications: 1 unread');
+});
+
 test('news that comes in later is counted on the bell as the fan moves around', async ({
   page,
 }) => {

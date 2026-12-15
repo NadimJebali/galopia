@@ -1,4 +1,4 @@
-import type { INestApplication } from '@nestjs/common';
+import { Logger, type INestApplication } from '@nestjs/common';
 import { createServer, type AddressInfo, type Server, type Socket } from 'node:net';
 import request from 'supertest';
 import { createTestApp, resetDatabase, testDb } from './support/app.js';
@@ -140,6 +140,26 @@ describe('a password reset while the mail server is slow', () => {
       .expect(200);
     expect(Date.now() - started).toBeLessThan(1_000);
   });
+
+  it('gives up on the email when the mail server never answers, and logs it', async () => {
+    const logged = vi.spyOn(Logger.prototype, 'error');
+    const api = () => request(app.getHttpServer());
+    const email = `rider-${Date.now()}@example.com`;
+    await api()
+      .post('/api/auth/sign-up/email')
+      .set('Origin', WEB)
+      .send({ name: 'Salma Gharbi', email, password: 'saddle-up-42' })
+      .expect(200);
+    await api()
+      .post('/api/auth/request-password-reset')
+      .set('Origin', WEB)
+      .send({ email, redirectTo: `${WEB}/en/reset-password` })
+      .expect(200);
+    await vi.waitFor(
+      () => expect(logged).toHaveBeenCalledWith(expect.stringMatching(/password reset email/i)),
+      { timeout: 15_000, interval: 200 },
+    );
+  }, 20_000);
 });
 
 describe('browsing without an account', () => {

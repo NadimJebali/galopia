@@ -154,7 +154,7 @@ For each candidate, check:
 - [ ] Add the domain's SPF, DKIM and DMARC records, and check them with the provider's checker.
 - [ ] Set `SMTP_*` and `MAIL_FROM` in production.
 - [ ] Send a password reset to a Gmail and an Outlook address, in all three languages, and check that they arrive in the inbox, not in spam.
-- [ ] Give the mail connection timeouts, so a stuck send is logged rather than silent (see Known risks).
+- [x] Give the mail connection timeouts, so a stuck send is logged rather than silent (#69).
 
 ## 7. Domain and TLS
 
@@ -274,20 +274,20 @@ None of them may be in the repository; `.env` is gitignored.
 - the API's `GET /health`;
 - the live stream.
 
-The API won't be public (item 2), so its check runs inside the host, or through a small health page on the web app that asks the API. That page doesn't exist yet.
+The API won't be public (item 2), so its check runs inside the host, or through the web app's health page, `/api/health`, which answers 200 only when the API does, and 503 otherwise.
 
 **Options:**
 
 - **Better Stack or UptimeRobot:** free plans, checks every minute or more, alerts by email, SMS or app, and a status page.
 - **The host's own uptime alerts:** nothing extra to sign up for, but fewer kinds of check.
 
-**Recommended:** Better Stack or UptimeRobot checking the home page and a web health page, plus the host's internal health check on the API's `/health`.
+**Recommended:** Better Stack or UptimeRobot checking the home page and `/api/health`, plus the host's internal health check on the API's `/health`.
 
 **Decision:** open.
 
 **Steps:**
 
-- [ ] Add a web health page that answers only when the API does.
+- [x] Add a web health page that answers only when the API does (`/api/health`, #69).
 - [ ] Set checks every minute during events and every five minutes otherwise, with alerts to the product owner's phone.
 - [ ] Turn the API off for a minute on staging, and check that the alert arrives.
 
@@ -323,7 +323,5 @@ The API won't be public (item 2), so its check runs inside the host, or through 
 
 These aren't decisions, just things to fix or watch:
 
-- **The notifications page marks news as read while it renders.** If a link to it is ever prefetched, a fan's news would be marked read unseen. Fix: mark news read from the browser, once the page is shown.
-- **The email connection has no timeouts.** Once, in a full test run, a French reset email never arrived, and nothing was logged. Fix: give the mail transport connection, greeting and socket timeouts, so a stuck send logs an error (item 6).
 - **SMS texts, sign-in codes included, are written to the API log** until a provider replaces the logging (item 4).
 - **One API instance only** (item 1). If the host restarts it during an event, viewers' live tabs reconnect on their own, and officials' phones keep their records and send them when it's back.
