@@ -158,3 +158,10 @@ test('on a phone the header keeps the logo and its controls on one row', async (
     expect(Math.abs(logo!.y + logo!.height / 2 - (button!.y + button!.height / 2))).toBeLessThan(8);
   }
 });
+
+test('the health page answers OK while the API does, for uptime checks', async ({ request }) => {
+  const res = await request.get('/api/health');
+  expect(res.status()).toBe(200);
+  expect(res.headers()['cache-control']).toContain('no-store');
+  expect(await res.json()).toEqual({ status: 'ok' });
+});
