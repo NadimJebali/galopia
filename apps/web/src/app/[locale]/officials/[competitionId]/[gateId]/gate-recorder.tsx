@@ -871,12 +871,14 @@ function SyncStatus({
     });
   const read = useStoreRead();
   const waiting = store.queue.filter((r) => r.sentAt === undefined).length;
-  const parts = [
+  // A line each, kept even while empty: the server can't know the phone's records or whether it
+  // is ready to work offline, so the status keeps its height as they become known.
+  const lines = [
     !online ? t('offline') : ready ? t('ready') : null,
     // Until the phone's records are read, the queue only looks empty: say nothing of it.
-    read && t('waiting', { n: waiting }),
+    read ? t('waiting', { n: waiting }) : null,
     syncedAt ? t('lastSync', { time: time(syncedAt) }) : t('neverSynced'),
-  ].filter(Boolean);
+  ];
   return (
     <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 rounded-[10px] border bg-card px-4 py-3">
       <p role="timer" aria-label={t('officialTime')} className="text-[14px] text-muted-foreground">
@@ -892,7 +894,12 @@ function SyncStatus({
           !online || waiting ? 'font-semibold text-gold-text' : 'text-muted-foreground',
         )}
       >
-        {parts.join(' · ')}
+        {lines.map((line, i) => (
+          // An empty line still has a baseline, which the clock beside it lines up with.
+          <span key={i} className="block">
+            {line ?? '\u00a0'}
+          </span>
+        ))}
       </p>
     </div>
   );
