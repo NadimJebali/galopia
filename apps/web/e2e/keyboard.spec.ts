@@ -151,9 +151,16 @@ test('a confirmation takes the focus on its warning, and Cancel gives it back to
     .getByRole('region', { name: 'On the day' })
     .getByRole('listitem')
     .filter({ hasText: 'CEI 1*' });
-  await ride.getByRole('button', { name: 'Close', exact: true }).focus();
-  await page.keyboard.press('Enter');
-  await expect(ride.getByText(/^Closing stops timing/)).toBeFocused();
+  const warning = ride.getByText(/^Closing stops timing/);
+  // The button works once the page's script has loaded; press until it has, but never again
+  // once the warning shows (the button is gone by then).
+  await expect(async () => {
+    if (!(await warning.isVisible())) {
+      await ride.getByRole('button', { name: 'Close', exact: true }).focus();
+      await page.keyboard.press('Enter');
+    }
+    await expect(warning).toBeFocused({ timeout: 1_000 });
+  }).toPass();
   await page.keyboard.press('Tab');
   await expect(ride.getByRole('button', { name: 'Close and publish the results' })).toBeFocused();
   await page.keyboard.press('Tab');
@@ -168,9 +175,14 @@ test('a confirmation takes the focus on its warning, and Cancel gives it back to
   const reopen = admin.getByRole('button', {
     name: `Reopen: ${event.name.en} · ${competition.class}`,
   });
-  await reopen.focus();
-  await admin.keyboard.press('Enter');
-  await expect(admin.getByText(/^Its results are withdrawn/)).toBeFocused();
+  const withdrawn = admin.getByText(/^Its results are withdrawn/);
+  await expect(async () => {
+    if (!(await withdrawn.isVisible())) {
+      await reopen.focus();
+      await admin.keyboard.press('Enter');
+    }
+    await expect(withdrawn).toBeFocused({ timeout: 1_000 });
+  }).toPass();
   await admin.keyboard.press('Tab');
   await expect(admin.getByRole('button', { name: 'Reopen the competition' })).toBeFocused();
   await admin.keyboard.press('Tab');
