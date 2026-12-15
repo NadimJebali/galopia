@@ -1,11 +1,12 @@
 import type { Metadata } from 'next';
-import { hasLocale, NextIntlClientProvider } from 'next-intl';
+import { hasLocale } from 'next-intl';
 import { getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { locale as rootLocale } from 'next/root-params';
 import { Direction } from 'radix-ui';
 import { SiteHeader } from '@/components/site-header';
 import { ThemeProvider } from '@/components/theme-provider';
+import { ClientMessages } from '@/i18n/client-messages';
 import { routing } from '@/i18n/routing';
 import { fontVariables } from '../fonts';
 import '../globals.css';
@@ -33,7 +34,7 @@ export default async function LocaleLayout({ children }: LayoutProps<'/[locale]'
       suppressHydrationWarning
     >
       <body className="min-h-full flex flex-col">
-        <NextIntlClientProvider>
+        <ClientMessages>
           {/* Menus and tabs lay themselves out from this, not from the page's dir attribute. */}
           <Direction.Provider dir={dir}>
             <ThemeProvider>
@@ -51,7 +52,7 @@ export default async function LocaleLayout({ children }: LayoutProps<'/[locale]'
               </main>
             </ThemeProvider>
           </Direction.Provider>
-        </NextIntlClientProvider>
+        </ClientMessages>
       </body>
     </html>
   );
