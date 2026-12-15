@@ -1,8 +1,10 @@
 /**
  * Lighthouse CI settings for the performance budgets (perf/budgets.spec.ts): Lighthouse's mobile
- * preset (a mid-range phone over slow 4G, 4× slower CPU), the median of three runs per page.
+ * preset (a mid-range phone over slow 4G), the median of three runs per page. The CPU slowdown is
+ * set by the test for the machine measuring, so every machine emulates the same phone.
  */
 const cookie = process.env.LHCI_COOKIE;
+const slowdown = process.env.LHCI_CPU_SLOWDOWN;
 const atMost = (maxNumericValue) => ['error', { maxNumericValue, aggregationMethod: 'median' }];
 
 module.exports = {
@@ -15,6 +17,7 @@ module.exports = {
         // the estimate charges a page's streamed heading for every script that loaded before it.
         throttlingMethod: 'devtools',
         chromeFlags: '--headless=new --no-sandbox',
+        ...(slowdown && { throttling: { cpuSlowdownMultiplier: Number(slowdown) } }),
         // A signed-in page (the officials' gate) is measured with its session cookie.
         ...(cookie && { extraHeaders: { Cookie: cookie } }),
       },
