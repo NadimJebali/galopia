@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Galopia link preview</title>
+    <!--
+  The picture shown when a link to the prototype is shared (docs/prototype/preview.png, named in
+  its index.html's og:image). To change it: edit this page, open it in a browser at 1200×630
+  (for example Playwright's page.screenshot with that viewport), and save the capture there.
+-->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;800&family=Saira:wght@400;500&family=Noto+Kufi+Arabic:wght@500&display=block"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --night: #0d0e18;
+        --cream: #f0e6d3;
+        --cream-soft: #cfc5b3;
+        --muted: #a39a8c;
+        --saffron: #e2a72e;
+        --madder: #c8372d;
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+      }
+      html,
+      body {
+        width: 1200px;
+        height: 630px;
+        background: var(--night);
+        overflow: hidden;
+      }
+      body {
+        position: relative;
+        color: var(--cream);
+        font-family: Saira, sans-serif;
+      }
+      .copy {
+        position: absolute;
+        left: 72px;
+        top: 64px;
+        width: 560px;
+      }
+      .mark {
+        font:
+          800 56px/1 'Saira Condensed',
+          sans-serif;
+        letter-spacing: 0.06em;
+        color: var(--saffron);
+        display: flex;
+        align-items: baseline;
+      }
+      .mark svg {
+        height: 0.72em;
+        width: auto;
+        margin: 0 0.03em;
+        fill: var(--saffron);
+        stroke: var(--saffron);
+      }
+      .live {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 44px;
+        background: var(--madder);
+        color: #fff;
+        font:
+          600 20px/1 'Saira Condensed',
+          sans-serif;
+        letter-spacing: 0.04em;
+        padding: 7px 12px 6px;
+        border-radius: 4px;
+      }
+      .live i {
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: #fff;
+      }
+      h1 {
+        font:
+          800 76px/0.98 'Saira Condensed',
+          sans-serif;
+        margin-top: 18px;
+        text-wrap: balance;
+      }
+      p {
+        font:
+          400 23px/1.4 Saira,
+          sans-serif;
+        color: var(--cream-soft);
+        margin-top: 20px;
+        max-width: 30ch;
+      }
+      .langs {
+        position: absolute;
+        right: 72px;
+        top: 76px;
+        font:
+          500 20px/1 Saira,
+          sans-serif;
+        color: var(--muted);
+        letter-spacing: 0.02em;
+      }
+      svg.stage {
+        position: absolute;
+        inset: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="copy">
+      <div class="mark" aria-label="Galopia">
+        GAL<svg viewBox="0 0 20 22" aria-hidden="true">
+          <mask id="holes">
+            <rect width="20" height="22" fill="#fff" />
+            <circle cx="3.14" cy="14.77" r=".85" />
+            <circle cx="3.05" cy="9.47" r=".85" />
+            <circle cx="6.3" cy="5.59" r=".85" />
+            <circle cx="13.7" cy="5.59" r=".85" />
+            <circle cx="16.95" cy="9.47" r=".85" />
+            <circle cx="16.86" cy="14.77" r=".85" />
+          </mask>
+          <g mask="url(#holes)">
+            <path d="M6.53 18.53A7.4 7.4 0 1 1 13.47 18.53" fill="none" stroke-width="4.6" />
+            <path d="M3.33 19.13h4.6v3h-4.6Z M12.07 19.13h4.6v3h-4.6Z" stroke="none" />
+          </g></svg
+        >PIA
+      </div>
+      <div class="live"><i></i>LIVE</div>
+      <h1>Tunisia’s equestrian events, live.</h1>
+      <p>The national calendar, live endurance timing and every horse’s record.</p>
+    </div>
+    <div class="langs">
+      EN · FR · <span lang="ar" style="font-family: 'Noto Kufi Arabic', sans-serif">ع</span>
+    </div>
+
+    <svg class="stage" width="1200" height="630" viewBox="0 0 1200 630" aria-hidden="true">
+      <defs>
+        <!-- The carpet: the app's woven repeat, at twice its size. -->
+        <pattern id="weave" width="64" height="60" patternUnits="userSpaceOnUse">
+          <g transform="scale(2)">
+            <rect width="32" height="30" fill="#C8372D" />
+            <path
+              d="M0 3 4 0 8 3 12 0 16 3 20 0 24 3 28 0 32 3V0H0Z M0 27 4 30 8 27 12 30 16 27 20 30 24 27 28 30 32 27V30H0Z"
+              fill="#F0E6D3"
+            />
+            <path d="M16 5 27 15 16 25 5 15Z" fill="#F0E6D3" />
+            <path d="M16 9 22 15 16 21 10 15Z" fill="#2B3780" />
+            <path d="M16 12.5 18.5 15 16 17.5 13.5 15Z" fill="#E2A72E" />
+            <path d="M0 15 3 12 3 18Z M32 15 29 12 29 18Z" fill="#2B3780" />
+          </g>
+        </pattern>
+        <pattern id="weaveDim" width="64" height="60" patternUnits="userSpaceOnUse">
+          <g transform="scale(2)">
+            <rect width="32" height="30" fill="#24273C" />
+            <path d="M16 5 27 15 16 25 5 15Z" fill="#33374F" />
+            <path d="M16 9 22 15 16 21 10 15Z" fill="#24273C" />
+            <path
+              d="M0 3 4 0 8 3 12 0 16 3 20 0 24 3 28 0 32 3V0H0Z M0 27 4 30 8 27 12 30 16 27 20 30 24 27 28 30 32 27V30H0Z"
+              fill="#33374F"
+            />
+          </g>
+        </pattern>
+      </defs>
+      <g id="band"></g>
+      <g id="horse"></g>
+    </svg>
+
+    <script src="prototype/assets/horse.js"></script>
+    <script>
+      {
+        // GALOP: the splash's galloping horse (Muybridge, public domain), from the prototype.
+        const BAND_Y = 546,
+          BAND_H = 60,
+          LEAD_X = 1010; // the leader's km: woven up to here
+        const ns = 'http://www.w3.org/2000/svg';
+        const el = (tag, attrs, parent) => {
+          const e = document.createElementNS(ns, tag);
+          for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+          parent.appendChild(e);
+          return e;
+        };
+        const band = document.getElementById('band');
+        el('rect', { x: 0, y: BAND_Y, width: 1200, height: BAND_H, fill: 'url(#weaveDim)' }, band);
+        el('rect', { x: 0, y: BAND_Y, width: LEAD_X, height: BAND_H, fill: 'url(#weave)' }, band);
+        // A vet gate ahead of the leader: the app's lozenge marker, ringed in the night.
+        const gate = el(
+          'g',
+          { transform: `translate(1124 ${BAND_Y + BAND_H / 2}) rotate(45)` },
+          band,
+        );
+        el(
+          'rect',
+          {
+            x: -15,
+            y: -15,
+            width: 30,
+            height: 30,
+            fill: 'none',
+            stroke: '#0D0E18',
+            'stroke-width': 9,
+          },
+          gate,
+        );
+        el(
+          'rect',
+          {
+            x: -15,
+            y: -15,
+            width: 30,
+            height: 30,
+            fill: '#0D0E18',
+            stroke: '#E2A72E',
+            'stroke-width': 3,
+          },
+          gate,
+        );
+        el('rect', { x: -6, y: -6, width: 12, height: 12, fill: '#E2A72E' }, gate);
+
+        // The galloping horse, hooves on the band, nose at the woven edge.
+        const g = document.getElementById('horse');
+        const path = el(
+          'path',
+          {
+            d: GALOP.frames[1],
+            fill: 'none',
+            stroke: '#E2A72E',
+            'stroke-linejoin': 'round',
+            'stroke-linecap': 'round',
+          },
+          g,
+        );
+        const box = path.getBBox();
+        const width = 520,
+          s = width / box.width;
+        path.setAttribute('stroke-width', (5.2 / s).toFixed(2));
+        g.setAttribute(
+          'transform',
+          `translate(${LEAD_X - box.width * s - box.x * s} ${BAND_Y - 4 - (box.y + box.height) * s}) scale(${s})`,
+        );
+      }
+    </script>
+  </body>
+</html>
