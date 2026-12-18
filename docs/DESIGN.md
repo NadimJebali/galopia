@@ -149,7 +149,7 @@ Galopia looks like live sport on television: fast, exact, confident. Its timing 
 
 The interface is dense and numerical, like a timing board. Numbers and headings are set condensed so a 120 km course, a bib, a heart rate and a gap all fit in one glance. Panels are flat tonal plates with hairline rules; depth comes from tone, not shadow. Three languages are equal: Arabic is a full right-to-left layout where the course runs right to left, illustrations face the reading direction, and maps, plans and logos stay put.
 
-The world serves three disciplines. Endurance gets the carpet track, vet-gate medallions and heart-rate recovery. Show jumping gets an arena plan and a fence-by-fence strip. Flat racing gets a race card with silks and a finishing ladder, and never odds or betting. Every screen with figures ends on a sample-data footnote, because no real results exist yet.
+The world serves three disciplines. Endurance gets the carpet track, vet-gate markers and heart-rate recovery. Show jumping gets an arena plan and a fence-by-fence strip. Flat racing gets a race card with silks and a finishing ladder, and never odds or betting. Every screen with figures ends on a sample-data footnote, because no real results exist yet.
 
 **Key Characteristics:**
 
@@ -170,7 +170,7 @@ A night-broadcast palette: carpet dyes (madder, saffron, indigo) set as signals 
 
 ### Secondary
 
-- **Saffron** (#E2A72E): leader and wins. The race clock, the leader's position number, gold result values, winning form digits, the leader lower-third tab, the vet-gate medallion, horse-name meanings and the endurance discipline diamond. It is also the focus ring and text selection colour, and the border of a chosen thumbnail or picked horse. On day it becomes **Saffron Text** #8A5A00 for type; the raw #E2A72E stays as fill and stroke only.
+- **Saffron** (#E2A72E): leader and wins. The race clock, the leader's position number, gold result values, winning form digits, the leader lower-third tab, the vet-gate marker, horse-name meanings and the endurance discipline diamond. It is also the focus ring and text selection colour, and the border of a chosen thumbnail or picked horse. On day it becomes **Saffron Text** #8A5A00 for type; the raw #E2A72E stays as fill and stroke only.
 
 ### Tertiary
 
@@ -245,7 +245,7 @@ Flat by default. Depth is tonal: page ground, then panel (`--panel`), then raise
 
 ## Shapes
 
-Low, square-ish corners: 3px on bibs and fence chips, 4px on chips, 6px on controls, 10px on panels and cards, 12px on chat bubbles (4px on the tail corner, logical), 46px on phone frames, round only for avatars, dots and switches. The carpet's own geometry is the recurring silhouette: the lozenge. Discipline tags are 45°-rotated squares; the vet-gate medallion is a square overlaid with the same square rotated 45° around a dot (an eight-point star), used on the course, as the O in the wordmark logo, and as the win medal.
+Low, square-ish corners: 3px on bibs and fence chips, 4px on chips, 6px on controls, 10px on panels and cards, 12px on chat bubbles (4px on the tail corner, logical), 46px on phone frames, round only for avatars, dots and switches. The carpet's own geometry is the recurring silhouette: the lozenge. Discipline tags are 45°-rotated squares; the vet-gate marker is a lozenge too: a saffron outline with a solid saffron core, ringed in the page's colour so it stands apart from the carpet's own lozenges.
 
 ## Components
 
@@ -280,7 +280,7 @@ Top nav links are 600 weight muted ink, ink on hover, ink with a 3px madder bott
 
 ### Carpet course track (signature)
 
-An SVG drawn at runtime (`UI.carpet`) across the live stage. A 30px woven band spans 0–120 km: the ridden part in full carpet (`#weave`) from the start side up to the leader, the rest in the theme-toned `#weaveDim`. Ticks every 10 km, labels every 20 km. Vet gates sit on the band as saffron medallions with "VG1 · 40 km" labels. Every rider still in the race is a 30×22 bib tag in their stable colour with a stem and arrow down to their exact position; tags stack in rows when they collide; at widths under 600px they fan sideways over three rows so no rider is dropped. The selected rider's tag gets a saffron outline. The leader's medallion rides on the band, and a broadcast lower-third names them: a saffron LEADER tab and a night plate with a madder underline, showing `#bib NAME`, km, speed and gate HR.
+An SVG drawn at runtime (`UI.carpet`) across the live stage. A 30px woven band spans 0–120 km: the ridden part in full carpet (`#weave`) from the start side up to the leader, the rest in the theme-toned `#weaveDim`. Ticks every 10 km, labels every 20 km. Vet gates sit on the band as saffron lozenge markers with "VG1 · 40 km" labels. Every rider still in the race is a 30×22 bib tag in their stable colour with a stem and arrow down to their exact position; tags stack in rows when they collide; at widths under 600px they fan sideways over three rows so no rider is dropped. The selected rider's tag gets a saffron outline. The leader's marker, the same lozenge smaller and filled night, rides on the band, and a broadcast lower-third names them: a saffron LEADER tab and a night plate with a madder underline, showing `#bib NAME`, km, speed and gate HR.
 
 ### Timing tables
 

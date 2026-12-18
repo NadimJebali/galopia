@@ -52,7 +52,7 @@ Settled with the product owner on 7 Dec 2026, before any feature code. Change a 
 - Western digits (0–9) in every language.
 - **shadcn/ui** (Radix, RTL enabled) on Tailwind v4, themed from `docs/DESIGN.md`: shadcn's CSS variables take the Kairouan Broadcast values for dark (default) and light. `next-themes` for the theme switch. Saira, Saira Condensed, Noto Kufi Arabic and IBM Plex Sans Arabic self-hosted via `next/font`.
 - Use logical spacing classes (`ms-`, `me-`, `ps-`, `pe-`, `start-`, `end-`), never left/right.
-- Sport-specific visuals (carpet course track, timing board, gate medallions, position markers, arena plan) are custom components matching `docs/prototype/`.
+- Sport-specific visuals (carpet course track, timing board, gate markers, position markers, arena plan) are custom components matching `docs/prototype/`.
 - The chosen logo is **C · Condensed wordmark**: GALOPIA with a horseshoe as the O. Logos never mirror in Arabic.
 
 ## Endurance
