@@ -34,7 +34,7 @@ const readClock = () => (clock ||= Date.now());
 
 /**
  * The carpet course track (docs/DESIGN.md): a woven band from the start to the finish, filled up
- * to the leader, with the vet gates as saffron medallions and a bib tag over every horse still in
+ * to the leader, with the vet gates as saffron lozenges and a bib tag over every horse still in
  * the ride. Choosing a tag selects its rider. A broadcast lower-third names the leader. It runs
  * right to left in Arabic, and at phone width the tags fan out so none is hidden.
  */
@@ -179,26 +179,7 @@ export function CourseTrack({
           return (
             <g key={g.id} data-gate-km={g.distanceKm}>
               <g transform={`translate(${gx} ${BAND_Y + BAND_H / 2})`} aria-hidden="true">
-                <rect
-                  x="-12"
-                  y="-12"
-                  width="24"
-                  height="24"
-                  className="fill-background"
-                  stroke={SAFFRON}
-                  strokeWidth="2"
-                />
-                <rect
-                  x="-12"
-                  y="-12"
-                  width="24"
-                  height="24"
-                  fill="none"
-                  stroke={SAFFRON}
-                  strokeWidth="2"
-                  transform="rotate(45)"
-                />
-                <circle r="3.5" fill={SAFFRON} />
+                <Lozenge size={20} />
               </g>
               <text
                 x={gx}
@@ -332,7 +313,7 @@ function BibTag({
 }
 
 /**
- * The leader's medallion riding on the band, and a broadcast lower-third naming them: a saffron
+ * The leader's marker riding on the band, and a broadcast lower-third naming them: a saffron
  * LEADER tab and a night plate with a madder underline.
  */
 function LeaderPlate({
@@ -362,18 +343,7 @@ function LeaderPlate({
   return (
     <>
       <g transform={`translate(${lx} ${BAND_Y + BAND_H / 2})`} aria-hidden="true">
-        <rect x="-9" y="-9" width="18" height="18" fill={NIGHT} stroke={SAFFRON} strokeWidth="2" />
-        <rect
-          x="-9"
-          y="-9"
-          width="18"
-          height="18"
-          fill="none"
-          stroke={SAFFRON}
-          strokeWidth="2"
-          transform="rotate(45)"
-        />
-        <circle r="3" fill={SAFFRON} />
+        <Lozenge size={15} night />
       </g>
       <g role="note">
         <rect x={tabX} y="0" width={tw} height="44" fill={SAFFRON} />
@@ -414,5 +384,39 @@ function LeaderPlate({
         </text>
       </g>
     </>
+  );
+}
+
+/**
+ * The vet-gate and leader marker: a carpet lozenge with a solid core, centred on 0,0. A ring in the
+ * page's colour keeps it apart from the woven band's own lozenges. The leader's is filled night,
+ * like its lower-third, in either theme.
+ */
+function Lozenge({ size, night = false }: { size: number; night?: boolean }) {
+  const half = size / 2;
+  const core = size * 0.4;
+  return (
+    <g transform="rotate(45)">
+      <rect
+        x={-half}
+        y={-half}
+        width={size}
+        height={size}
+        fill="none"
+        className="stroke-background"
+        strokeWidth="6"
+      />
+      <rect
+        x={-half}
+        y={-half}
+        width={size}
+        height={size}
+        fill={night ? NIGHT : undefined}
+        className={night ? undefined : 'fill-background'}
+        stroke={SAFFRON}
+        strokeWidth="2"
+      />
+      <rect x={-core / 2} y={-core / 2} width={core} height={core} fill={SAFFRON} />
+    </g>
   );
 }
