@@ -11,10 +11,12 @@
     "seed": "node --env-file-if-exists=../../.env prisma/seed.ts",
     "studio": "prisma studio",
     "typecheck": "tsc --noEmit",
-    "grant-admin": "node --env-file-if-exists=../../.env prisma/grant-admin.ts"
+    "grant-admin": "node --env-file-if-exists=../../.env prisma/grant-admin.ts",
+    "demo-accounts": "node --env-file-if-exists=../../.env prisma/demo-accounts.ts"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",
+    "better-auth": "^1.7.30",
     "dotenv": "^18.0.10",
     "prisma": "7.10.1",
     "typescript": "^6.0.3"
