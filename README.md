@@ -106,7 +106,7 @@ What Galopia does today. The reasons behind each rule are in [`docs/decisions.md
 The approved design is the **Kairouan Broadcast** direction: live sport on TV, with timing graphics woven from a Kairouan carpet.
 
 - [`docs/DESIGN.md`](docs/DESIGN.md): the design system (colours, type, components, Arabic rules).
-- [`docs/prototype/`](docs/prototype/): the clickable prototype every screen is built from. Serve it with `python3 -m http.server -d docs/prototype 8765` and open http://localhost:8765.
+- [`docs/prototype/`](docs/prototype/): the clickable prototype every screen is built from, online at https://nadimjebali.github.io/galopia/ (published from main on each change). Locally, serve it with `python3 -m http.server -d docs/prototype 8765` and open http://localhost:8765.
 - [`docs/PRODUCT.md`](docs/PRODUCT.md): who it is for and what it must do.
 - [`docs/decisions.md`](docs/decisions.md): every product and technical decision so far. Read this before changing direction.
 - [`docs/launch-checklist.md`](docs/launch-checklist.md): what to choose and do before the first real event, with the federation demo script.
